@@ -26,6 +26,7 @@
     :root {
       --uitm-navy: #20346A;
       --uitm-purple: #90257F;
+      --uitm-gold: #FDBE12;
       --card-radius: 12px;
     }
 
@@ -53,7 +54,7 @@
     }
 
     .card-stage.scan-mode {
-      max-width: 660px;
+      max-width: 720px;
     }
 
     /* Multi-layered Soft Studio Shadow */
@@ -69,7 +70,7 @@
     }
 
     .card-stage.scan-mode .card-shadow {
-      opacity: 0.45;
+      opacity: 0.35;
       transform: translateY(-6px) scale(0.97);
     }
 
@@ -98,7 +99,7 @@
     }
 
     .card-flipper:focus-visible {
-      box-shadow: 0 0 0 3px rgba(31, 46, 99, 0.35);
+      box-shadow: 0 0 0 3px rgba(32, 52, 106, 0.35);
     }
 
     .card-flipper.is-flipped {
@@ -181,12 +182,12 @@
 <body class="text-slate-800 flex flex-col items-center justify-center min-h-[100dvh] px-4 py-6 sm:py-8 transition-colors duration-300">
 
   <!-- Subtle Status Pill -->
-  <header class="mb-5 text-center">
-    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600">
+  <header id="cardHeader" class="mb-5 text-center transition-all duration-300">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-xs border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600">
       <span id="statusDot" class="w-2 h-2 rounded-full bg-[#20346A] transition-colors"></span>
       <span id="sideStatusText" class="text-slate-800 font-semibold">Bahasa Melayu</span>
       <span class="text-slate-300">•</span>
-      <span class="text-slate-500">Tap or swipe card to flip</span>
+      <span id="flipHintText" class="text-slate-500">Tap, swipe, or drag card to flip</span>
     </div>
   </header>
 
@@ -227,7 +228,7 @@
         </div>
       </div>
 
-      <!-- Local Preview Fallback Overlay (Hidden automatically when front.jpg & back.jpg load on live host) -->
+      <!-- Local Preview Fallback Overlay (Hidden automatically when front.png/jpg & back.png/jpg load) -->
       <div
         id="fallbackOverlay"
         class="hidden absolute inset-0 z-30 rounded-[12px] bg-white/96 backdrop-blur-sm border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-lg"
@@ -270,12 +271,13 @@
     </div>
 
     <!-- Card View Controls (BM | EN + Scan Mode) -->
-    <div class="mt-6 flex items-center justify-center gap-2.5">
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
       <!-- Segmented BM | EN Toggle -->
       <div class="inline-flex items-center p-1 rounded-full bg-white border border-slate-200/90 shadow-xs" role="group" aria-label="Select card language">
         <button
           id="btnBM"
           type="button"
+          aria-pressed="true"
           class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#20346A] text-white shadow-xs"
         >
           BM
@@ -283,6 +285,7 @@
         <button
           id="btnEN"
           type="button"
+          aria-pressed="false"
           class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer text-slate-600 hover:text-slate-900"
         >
           EN
@@ -296,43 +299,53 @@
         aria-pressed="false"
         class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all cursor-pointer"
       >
-        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
         </svg>
-        <span>Scan Mode</span>
+        <span id="scanModeLabel">Scan Mode</span>
       </button>
     </div>
 
     <!-- Action Buttons Container -->
-    <nav class="mt-4 w-full max-w-[560px] flex flex-col items-center gap-2.5" aria-label="Business card actions">
-      <!-- Primary Row: Save Contact + My Linktree -->
-      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <nav id="actionsNav" class="mt-4 w-full max-w-[560px] flex flex-col items-center gap-2.5 transition-all duration-300" aria-label="Business card actions">
+      <!-- Primary Row: Save Contact + My Linktree + CV/Resume -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2">
         <!-- Save Contact (.vcf) -->
         <button
           id="saveContactBtn"
           type="button"
-          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#20346A] hover:bg-[#172650] active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-all cursor-pointer"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#20346A] hover:bg-[#172650] active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-sm transition-all cursor-pointer"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
           </svg>
-          <span>Save Contact</span>
+          <span id="saveContactLabel">Save Contact</span>
         </button>
 
-        <!-- ======================================================= -->
-        <!-- LINKTREE BUTTON (Edit href below to change your URL)    -->
-        <!-- ======================================================= -->
+        <!-- My Linktree -->
         <a
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#90257F] hover:bg-[#771d69] active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-all"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#90257F] hover:bg-[#771d69] active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-sm transition-all"
         >
-          <!-- Crisp Linktree-style Icon -->
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
           </svg>
-          <span>My Linktree</span>
+          <span id="linktreeLabel">My Linktree</span>
+        </a>
+
+        <!-- CV / Resume -->
+        <a
+          href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-[#FFFBEB] active:scale-[0.98] text-[#20346A] border-2 border-[#FDBE12] text-xs sm:text-sm font-semibold shadow-xs transition-all"
+        >
+          <svg class="w-4 h-4 shrink-0 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="cvLabel">CV/Resume</span>
         </a>
       </div>
 
@@ -343,10 +356,10 @@
           href="tel:+60105651694"
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
         >
-          <svg class="w-4 h-4 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-[#20346A]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
           </svg>
-          <span>Call</span>
+          <span id="callLabel">Call</span>
         </a>
 
         <!-- Direct Email Link -->
@@ -357,7 +370,7 @@
           <svg class="w-4 h-4 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
-          <span>Email</span>
+          <span id="emailLabel">Email</span>
         </a>
 
         <!-- Download Current Card Side Image -->
@@ -369,7 +382,7 @@
           <svg class="w-4 h-4 text-[#20346A]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>Download Card</span>
+          <span id="downloadCardLabel">Download Card</span>
         </button>
       </div>
     </nav>
@@ -399,6 +412,8 @@
       // ============================================================
       // 1. STATE & DOM REFERENCES
       // ============================================================
+      const cardHeader = document.getElementById('cardHeader');
+      const actionsNav = document.getElementById('actionsNav');
       const cardStage = document.getElementById('cardStage');
       const cardTilt = document.getElementById('cardTilt');
       const cardFlipper = document.getElementById('cardFlipper');
@@ -415,12 +430,20 @@
       const swapPreviewBtn = document.getElementById('swapPreviewBtn');
 
       const sideStatusText = document.getElementById('sideStatusText');
+      const flipHintText = document.getElementById('flipHintText');
       const statusDot = document.getElementById('statusDot');
       const btnBM = document.getElementById('btnBM');
       const btnEN = document.getElementById('btnEN');
       const scanModeBtn = document.getElementById('scanModeBtn');
+      const scanModeLabel = document.getElementById('scanModeLabel');
       const saveContactBtn = document.getElementById('saveContactBtn');
+      const saveContactLabel = document.getElementById('saveContactLabel');
+      const linktreeLabel = document.getElementById('linktreeLabel');
+      const cvLabel = document.getElementById('cvLabel');
+      const callLabel = document.getElementById('callLabel');
+      const emailLabel = document.getElementById('emailLabel');
       const downloadCardBtn = document.getElementById('downloadCardBtn');
+      const downloadCardLabel = document.getElementById('downloadCardLabel');
       const toastEl = document.getElementById('toast');
 
       const state = {
@@ -443,13 +466,11 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.remove('toast-enter');
           toastEl.classList.add('toast-exit');
-        }, 2200);
+        }, 2400);
       }
 
       // ============================================================
       // 2. AUTOMATIC IMAGE LOADING (.png -> .jpg FALLBACK) & ASPECT RATIO
-      // ============================================================
-      // 2. AUTOMATIC IMAGE LOADING (.jpg -> .png FALLBACK) & ASPECT RATIO
       // ============================================================
       function updateFallbackVisibility() {
         if (state.frontLoaded && state.backLoaded) {
@@ -473,6 +494,9 @@
           if (side === 'front') state.frontLoaded = false;
           else state.backLoaded = false;
           updateFallbackVisibility();
+          if (index === candidates.length) {
+            showToast(`Could not load ${side}.png or ${side}.jpg — preview upload available.`);
+          }
           return;
         }
 
@@ -493,7 +517,7 @@
         probe.src = candidates[index];
       }
 
-      // Attempt ./front.png -> ./front.jpg and ./back.png -> ./back.jpg
+      // Priority: ./front.png -> ./front.jpg and ./back.png -> ./back.jpg
       loadHostedImage(frontImg, 'front', ['./front.png', './front.jpg']);
       loadHostedImage(backImg, 'back', ['./back.png', './back.jpg']);
 
@@ -501,7 +525,10 @@
       // 3. LOCAL PREVIEW FILE UPLOAD & DRAG-AND-DROP
       // ============================================================
       function handleLocalFile(file, side) {
-        if (!file || !file.type.startsWith('image/')) return;
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Please select a valid PNG or JPG image.');
+          return;
+        }
 
         const reader = new FileReader();
         reader.onload = (evt) => {
@@ -523,8 +550,11 @@
 
           updateFallbackVisibility();
           if (state.frontLoaded && state.backLoaded) {
-            showToast('Preview ready — tap or swipe to flip.');
+            showToast('Preview ready — tap, swipe, or drag to flip.');
           }
+        };
+        reader.onerror = () => {
+          showToast('Failed to read the selected image file.');
         };
         reader.readAsDataURL(file);
       }
@@ -544,14 +574,14 @@
           el.addEventListener(evt, (e) => {
             e.preventDefault();
             e.stopPropagation();
-            el.classList.add('border-[#1f2e63]', 'bg-slate-100');
+            el.classList.add('border-[#20346A]', 'bg-slate-100');
           });
         });
         ['dragleave', 'drop'].forEach((evt) => {
           el.addEventListener(evt, (e) => {
             e.preventDefault();
             e.stopPropagation();
-            el.classList.remove('border-[#1f2e63]', 'bg-slate-100');
+            el.classList.remove('border-[#20346A]', 'bg-slate-100');
           });
         });
         el.addEventListener('drop', (e) => {
@@ -568,21 +598,19 @@
       });
 
       // ============================================================
-      // 4. 3D FLIP, SEGMENTED TOGGLE, KEYBOARD & TOUCH SWIPE
+      // 4. BILINGUAL LABELS, 3D FLIP, DRAG, KEYBOARD & TOUCH SWIPE
       // ============================================================
-      function setSide(flipped) {
-        if (state.isFlipped === flipped) return;
-        state.isFlipped = flipped;
-        state.isFlipping = true;
+      function updateLabelsForSide(isEnglish) {
+        sideStatusText.textContent = isEnglish ? 'English' : 'Bahasa Melayu';
+        flipHintText.textContent = isEnglish
+          ? 'Tap, swipe, or drag card to flip'
+          : 'Ketik, leret, atau seret kad untuk balik';
+        statusDot.style.backgroundColor = isEnglish ? '#90257F' : '#20346A';
 
-        cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        cardFlipper.classList.toggle('is-flipped', state.isFlipped);
+        btnEN.setAttribute('aria-pressed', String(isEnglish));
+        btnBM.setAttribute('aria-pressed', String(!isEnglish));
 
-        // Update Status Pill & Segmented Buttons
-        sideStatusText.textContent = state.isFlipped ? 'English' : 'Bahasa Melayu';
-        statusDot.style.backgroundColor = state.isFlipped ? '#90257F' : '#20346A';
-
-        if (state.isFlipped) {
+        if (isEnglish) {
           btnEN.classList.add('bg-[#20346A]', 'text-white', 'shadow-xs');
           btnEN.classList.remove('text-slate-600');
           btnBM.classList.remove('bg-[#20346A]', 'text-white', 'shadow-xs');
@@ -594,6 +622,26 @@
           btnEN.classList.add('text-slate-600');
         }
 
+        saveContactLabel.textContent = isEnglish ? 'Save Contact' : 'Simpan Kenalan';
+        linktreeLabel.textContent = isEnglish ? 'My Linktree' : 'Linktree Saya';
+        cvLabel.textContent = isEnglish ? 'CV/Resume' : 'CV / Resume';
+        callLabel.textContent = isEnglish ? 'Call' : 'Panggilan';
+        emailLabel.textContent = isEnglish ? 'Email' : 'E-mel';
+        downloadCardLabel.textContent = isEnglish ? 'Download Card' : 'Muat Turun Kad';
+        scanModeLabel.textContent = state.isScanMode
+          ? (isEnglish ? 'Exit Scan Mode' : 'Keluar Mod Imbas')
+          : (isEnglish ? 'Scan Mode' : 'Mod Imbas');
+      }
+
+      function setSide(flipped) {
+        if (state.isFlipped === flipped) return;
+        state.isFlipped = flipped;
+        state.isFlipping = true;
+
+        cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        cardFlipper.classList.toggle('is-flipped', state.isFlipped);
+        updateLabelsForSide(state.isFlipped);
+
         setTimeout(() => {
           state.isFlipping = false;
         }, 700);
@@ -604,7 +652,16 @@
         setSide(!state.isFlipped);
       }
 
-      cardFlipper.addEventListener('click', toggleFlip);
+      let suppressNextClick = false;
+
+      cardFlipper.addEventListener('click', () => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        toggleFlip();
+      });
+
       btnBM.addEventListener('click', () => setSide(false));
       btnEN.addEventListener('click', () => setSide(true));
 
@@ -625,7 +682,37 @@
         }
       });
 
-      // Touch Horizontal Swipe on Mobile
+      // Pointer Drag-to-Flip (Mouse & Touch)
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let isDragging = false;
+      let didDragFlip = false;
+
+      cardFlipper.addEventListener('pointerdown', (e) => {
+        if (!fallbackOverlay.classList.contains('hidden')) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        isDragging = true;
+        didDragFlip = false;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging || didDragFlip || state.isScanMode) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          didDragFlip = true;
+          suppressNextClick = true;
+          setSide(dx < 0 ? !state.isFlipped : !state.isFlipped);
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      // Touch Horizontal Swipe Backup
       let touchStartX = 0;
       let touchStartY = 0;
 
@@ -640,6 +727,7 @@
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          suppressNextClick = true;
           toggleFlip();
         }
       }, { passive: true });
@@ -669,17 +757,21 @@
         state.isScanMode = !state.isScanMode;
         cardStage.classList.toggle('scan-mode', state.isScanMode);
         document.body.classList.toggle('scan-bg', state.isScanMode);
+        cardHeader.classList.toggle('opacity-40', state.isScanMode);
+        actionsNav.classList.toggle('max-w-[720px]', state.isScanMode);
+        actionsNav.classList.toggle('max-w-[560px]', !state.isScanMode);
         scanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
         cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        updateLabelsForSide(state.isFlipped);
 
         if (state.isScanMode) {
           scanModeBtn.classList.add('bg-[#90257F]', 'text-white', 'border-[#90257F]');
           scanModeBtn.classList.remove('bg-white', 'text-slate-700', 'hover:bg-slate-50');
-          showToast('Scan Mode enabled — flat & zoomed for QR scanning.');
+          showToast(state.isFlipped ? 'Scan Mode on — full-screen view.' : 'Mod Imbas aktif — paparan penuh.');
         } else {
           scanModeBtn.classList.remove('bg-[#90257F]', 'text-white', 'border-[#90257F]');
           scanModeBtn.classList.add('bg-white', 'text-slate-700', 'hover:bg-slate-50');
-          showToast('Scan Mode off.');
+          showToast(state.isFlipped ? 'Scan Mode off.' : 'Mod Imbas ditutup.');
         }
       });
 
@@ -687,55 +779,78 @@
       // 6. STANDARDS-COMPLIANT VCARD (.VCF) & CARD IMAGE DOWNLOAD
       // ============================================================
       saveContactBtn.addEventListener('click', () => {
-        const vcardLines = [
-          'BEGIN:VCARD',
-          'VERSION:3.0',
-          'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
-          'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
-          'ORG:Universiti Teknologi MARA (UiTM);Academy of Language Studies',
-          'TITLE:Lecturer, Department of Malay Studies',
-          'TEL;TYPE=CELL,VOICE:+60105651694',
-          'EMAIL;TYPE=PREF,INTERNET:adibzakwanalqayyum@uitm.edu.my',
-          'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
-          'URL:https://www.uitm.edu.my',
-          'URL:https://linktr.ee/adibzakwanalqayyum',
-          'END:VCARD'
-        ];
+        try {
+          const vcardLines = [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
+            'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
+            'ORG:Universiti Teknologi MARA (UiTM);Akademi Pengajian Bahasa / Academy of Language Studies',
+            'TITLE:Pensyarah / Lecturer, Jabatan Pengajian Melayu / Department of Malay Studies',
+            'TEL;TYPE=CELL,VOICE:+60105651694',
+            'EMAIL;TYPE=PREF,INTERNET:adibzakwanalqayyum@uitm.edu.my',
+            'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+            'URL:https://linktr.ee/adibzakwanalqayyum',
+            'NOTE:CV/Resume: https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv',
+            'END:VCARD'
+          ];
 
-        const blob = new Blob([vcardLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'Adib_Zakwan_UiTM.vcf';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+          const blob = new Blob([vcardLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Adib_Zakwan_UiTM.vcf';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
 
-        showToast('Contact card (.vcf) downloaded.');
+          showToast(state.isFlipped ? 'Contact card (.vcf) downloaded.' : 'Kad kenalan (.vcf) dimuat turun.');
+        } catch (err) {
+          showToast('Unable to download contact card.');
+        }
       });
 
       downloadCardBtn.addEventListener('click', () => {
         const isEnglish = state.isFlipped;
         const activeImg = isEnglish ? backImg : frontImg;
-        const filename = isEnglish
-          ? 'Adib-Zakwan-UiTM-Card-EN.png'
-          : 'Adib-Zakwan-UiTM-Card-BM.png';
+        const src = activeImg.getAttribute('src');
 
-        if (!activeImg.src) {
-          showToast('Card image is not loaded yet.');
+        if (!src) {
+          showToast(isEnglish ? 'Card image is not loaded yet.' : 'Imej kad belum dimuatkan.');
           return;
         }
 
-        const link = document.createElement('a');
-        link.href = activeImg.src;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        const ext = src.toLowerCase().endsWith('.jpg') || src.toLowerCase().endsWith('.jpeg') ? 'jpg' : 'png';
+        const filename = isEnglish
+          ? `Adib-Zakwan-UiTM-Card-EN.${ext}`
+          : `Adib-Zakwan-UiTM-Card-BM.${ext}`;
 
-        showToast(`Downloading ${isEnglish ? 'English' : 'Bahasa Melayu'} card...`);
+        try {
+          const link = document.createElement('a');
+          link.href = src;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          showToast(
+            isEnglish
+              ? 'Downloading English card...'
+              : 'Memuat turun kad Bahasa Melayu...'
+          );
+        } catch (err) {
+          showToast('Unable to download card image.');
+        }
       });
+
+      // Initialize labels
+      updateLabelsForSide(false);
+      syncCardLanguageUI();
+
+      function syncCardLanguageUI() {
+        updateLabelsForSide(state.isFlipped);
+      }
     })();
   </script>
 </body>
