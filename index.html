@@ -7,11 +7,12 @@
 
   <!-- Open Graph / Social Sharing Meta Tags -->
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://adibzakwanalqayyum.github.io/card/" />
   <meta property="og:title" content="Adib Zakwan Al-Qayyum — UiTM Digital Business Card" />
   <meta property="og:description" content="Lecturer, Department of Malay Studies · Academy of Language Studies, Universiti Teknologi MARA (UiTM)" />
-  <meta property="og:image" content="front.jpg" />
+  <meta property="og:image" content="front.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#1f2e63" />
+  <meta name="theme-color" content="#20346A" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,8 +24,8 @@
 
   <style>
     :root {
-      --uitm-navy: #1f2e63;
-      --uitm-purple: #8b237a;
+      --uitm-navy: #20346A;
+      --uitm-purple: #90257F;
       --card-radius: 12px;
     }
 
@@ -44,7 +45,7 @@
     .card-stage {
       width: 100%;
       max-width: 560px;
-      aspect-ratio: 90 / 54; /* Default Malaysian standard; auto-updates to natural image ratio */
+      aspect-ratio: 1064 / 638; /* Standard 5:3 Malaysian business card; auto-updates to natural image ratio */
       perspective: 1400px;
       position: relative;
       transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -182,7 +183,7 @@
   <!-- Subtle Status Pill -->
   <header class="mb-5 text-center">
     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600">
-      <span id="statusDot" class="w-2 h-2 rounded-full bg-[#1f2e63] transition-colors"></span>
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-[#20346A] transition-colors"></span>
       <span id="sideStatusText" class="text-slate-800 font-semibold">Bahasa Melayu</span>
       <span class="text-slate-300">•</span>
       <span class="text-slate-500">Tap or swipe card to flip</span>
@@ -234,7 +235,7 @@
         <div class="mb-3">
           <h1 class="text-sm sm:text-base font-semibold text-slate-800">Local Preview Mode</h1>
           <p class="text-[11px] sm:text-xs text-slate-500 max-w-sm mt-0.5 leading-relaxed">
-            <span class="font-mono text-slate-700">front.jpg</span> &amp; <span class="font-mono text-slate-700">back.jpg</span> were not found in this folder. Upload your two exported card images below to test the 3D flip right now.
+            <span class="font-mono text-slate-700">front.png</span> &amp; <span class="font-mono text-slate-700">back.png</span> were not found in this folder. Upload your two exported card images below to test the 3D flip right now.
           </p>
         </div>
 
@@ -242,40 +243,40 @@
           <!-- Upload Front Dropzone -->
           <label
             id="dropFront"
-            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#1f2e63] transition-all cursor-pointer"
+            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#20346A] transition-all cursor-pointer"
           >
-            <svg class="w-5 h-5 text-[#1f2e63] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-[#20346A] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <span class="text-xs font-semibold text-slate-800">Upload front.jpg (BM)</span>
-            <span id="frontUploadHint" class="text-[10px] text-slate-500 mt-0.5">JPG or PNG</span>
+            <span class="text-xs font-semibold text-slate-800">Upload front.png (BM)</span>
+            <span id="frontUploadHint" class="text-[10px] text-slate-500 mt-0.5">PNG or JPG</span>
             <input id="frontFileInput" type="file" accept="image/*" class="hidden" />
           </label>
 
           <!-- Upload Back Dropzone -->
           <label
             id="dropBack"
-            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#8b237a] transition-all cursor-pointer"
+            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#90257F] transition-all cursor-pointer"
           >
-            <svg class="w-5 h-5 text-[#8b237a] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-[#90257F] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <span class="text-xs font-semibold text-slate-800">Upload back.jpg (EN)</span>
-            <span id="backUploadHint" class="text-[10px] text-slate-500 mt-0.5">JPG or PNG</span>
+            <span class="text-xs font-semibold text-slate-800">Upload back.png (EN)</span>
+            <span id="backUploadHint" class="text-[10px] text-slate-500 mt-0.5">PNG or JPG</span>
             <input id="backFileInput" type="file" accept="image/*" class="hidden" />
           </label>
         </div>
       </div>
     </div>
 
-    <!-- Minimal Executive Action Bar -->
-    <nav class="mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-xl" aria-label="Business card actions">
+    <!-- Card View Controls (BM | EN + Scan Mode) -->
+    <div class="mt-6 flex items-center justify-center gap-2.5">
       <!-- Segmented BM | EN Toggle -->
       <div class="inline-flex items-center p-1 rounded-full bg-white border border-slate-200/90 shadow-xs" role="group" aria-label="Select card language">
         <button
           id="btnBM"
           type="button"
-          class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#1f2e63] text-white shadow-xs"
+          class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#20346A] text-white shadow-xs"
         >
           BM
         </button>
@@ -300,47 +301,84 @@
         </svg>
         <span>Scan Mode</span>
       </button>
+    </div>
 
-      <!-- Save Contact (.vcf) -->
-      <button
-        id="saveContactBtn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1f2e63] hover:bg-[#17234d] active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-xs transition-all cursor-pointer"
-      >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-        </svg>
-        <span>Save Contact</span>
-      </button>
+    <!-- Action Buttons Container -->
+    <nav class="mt-4 w-full max-w-[560px] flex flex-col items-center gap-2.5" aria-label="Business card actions">
+      <!-- Primary Row: Save Contact + My Linktree -->
+      <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Save Contact (.vcf) -->
+        <button
+          id="saveContactBtn"
+          type="button"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#20346A] hover:bg-[#172650] active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+          <span>Save Contact</span>
+        </button>
 
-      <!-- Direct Call Link -->
-      <a
-        href="tel:+60105651694"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
-      >
-        <svg class="w-4 h-4 text-[#8b237a]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-        </svg>
-        <span>Call</span>
-      </a>
+        <!-- ======================================================= -->
+        <!-- LINKTREE BUTTON (Edit href below to change your URL)    -->
+        <!-- ======================================================= -->
+        <a
+          href="https://linktr.ee/adibzakwanalqayyum"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#90257F] hover:bg-[#771d69] active:scale-[0.98] text-white text-sm font-medium shadow-sm transition-all"
+        >
+          <!-- Crisp Linktree-style Icon -->
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
+          </svg>
+          <span>My Linktree</span>
+        </a>
+      </div>
 
-      <!-- Direct Email Link -->
-      <a
-        href="mailto:adibzakwanalqayyum@uitm.edu.my"
-        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
-      >
-        <svg class="w-4 h-4 text-[#8b237a]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-        <span>Email</span>
-      </a>
+      <!-- Secondary Row: Call + Email + Download Card -->
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <!-- Direct Call Link -->
+        <a
+          href="tel:+60105651694"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
+        >
+          <svg class="w-4 h-4 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+          <span>Call</span>
+        </a>
+
+        <!-- Direct Email Link -->
+        <a
+          href="mailto:adibzakwanalqayyum@uitm.edu.my"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
+        >
+          <svg class="w-4 h-4 text-[#90257F]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Email</span>
+        </a>
+
+        <!-- Download Current Card Side Image -->
+        <button
+          id="downloadCardBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-[#20346A]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download Card</span>
+        </button>
+      </div>
     </nav>
 
     <!-- Subtle Local Testing Button (Only shown after user uploads local preview files) -->
     <button
       id="swapPreviewBtn"
       type="button"
-      class="hidden mt-4 text-xs font-medium text-slate-400 hover:text-[#1f2e63] underline underline-offset-4 transition-colors cursor-pointer"
+      class="hidden mt-4 text-xs font-medium text-slate-400 hover:text-[#20346A] underline underline-offset-4 transition-colors cursor-pointer"
     >
       Swap Preview Images
     </button>
@@ -382,6 +420,7 @@
       const btnEN = document.getElementById('btnEN');
       const scanModeBtn = document.getElementById('scanModeBtn');
       const saveContactBtn = document.getElementById('saveContactBtn');
+      const downloadCardBtn = document.getElementById('downloadCardBtn');
       const toastEl = document.getElementById('toast');
 
       const state = {
@@ -404,9 +443,11 @@
         toastTimer = setTimeout(() => {
           toastEl.classList.remove('toast-enter');
           toastEl.classList.add('toast-exit');
-        }, 2500);
+        }, 2200);
       }
 
+      // ============================================================
+      // 2. AUTOMATIC IMAGE LOADING (.png -> .jpg FALLBACK) & ASPECT RATIO
       // ============================================================
       // 2. AUTOMATIC IMAGE LOADING (.jpg -> .png FALLBACK) & ASPECT RATIO
       // ============================================================
@@ -452,9 +493,9 @@
         probe.src = candidates[index];
       }
 
-      // Attempt ./front.jpg -> ./front.png and ./back.jpg -> ./back.png
-      loadHostedImage(frontImg, 'front', ['./front.jpg', './front.png']);
-      loadHostedImage(backImg, 'back', ['./back.jpg', './back.png']);
+      // Attempt ./front.png -> ./front.jpg and ./back.png -> ./back.jpg
+      loadHostedImage(frontImg, 'front', ['./front.png', './front.jpg']);
+      loadHostedImage(backImg, 'back', ['./back.png', './back.jpg']);
 
       // ============================================================
       // 3. LOCAL PREVIEW FILE UPLOAD & DRAG-AND-DROP
@@ -539,17 +580,17 @@
 
         // Update Status Pill & Segmented Buttons
         sideStatusText.textContent = state.isFlipped ? 'English' : 'Bahasa Melayu';
-        statusDot.style.backgroundColor = state.isFlipped ? '#8b237a' : '#1f2e63';
+        statusDot.style.backgroundColor = state.isFlipped ? '#90257F' : '#20346A';
 
         if (state.isFlipped) {
-          btnEN.classList.add('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnEN.classList.add('bg-[#20346A]', 'text-white', 'shadow-xs');
           btnEN.classList.remove('text-slate-600');
-          btnBM.classList.remove('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnBM.classList.remove('bg-[#20346A]', 'text-white', 'shadow-xs');
           btnBM.classList.add('text-slate-600');
         } else {
-          btnBM.classList.add('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnBM.classList.add('bg-[#20346A]', 'text-white', 'shadow-xs');
           btnBM.classList.remove('text-slate-600');
-          btnEN.classList.remove('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnEN.classList.remove('bg-[#20346A]', 'text-white', 'shadow-xs');
           btnEN.classList.add('text-slate-600');
         }
 
@@ -632,18 +673,18 @@
         cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
 
         if (state.isScanMode) {
-          scanModeBtn.classList.add('bg-[#8b237a]', 'text-white', 'border-[#8b237a]');
+          scanModeBtn.classList.add('bg-[#90257F]', 'text-white', 'border-[#90257F]');
           scanModeBtn.classList.remove('bg-white', 'text-slate-700', 'hover:bg-slate-50');
           showToast('Scan Mode enabled — flat & zoomed for QR scanning.');
         } else {
-          scanModeBtn.classList.remove('bg-[#8b237a]', 'text-white', 'border-[#8b237a]');
+          scanModeBtn.classList.remove('bg-[#90257F]', 'text-white', 'border-[#90257F]');
           scanModeBtn.classList.add('bg-white', 'text-slate-700', 'hover:bg-slate-50');
           showToast('Scan Mode off.');
         }
       });
 
       // ============================================================
-      // 6. STANDARDS-COMPLIANT VCARD (.VCF) DOWNLOAD
+      // 6. STANDARDS-COMPLIANT VCARD (.VCF) & CARD IMAGE DOWNLOAD
       // ============================================================
       saveContactBtn.addEventListener('click', () => {
         const vcardLines = [
@@ -655,7 +696,8 @@
           'TITLE:Lecturer, Department of Malay Studies',
           'TEL;TYPE=CELL,VOICE:+60105651694',
           'EMAIL;TYPE=PREF,INTERNET:adibzakwanalqayyum@uitm.edu.my',
-          'ADR;TYPE=WORK:;;Academy of Language Studies, Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+          'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+          'URL:https://www.uitm.edu.my',
           'URL:https://linktr.ee/adibzakwanalqayyum',
           'END:VCARD'
         ];
@@ -671,6 +713,28 @@
         URL.revokeObjectURL(url);
 
         showToast('Contact card (.vcf) downloaded.');
+      });
+
+      downloadCardBtn.addEventListener('click', () => {
+        const isEnglish = state.isFlipped;
+        const activeImg = isEnglish ? backImg : frontImg;
+        const filename = isEnglish
+          ? 'Adib-Zakwan-UiTM-Card-EN.png'
+          : 'Adib-Zakwan-UiTM-Card-BM.png';
+
+        if (!activeImg.src) {
+          showToast('Card image is not loaded yet.');
+          return;
+        }
+
+        const link = document.createElement('a');
+        link.href = activeImg.src;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast(`Downloading ${isEnglish ? 'English' : 'Bahasa Melayu'} card...`);
       });
     })();
   </script>
