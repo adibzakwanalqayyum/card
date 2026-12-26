@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adib Zakwan Al-Qayyum — UiTM Digital Business Card</title>
+
+  <!-- Open Graph / Social Sharing Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Adib Zakwan Al-Qayyum — UiTM Digital Business Card" />
+  <meta property="og:description" content="Lecturer, Department of Malay Studies · Academy of Language Studies, Universiti Teknologi MARA (UiTM)" />
+  <meta property="og:image" content="front.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1f2e63" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font for Minimal Executive UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --uitm-navy: #1f2e63;
+      --uitm-purple: #8b237a;
+      --card-radius: 12px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, #f4f6fa 56%, #e7ebf2 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.scan-bg {
+      background: #f8fafc;
+    }
+
+    /* 3D Perspective Stage */
+    .card-stage {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 90 / 54; /* Default Malaysian standard; auto-updates to natural image ratio */
+      perspective: 1400px;
+      position: relative;
+      transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
+    }
+
+    .card-stage.scan-mode {
+      max-width: 660px;
+    }
+
+    /* Multi-layered Soft Studio Shadow */
+    .card-shadow {
+      position: absolute;
+      inset: 16px 20px -16px 20px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.08) 54%, transparent 76%);
+      filter: blur(18px);
+      border-radius: 20px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      z-index: 0;
+    }
+
+    .card-stage.scan-mode .card-shadow {
+      opacity: 0.45;
+      transform: translateY(-6px) scale(0.97);
+    }
+
+    /* Desktop Hover Tilt Wrapper */
+    .card-tilt {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+      will-change: transform;
+    }
+
+    /* 3D Flipper Container */
+    .card-flipper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      border-radius: var(--card-radius);
+      will-change: transform;
+      outline: none;
+    }
+
+    .card-flipper:focus-visible {
+      box-shadow: 0 0 0 3px rgba(31, 46, 99, 0.35);
+    }
+
+    .card-flipper.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Individual Card Faces */
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #ffffff;
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.07),
+        0 10px 24px -6px rgba(15, 23, 42, 0.14),
+        0 24px 48px -12px rgba(15, 23, 42, 0.12),
+        inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .card-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Exact Artwork Image (Zero Cropping / Zero Distortion) */
+    .card-art {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      image-rendering: auto;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle Paper Sheen on Desktop Hover Only */
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.18) 50%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card-flipper:hover .card-sheen {
+        opacity: 0.75;
+      }
+    }
+
+    .card-stage.scan-mode .card-sheen {
+      opacity: 0 !important;
+    }
+
+    /* Toast Notification */
+    .toast-enter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-exit {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center min-h-[100dvh] px-4 py-6 sm:py-8 transition-colors duration-300">
+
+  <!-- Subtle Status Pill -->
+  <header class="mb-5 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xs border border-slate-200/80 shadow-xs text-xs font-medium text-slate-600">
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-[#1f2e63] transition-colors"></span>
+      <span id="sideStatusText" class="text-slate-800 font-semibold">Bahasa Melayu</span>
+      <span class="text-slate-300">•</span>
+      <span class="text-slate-500">Tap or swipe card to flip</span>
+    </div>
+  </header>
+
+  <!-- Main 3D Business Card Stage -->
+  <main class="w-full flex flex-col items-center">
+    <div id="cardStage" class="card-stage">
+      <div class="card-shadow"></div>
+
+      <div id="cardTilt" class="card-tilt">
+        <div
+          id="cardFlipper"
+          class="card-flipper"
+          role="button"
+          tabindex="0"
+          aria-label="Flip digital business card between Bahasa Melayu and English"
+        >
+          <!-- FRONT FACE (Bahasa Melayu) -->
+          <section class="card-face card-face-front" aria-label="Front Side (Bahasa Melayu)">
+            <img
+              id="frontImg"
+              class="card-art"
+              alt="Adib Zakwan Al-Qayyum — UiTM Business Card Front (Bahasa Melayu)"
+              draggable="false"
+            />
+            <div class="card-sheen"></div>
+          </section>
+
+          <!-- BACK FACE (English) -->
+          <section class="card-face card-face-back" aria-label="Back Side (English)">
+            <img
+              id="backImg"
+              class="card-art"
+              alt="Adib Zakwan Al-Qayyum — UiTM Business Card Back (English)"
+              draggable="false"
+            />
+            <div class="card-sheen"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Local Preview Fallback Overlay (Hidden automatically when front.jpg & back.jpg load on live host) -->
+      <div
+        id="fallbackOverlay"
+        class="hidden absolute inset-0 z-30 rounded-[12px] bg-white/96 backdrop-blur-sm border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-4 sm:p-6 text-center shadow-lg"
+      >
+        <div class="mb-3">
+          <h1 class="text-sm sm:text-base font-semibold text-slate-800">Local Preview Mode</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 max-w-sm mt-0.5 leading-relaxed">
+            <span class="font-mono text-slate-700">front.jpg</span> &amp; <span class="font-mono text-slate-700">back.jpg</span> were not found in this folder. Upload your two exported card images below to test the 3D flip right now.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-md">
+          <!-- Upload Front Dropzone -->
+          <label
+            id="dropFront"
+            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#1f2e63] transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-[#1f2e63] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="text-xs font-semibold text-slate-800">Upload front.jpg (BM)</span>
+            <span id="frontUploadHint" class="text-[10px] text-slate-500 mt-0.5">JPG or PNG</span>
+            <input id="frontFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <!-- Upload Back Dropzone -->
+          <label
+            id="dropBack"
+            class="flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100 hover:border-[#8b237a] transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-[#8b237a] mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="text-xs font-semibold text-slate-800">Upload back.jpg (EN)</span>
+            <span id="backUploadHint" class="text-[10px] text-slate-500 mt-0.5">JPG or PNG</span>
+            <input id="backFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Executive Action Bar -->
+    <nav class="mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-xl" aria-label="Business card actions">
+      <!-- Segmented BM | EN Toggle -->
+      <div class="inline-flex items-center p-1 rounded-full bg-white border border-slate-200/90 shadow-xs" role="group" aria-label="Select card language">
+        <button
+          id="btnBM"
+          type="button"
+          class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer bg-[#1f2e63] text-white shadow-xs"
+        >
+          BM
+        </button>
+        <button
+          id="btnEN"
+          type="button"
+          class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all cursor-pointer text-slate-600 hover:text-slate-900"
+        >
+          EN
+        </button>
+      </div>
+
+      <!-- Scan Mode Toggle -->
+      <button
+        id="scanModeBtn"
+        type="button"
+        aria-pressed="false"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all cursor-pointer"
+      >
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        <span>Scan Mode</span>
+      </button>
+
+      <!-- Save Contact (.vcf) -->
+      <button
+        id="saveContactBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1f2e63] hover:bg-[#17234d] active:scale-[0.98] text-white text-xs sm:text-sm font-medium shadow-xs transition-all cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+        </svg>
+        <span>Save Contact</span>
+      </button>
+
+      <!-- Direct Call Link -->
+      <a
+        href="tel:+60105651694"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
+      >
+        <svg class="w-4 h-4 text-[#8b237a]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+        </svg>
+        <span>Call</span>
+      </a>
+
+      <!-- Direct Email Link -->
+      <a
+        href="mailto:adibzakwanalqayyum@uitm.edu.my"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 border border-slate-200/90 text-xs sm:text-sm font-medium shadow-xs transition-all"
+      >
+        <svg class="w-4 h-4 text-[#8b237a]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span>Email</span>
+      </a>
+    </nav>
+
+    <!-- Subtle Local Testing Button (Only shown after user uploads local preview files) -->
+    <button
+      id="swapPreviewBtn"
+      type="button"
+      class="hidden mt-4 text-xs font-medium text-slate-400 hover:text-[#1f2e63] underline underline-offset-4 transition-colors cursor-pointer"
+    >
+      Swap Preview Images
+    </button>
+  </main>
+
+  <!-- Subtle Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg pointer-events-none transition-all duration-300 toast-exit"
+    role="status"
+    aria-live="polite"
+  >
+    Updated
+  </div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 1. STATE & DOM REFERENCES
+      // ============================================================
+      const cardStage = document.getElementById('cardStage');
+      const cardTilt = document.getElementById('cardTilt');
+      const cardFlipper = document.getElementById('cardFlipper');
+      const frontImg = document.getElementById('frontImg');
+      const backImg = document.getElementById('backImg');
+
+      const fallbackOverlay = document.getElementById('fallbackOverlay');
+      const frontFileInput = document.getElementById('frontFileInput');
+      const backFileInput = document.getElementById('backFileInput');
+      const dropFront = document.getElementById('dropFront');
+      const dropBack = document.getElementById('dropBack');
+      const frontUploadHint = document.getElementById('frontUploadHint');
+      const backUploadHint = document.getElementById('backUploadHint');
+      const swapPreviewBtn = document.getElementById('swapPreviewBtn');
+
+      const sideStatusText = document.getElementById('sideStatusText');
+      const statusDot = document.getElementById('statusDot');
+      const btnBM = document.getElementById('btnBM');
+      const btnEN = document.getElementById('btnEN');
+      const scanModeBtn = document.getElementById('scanModeBtn');
+      const saveContactBtn = document.getElementById('saveContactBtn');
+      const toastEl = document.getElementById('toast');
+
+      const state = {
+        frontLoaded: false,
+        backLoaded: false,
+        usedLocalPreview: false,
+        isFlipped: false,
+        isFlipping: false,
+        isScanMode: false
+      };
+
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.remove('toast-exit');
+        toastEl.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('toast-enter');
+          toastEl.classList.add('toast-exit');
+        }, 2500);
+      }
+
+      // ============================================================
+      // 2. AUTOMATIC IMAGE LOADING (.jpg -> .png FALLBACK) & ASPECT RATIO
+      // ============================================================
+      function updateFallbackVisibility() {
+        if (state.frontLoaded && state.backLoaded) {
+          fallbackOverlay.classList.add('hidden');
+          if (state.usedLocalPreview) {
+            swapPreviewBtn.classList.remove('hidden');
+          }
+        } else {
+          fallbackOverlay.classList.remove('hidden');
+        }
+      }
+
+      function syncAspectRatio(imgEl) {
+        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          cardStage.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+        }
+      }
+
+      function loadHostedImage(imgEl, side, candidates, index = 0) {
+        if (index >= candidates.length) {
+          if (side === 'front') state.frontLoaded = false;
+          else state.backLoaded = false;
+          updateFallbackVisibility();
+          return;
+        }
+
+        const probe = new Image();
+        probe.onload = () => {
+          imgEl.src = candidates[index];
+          if (side === 'front') {
+            state.frontLoaded = true;
+            syncAspectRatio(probe);
+          } else {
+            state.backLoaded = true;
+          }
+          updateFallbackVisibility();
+        };
+        probe.onerror = () => {
+          loadHostedImage(imgEl, side, candidates, index + 1);
+        };
+        probe.src = candidates[index];
+      }
+
+      // Attempt ./front.jpg -> ./front.png and ./back.jpg -> ./back.png
+      loadHostedImage(frontImg, 'front', ['./front.jpg', './front.png']);
+      loadHostedImage(backImg, 'back', ['./back.jpg', './back.png']);
+
+      // ============================================================
+      // 3. LOCAL PREVIEW FILE UPLOAD & DRAG-AND-DROP
+      // ============================================================
+      function handleLocalFile(file, side) {
+        if (!file || !file.type.startsWith('image/')) return;
+
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const dataUrl = evt.target.result;
+          state.usedLocalPreview = true;
+
+          if (side === 'front') {
+            frontImg.onload = () => syncAspectRatio(frontImg);
+            frontImg.src = dataUrl;
+            state.frontLoaded = true;
+            frontUploadHint.textContent = 'Loaded ✓';
+            frontUploadHint.classList.add('text-emerald-600', 'font-medium');
+          } else {
+            backImg.src = dataUrl;
+            state.backLoaded = true;
+            backUploadHint.textContent = 'Loaded ✓';
+            backUploadHint.classList.add('text-emerald-600', 'font-medium');
+          }
+
+          updateFallbackVisibility();
+          if (state.frontLoaded && state.backLoaded) {
+            showToast('Preview ready — tap or swipe to flip.');
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+
+      frontFileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleLocalFile(e.target.files[0], 'front');
+        e.target.value = '';
+      });
+
+      backFileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleLocalFile(e.target.files[0], 'back');
+        e.target.value = '';
+      });
+
+      function wireDropzone(el, side) {
+        ['dragenter', 'dragover'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.add('border-[#1f2e63]', 'bg-slate-100');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evt) => {
+          el.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.remove('border-[#1f2e63]', 'bg-slate-100');
+          });
+        });
+        el.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleLocalFile(file, side);
+        });
+      }
+
+      wireDropzone(dropFront, 'front');
+      wireDropzone(dropBack, 'back');
+
+      swapPreviewBtn.addEventListener('click', () => {
+        fallbackOverlay.classList.toggle('hidden');
+      });
+
+      // ============================================================
+      // 4. 3D FLIP, SEGMENTED TOGGLE, KEYBOARD & TOUCH SWIPE
+      // ============================================================
+      function setSide(flipped) {
+        if (state.isFlipped === flipped) return;
+        state.isFlipped = flipped;
+        state.isFlipping = true;
+
+        cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        cardFlipper.classList.toggle('is-flipped', state.isFlipped);
+
+        // Update Status Pill & Segmented Buttons
+        sideStatusText.textContent = state.isFlipped ? 'English' : 'Bahasa Melayu';
+        statusDot.style.backgroundColor = state.isFlipped ? '#8b237a' : '#1f2e63';
+
+        if (state.isFlipped) {
+          btnEN.classList.add('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnEN.classList.remove('text-slate-600');
+          btnBM.classList.remove('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnBM.classList.add('text-slate-600');
+        } else {
+          btnBM.classList.add('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnBM.classList.remove('text-slate-600');
+          btnEN.classList.remove('bg-[#1f2e63]', 'text-white', 'shadow-xs');
+          btnEN.classList.add('text-slate-600');
+        }
+
+        setTimeout(() => {
+          state.isFlipping = false;
+        }, 700);
+      }
+
+      function toggleFlip() {
+        if (!fallbackOverlay.classList.contains('hidden')) return;
+        setSide(!state.isFlipped);
+      }
+
+      cardFlipper.addEventListener('click', toggleFlip);
+      btnBM.addEventListener('click', () => setSide(false));
+      btnEN.addEventListener('click', () => setSide(true));
+
+      // Keyboard Controls: Space, Enter, ArrowLeft, ArrowRight
+      document.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'input' || activeTag === 'textarea') return;
+
+        if (e.code === 'Space' || (e.code === 'Enter' && document.activeElement === cardFlipper)) {
+          e.preventDefault();
+          toggleFlip();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          setSide(true);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          setSide(false);
+        }
+      });
+
+      // Touch Horizontal Swipe on Mobile
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      cardStage.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      cardStage.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          toggleFlip();
+        }
+      }, { passive: true });
+
+      // ============================================================
+      // 5. DESKTOP HOVER 3D TILT & SCAN MODE
+      // ============================================================
+      if (isFinePointer) {
+        cardStage.addEventListener('mousemove', (e) => {
+          if (state.isFlipping || state.isScanMode || !fallbackOverlay.classList.contains('hidden')) return;
+          const rect = cardStage.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+
+          const maxTilt = 6;
+          const rotateY = (x - 0.5) * maxTilt * 2;
+          const rotateX = (0.5 - y) * maxTilt * 2;
+          cardTilt.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        });
+
+        cardStage.addEventListener('mouseleave', () => {
+          cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      scanModeBtn.addEventListener('click', () => {
+        state.isScanMode = !state.isScanMode;
+        cardStage.classList.toggle('scan-mode', state.isScanMode);
+        document.body.classList.toggle('scan-bg', state.isScanMode);
+        scanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
+        cardTilt.style.transform = 'rotateX(0deg) rotateY(0deg)';
+
+        if (state.isScanMode) {
+          scanModeBtn.classList.add('bg-[#8b237a]', 'text-white', 'border-[#8b237a]');
+          scanModeBtn.classList.remove('bg-white', 'text-slate-700', 'hover:bg-slate-50');
+          showToast('Scan Mode enabled — flat & zoomed for QR scanning.');
+        } else {
+          scanModeBtn.classList.remove('bg-[#8b237a]', 'text-white', 'border-[#8b237a]');
+          scanModeBtn.classList.add('bg-white', 'text-slate-700', 'hover:bg-slate-50');
+          showToast('Scan Mode off.');
+        }
+      });
+
+      // ============================================================
+      // 6. STANDARDS-COMPLIANT VCARD (.VCF) DOWNLOAD
+      // ============================================================
+      saveContactBtn.addEventListener('click', () => {
+        const vcardLines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
+          'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
+          'ORG:Universiti Teknologi MARA (UiTM);Academy of Language Studies',
+          'TITLE:Lecturer, Department of Malay Studies',
+          'TEL;TYPE=CELL,VOICE:+60105651694',
+          'EMAIL;TYPE=PREF,INTERNET:adibzakwanalqayyum@uitm.edu.my',
+          'ADR;TYPE=WORK:;;Academy of Language Studies, Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+          'URL:https://www.uitm.edu.my',
+          'END:VCARD'
+        ];
+
+        const blob = new Blob([vcardLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Adib_Zakwan_UiTM.vcf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        showToast('Contact card (.vcf) downloaded.');
+      });
+    })();
+  </script>
+</body>
+</html>
