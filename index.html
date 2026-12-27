@@ -126,7 +126,37 @@
       pointer-events: none;
     }
 
-    /* Individual Card Faces — crisp executive business/NFC card corner geometry */
+    /* Subtle 400gsm Card-Stock Edge Thickness (extruded laminated layers behind the active face) */
+    .card-thickness {
+      position: absolute;
+      inset: 0;
+      border-radius: 0.425rem;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .card-thickness::before,
+    .card-thickness::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(203, 213, 225, 0.55) 45%, rgba(148, 163, 184, 0.42));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    .card-thickness::before {
+      transform: translate3d(1.5px, 2px, -2px);
+      opacity: 0.72;
+    }
+
+    .card-thickness::after {
+      transform: translate3d(3px, 4px, -4px);
+      opacity: 0.48;
+    }
+
+    /* Individual Card Faces — crisp executive business/NFC card corner geometry + translucent crystal tint */
     .card-face {
       position: absolute;
       inset: 0;
@@ -134,18 +164,21 @@
       height: 100%;
       border-radius: 0.425rem;
       overflow: hidden;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px) saturate(145%);
+      -webkit-backdrop-filter: blur(8px) saturate(145%);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform, opacity;
       box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.14),
-                  0 0 0 1px rgba(255, 255, 255, 0.55);
+                  0 0 0 1px rgba(255, 255, 255, 0.65);
     }
 
     .card-face img.card-artwork {
       width: 100%;
       height: 100%;
       object-fit: fill;
+      opacity: 0.94;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
@@ -324,15 +357,15 @@
        Executive Frosted-Glass Surfaces & Buttons (Static Crisp Finish — Zero Auto-Shining)
        ========================================================================== */
     .crystal-capsule {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.60) 100%);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.44) 100%);
+      backdrop-filter: blur(24px) saturate(195%);
+      -webkit-backdrop-filter: blur(24px) saturate(195%);
       box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
         inset 0 -1px 0.5px rgba(255, 255, 255, 0.55),
         0 6px 18px -6px rgba(15, 23, 42, 0.12),
         0 1px 2px rgba(15, 23, 42, 0.06),
-        0 0 0 1px rgba(226, 232, 240, 0.85);
+        0 0 0 1px rgba(255, 255, 255, 0.72);
     }
 
     .crystal-capsule-dark {
@@ -347,15 +380,15 @@
     }
 
     .crystal-dock {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 52%, rgba(255, 255, 255, 0.54) 100%);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 52%, rgba(255, 255, 255, 0.38) 100%);
+      backdrop-filter: blur(26px) saturate(195%);
+      -webkit-backdrop-filter: blur(26px) saturate(195%);
       box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
         inset 0 -1px 1px rgba(255, 255, 255, 0.50),
         0 12px 28px -10px rgba(15, 23, 42, 0.13),
         0 2px 6px rgba(15, 23, 42, 0.05),
-        0 0 0 1px rgba(226, 232, 240, 0.85);
+        0 0 0 1px rgba(255, 255, 255, 0.70);
     }
 
     .crystal-btn {
@@ -399,20 +432,16 @@
     }
 
     /* Pure Clear Ice Crystal (Status Badge, Mod Imbas, Panggilan, E-mel, Muat Turun Kad) */
-      pointer-events: none;
-      z-index: 2;
-      will-change: transform;
-      background: linear-gradient(
-        106deg,
-        rgba(255, 255, 255, 0) 28%,
-        rgba(255, 255, 255, 0.16) 42%,
-        rgba(255, 255, 255, 0.72) 50%,
-        rgba(255, 255, 255, 0.16) 58%,
-        rgba(255, 255, 255, 0) 72%
-      );
-      transform: translate3d(-165%, 0, 0);
-      animation: iosCrystalShimmer 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-      animation-delay: var(--shine-delay, 0s);
+    .crystal-clear {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.28) 100%);
+      backdrop-filter: blur(18px) saturate(200%);
+      -webkit-backdrop-filter: blur(18px) saturate(200%);
+      color: #1E293B;
+      box-shadow:
+        inset 0 1.5px 0.8px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1.2px rgba(255, 255, 255, 0.62),
+        0 3px 10px -2px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.82);
     }
 
     .crystal-btn:hover {
@@ -461,13 +490,15 @@
 
     /* Translucent Jewel Sapphire Navy (BM & Simpan Kenalan) */
     .crystal-navy-active {
-      background: linear-gradient(180deg, rgba(50, 82, 166, 0.88) 0%, rgba(25, 42, 92, 0.93) 100%);
+      background: linear-gradient(180deg, rgba(50, 82, 166, 0.74) 0%, rgba(25, 42, 92, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: #FFFFFF;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
-        inset 0 -1.5px 3px rgba(147, 197, 253, 0.32),
-        0 5px 14px -3px rgba(32, 52, 106, 0.42),
-        0 0 0 1px rgba(255, 255, 255, 0.24);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
+        inset 0 -1.5px 3px rgba(147, 197, 253, 0.34),
+        0 5px 14px -3px rgba(32, 52, 106, 0.36),
+        0 0 0 1px rgba(255, 255, 255, 0.32);
     }
 
     .crystal-navy-tint {
@@ -480,13 +511,15 @@
 
     /* Translucent Jewel Deep Teal (Gambar / Photo) */
     .crystal-teal-active {
-      background: linear-gradient(180deg, rgba(22, 182, 166, 0.88) 0%, rgba(11, 118, 109, 0.93) 100%);
+      background: linear-gradient(180deg, rgba(22, 182, 166, 0.74) 0%, rgba(11, 118, 109, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: #FFFFFF;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
-        inset 0 -1.5px 3px rgba(153, 246, 228, 0.35),
-        0 5px 14px -3px rgba(13, 148, 136, 0.40),
-        0 0 0 1px rgba(255, 255, 255, 0.26);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+        inset 0 -1.5px 3px rgba(153, 246, 228, 0.36),
+        0 5px 14px -3px rgba(13, 148, 136, 0.34),
+        0 0 0 1px rgba(255, 255, 255, 0.34);
     }
 
     .crystal-teal-tint {
@@ -499,13 +532,15 @@
 
     /* Translucent Jewel Amethyst Purple (EN & Save Contact) */
     .crystal-purple-active {
-      background: linear-gradient(180deg, rgba(176, 54, 156, 0.88) 0%, rgba(118, 25, 104, 0.93) 100%);
+      background: linear-gradient(180deg, rgba(176, 54, 156, 0.74) 0%, rgba(118, 25, 104, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: #FFFFFF;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
-        inset 0 -1.5px 3px rgba(245, 208, 254, 0.34),
-        0 5px 14px -3px rgba(144, 37, 127, 0.42),
-        0 0 0 1px rgba(255, 255, 255, 0.24);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
+        inset 0 -1.5px 3px rgba(245, 208, 254, 0.36),
+        0 5px 14px -3px rgba(144, 37, 127, 0.36),
+        0 0 0 1px rgba(255, 255, 255, 0.32);
     }
 
     .crystal-purple-tint {
@@ -518,24 +553,119 @@
 
     /* Translucent Crystal Linktree Emerald-Lime */
     .crystal-lime {
-      background: linear-gradient(180deg, rgba(94, 240, 120, 0.86) 0%, rgba(48, 208, 78, 0.91) 100%);
+      background: linear-gradient(180deg, rgba(94, 240, 120, 0.74) 0%, rgba(48, 208, 78, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: #07190C;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
-        inset 0 -1.5px 3px rgba(220, 252, 231, 0.48),
-        0 5px 14px -3px rgba(54, 209, 82, 0.34),
-        0 0 0 1px rgba(255, 255, 255, 0.42);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.84),
+        inset 0 -1.5px 3px rgba(220, 252, 231, 0.50),
+        0 5px 14px -3px rgba(54, 209, 82, 0.30),
+        0 0 0 1px rgba(255, 255, 255, 0.46);
     }
 
     /* Translucent Crystal Topaz-Amber Gold (CV/Resume) */
     .crystal-amber {
-      background: linear-gradient(180deg, rgba(253, 190, 52, 0.87) 0%, rgba(232, 138, 6, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(253, 190, 52, 0.75) 0%, rgba(232, 138, 6, 0.83) 100%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       color: #1C1002;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.80),
-        inset 0 -1.5px 3px rgba(254, 243, 199, 0.48),
-        0 5px 14px -3px rgba(245, 158, 11, 0.34),
-        0 0 0 1px rgba(255, 255, 255, 0.40);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+        inset 0 -1.5px 3px rgba(254, 243, 199, 0.50),
+        0 5px 14px -3px rgba(245, 158, 11, 0.30),
+        0 0 0 1px rgba(255, 255, 255, 0.44);
+    }
+
+    /* Scattered Ambient Card Previews (BM, EN, Photo — subtle drift, hidden in Scan Mode & tiny screens) */
+    .ambient-scatter {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    body.scan-bg .ambient-scatter {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .scatter-card {
+      position: absolute;
+      width: clamp(135px, 16vw, 225px);
+      aspect-ratio: var(--landscape-ratio);
+      border-radius: 0.425rem;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(10px) saturate(150%);
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      box-shadow:
+        0 14px 28px -12px rgba(15, 23, 42, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+      opacity: 0.34;
+      will-change: transform;
+    }
+
+    .scatter-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.82;
+      display: block;
+    }
+
+    .scatter-bm {
+      top: 9%;
+      left: -3.5%;
+      transform: rotate(-14deg);
+      animation: scatterDriftBM 14s ease-in-out infinite alternate;
+    }
+
+    .scatter-en {
+      bottom: 11%;
+      right: -4%;
+      transform: rotate(12deg);
+      animation: scatterDriftEN 16s ease-in-out infinite alternate;
+    }
+
+    .scatter-photo {
+      top: 56%;
+      left: -5%;
+      width: clamp(118px, 13.5vw, 190px);
+      transform: rotate(8deg);
+      animation: scatterDriftPhoto 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes scatterDriftBM {
+      0% { transform: translate3d(0, 0, 0) rotate(-14deg); }
+      100% { transform: translate3d(10px, -12px, 0) rotate(-10.5deg); }
+    }
+
+    @keyframes scatterDriftEN {
+      0% { transform: translate3d(0, 0, 0) rotate(12deg); }
+      100% { transform: translate3d(-12px, 10px, 0) rotate(15.5deg); }
+    }
+
+    @keyframes scatterDriftPhoto {
+      0% { transform: translate3d(0, 0, 0) rotate(8deg); }
+      100% { transform: translate3d(8px, 12px, 0) rotate(5deg); }
+    }
+
+    @media (max-width: 639px) {
+      .scatter-card {
+        opacity: 0.16;
+        width: clamp(98px, 24vw, 132px);
+      }
+      .scatter-photo {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scatter-card {
+        animation: none;
+      }
     }
 
     /* Compact vertical spacing on mobile landscape so the full card + controls never clip */
@@ -553,6 +683,47 @@
   </style>
 </head>
 <body class="flex flex-col items-center px-2 py-2.5 sm:px-4 sm:py-5 text-slate-900 antialiased">
+
+  <!-- Scattered Ambient Card Previews (BM, EN & Photo) to fill empty space subtly -->
+  <div class="ambient-scatter" aria-hidden="true">
+    <div class="scatter-card scatter-bm">
+      <img id="scatterFrontImg" decoding="async" alt="" class="hidden" />
+      <div id="scatterFrontFallback" class="w-full h-full flex flex-col bg-white/80">
+        <div class="h-[18%] w-full flex">
+          <div class="w-[69%] bg-[#20346A]"></div>
+          <div class="w-[31%] bg-[#90257F]"></div>
+        </div>
+        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
+          <div class="h-2 w-3/4 rounded-xs bg-[#20346A]/35"></div>
+          <div class="h-1.5 w-1/2 rounded-xs bg-[#90257F]/30"></div>
+          <div class="h-1.5 w-2/3 rounded-xs bg-slate-400/30"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scatter-card scatter-en">
+      <img id="scatterBackImg" decoding="async" alt="" class="hidden" />
+      <div id="scatterBackFallback" class="w-full h-full flex flex-col bg-white/80">
+        <div class="h-[18%] w-full flex">
+          <div class="w-[69%] bg-slate-800"></div>
+          <div class="w-[31%] bg-slate-500"></div>
+        </div>
+        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
+          <div class="h-2 w-2/3 rounded-xs bg-slate-700/35"></div>
+          <div class="h-1.5 w-1/2 rounded-xs bg-slate-500/30"></div>
+          <div class="h-1.5 w-3/4 rounded-xs bg-slate-400/30"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scatter-card scatter-photo">
+      <img id="scatterPhotoImg" decoding="async" alt="" class="hidden" />
+      <div id="scatterPhotoFallback" class="w-full h-full bg-gradient-to-br from-[#0F766E]/70 to-[#20346A]/70 p-2.5 flex flex-col justify-end">
+        <div class="h-2 w-2/3 rounded-xs bg-white/40 mb-1"></div>
+        <div class="h-1.5 w-1/2 rounded-xs bg-teal-100/40"></div>
+      </div>
+    </div>
+  </div>
 
   <main id="appMain" class="w-full my-auto flex flex-col items-center">
     <!-- Top Header Row (Strictly bounded to card width):
@@ -611,6 +782,7 @@
     >
       <div id="cardShadow" class="card-shadow" aria-hidden="true"></div>
       <div id="cardInner" class="card-inner">
+        <div class="card-thickness" aria-hidden="true"></div>
 
         <!-- FACE 1: Bahasa Melayu Business Card (front.png — Landscape) -->
         <div id="faceBM" class="card-face" style="transform: rotateX(0deg) rotateY(0deg) translateZ(0.8px);">
@@ -1054,6 +1226,12 @@
       const frontImg = document.getElementById('frontImg');
       const backImg = document.getElementById('backImg');
       const photoImg = document.getElementById('photoImg');
+      const scatterFrontImg = document.getElementById('scatterFrontImg');
+      const scatterBackImg = document.getElementById('scatterBackImg');
+      const scatterPhotoImg = document.getElementById('scatterPhotoImg');
+      const scatterFrontFallback = document.getElementById('scatterFrontFallback');
+      const scatterBackFallback = document.getElementById('scatterBackFallback');
+      const scatterPhotoFallback = document.getElementById('scatterPhotoFallback');
       const frontFallback = document.getElementById('frontFallback');
       const backFallback = document.getElementById('backFallback');
       const photoFallback = document.getElementById('photoFallback');
@@ -1350,14 +1528,29 @@
               if (side === 'front') {
                 state.frontLoaded = true;
                 state.frontSrc = candidate;
+                if (scatterFrontImg && scatterFrontFallback) {
+                  scatterFrontImg.src = candidate;
+                  scatterFrontImg.classList.remove('hidden');
+                  scatterFrontFallback.classList.add('hidden');
+                }
                 syncImageRatio(probe, 'landscape');
               } else if (side === 'back') {
                 state.backLoaded = true;
                 state.backSrc = candidate;
+                if (scatterBackImg && scatterBackFallback) {
+                  scatterBackImg.src = candidate;
+                  scatterBackImg.classList.remove('hidden');
+                  scatterBackFallback.classList.add('hidden');
+                }
                 if (!state.frontLoaded) syncImageRatio(probe, 'landscape');
               } else {
                 state.photoLoaded = true;
                 state.photoSrc = candidate;
+                if (scatterPhotoImg && scatterPhotoFallback) {
+                  scatterPhotoImg.src = candidate;
+                  scatterPhotoImg.classList.remove('hidden');
+                  scatterPhotoFallback.classList.add('hidden');
+                }
                 syncImageRatio(probe, 'photo');
               }
               if (localPreviewBar) localPreviewBar.classList.add('hidden');
@@ -2505,12 +2698,27 @@
           if (side === 'front') {
             state.frontLoaded = true;
             state.frontSrc = objectUrl;
+            if (scatterFrontImg && scatterFrontFallback) {
+              scatterFrontImg.src = objectUrl;
+              scatterFrontImg.classList.remove('hidden');
+              scatterFrontFallback.classList.add('hidden');
+            }
           } else if (side === 'back') {
             state.backLoaded = true;
             state.backSrc = objectUrl;
+            if (scatterBackImg && scatterBackFallback) {
+              scatterBackImg.src = objectUrl;
+              scatterBackImg.classList.remove('hidden');
+              scatterBackFallback.classList.add('hidden');
+            }
           } else {
             state.photoLoaded = true;
             state.photoSrc = objectUrl;
+            if (scatterPhotoImg && scatterPhotoFallback) {
+              scatterPhotoImg.src = objectUrl;
+              scatterPhotoImg.classList.remove('hidden');
+              scatterPhotoFallback.classList.add('hidden');
+            }
           }
         });
       }
