@@ -131,39 +131,62 @@
       pointer-events: none;
     }
 
-    /* Subtle 400gsm Card-Stock Edge Thickness (extruded laminated layers behind the active face) */
-    /* Subtle 400gsm Card-Stock Edge Thickness (centred strictly inside the +/-2.2px face sandwich so it never pops in front at 180deg) */
-    .card-thickness {
+    /* True 3D Perimeter Card-Stock Edges (3.6px physical PVC/crystal card thickness — NEVER covers front or back artwork at 180deg) */
+    .card-edges {
       position: absolute;
       inset: 0;
-      border-radius: 0.425rem;
       pointer-events: none;
       transform-style: preserve-3d;
       -webkit-transform-style: preserve-3d;
     }
 
-    .card-thickness::before,
-    .card-thickness::after {
-      content: '';
+    .card-edge {
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(203, 213, 225, 0.72) 48%, rgba(148, 163, 184, 0.58));
-      box-shadow: 0 0 0 1px rgba(226, 232, 240, 0.75);
       pointer-events: none;
+      border-radius: 1px;
     }
 
-    .card-thickness::before {
-      transform: translate3d(0, 0, 0.9px);
-      opacity: 0.92;
+    .card-edge-top {
+      left: 6px;
+      right: 6px;
+      top: 0;
+      height: 3.6px;
+      background: linear-gradient(90deg, rgba(226, 232, 240, 0.9), rgba(255, 255, 255, 0.96), rgba(203, 213, 225, 0.9));
+      transform-origin: center top;
+      transform: translate3d(0, 0, -1.8px) rotateX(90deg);
     }
 
-    .card-thickness::after {
-      transform: translate3d(0, 0, -0.9px);
-      opacity: 0.92;
+    .card-edge-bottom {
+      left: 6px;
+      right: 6px;
+      bottom: 0;
+      height: 3.6px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.85), rgba(226, 232, 240, 0.92), rgba(148, 163, 184, 0.85));
+      transform-origin: center bottom;
+      transform: translate3d(0, 0, -1.8px) rotateX(-90deg);
     }
 
-    /* Individual Card Faces — crisp executive business/NFC card corner geometry (no backdrop-filter inside preserve-3d to guarantee 120fps flips) */
+    .card-edge-left {
+      top: 6px;
+      bottom: 6px;
+      left: 0;
+      width: 3.6px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(203, 213, 225, 0.9), rgba(148, 163, 184, 0.86));
+      transform-origin: left center;
+      transform: translate3d(0, 0, -1.8px) rotateY(-90deg);
+    }
+
+    .card-edge-right {
+      top: 6px;
+      bottom: 6px;
+      right: 0;
+      width: 3.6px;
+      background: linear-gradient(180deg, rgba(241, 245, 249, 0.94), rgba(203, 213, 225, 0.9), rgba(148, 163, 184, 0.86));
+      transform-origin: right center;
+      transform: translate3d(0, 0, -1.8px) rotateY(90deg);
+    }
+
+    /* Individual Card Faces — crisp executive business/NFC card corner geometry, pure-GPU compositing (no backdrop-filter inside preserve-3d) */
     .card-face {
       position: absolute;
       inset: 0;
@@ -176,7 +199,7 @@
       -webkit-backface-visibility: hidden;
       will-change: transform, opacity;
       box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.14),
-                  0 0 0 1px rgba(255, 255, 255, 0.72);
+                  0 0 0 1px rgba(255, 255, 255, 0.78);
     }
 
     .card-face img.card-artwork {
@@ -195,6 +218,7 @@
       height: 100%;
       object-fit: cover;
       object-position: center 25%;
+      opacity: 0.97;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
@@ -206,7 +230,7 @@
       object-position: center;
     }
 
-    /* Pure-GPU Specular Light Sheen (oversized fixed gradient shifted via translate3d — zero gradient repaints) */
+    /* Pure-GPU Specular Light Sheen (oversized fixed gradient shifted via translate3d — driven strictly by tilt/gyro) */
     .card-sheen {
       position: absolute;
       inset: -45%;
@@ -216,15 +240,15 @@
         122deg,
         rgba(255, 255, 255, 0) 34%,
         rgba(255, 255, 255, 0.08) 44%,
-        rgba(255, 255, 255, 0.32) 49.5%,
-        rgba(255, 255, 255, 0.44) 50.5%,
+        rgba(255, 255, 255, 0.30) 49.5%,
+        rgba(255, 255, 255, 0.42) 50.5%,
         rgba(255, 255, 255, 0.08) 56%,
         rgba(255, 255, 255, 0) 66%
       );
       transform: translate3d(-12%, -8%, 0);
     }
 
-    /* iOS Crystal Bevel Glass Edge Rim (simulates physical 400gsm laminated card-stock thickness catching room light) */
+    /* Translucent Crystal Bevel Rim (simulates physical laminated card-stock edge catching room light) */
     .card-crystal-rim {
       position: absolute;
       inset: 0;
@@ -232,13 +256,13 @@
       pointer-events: none;
       will-change: opacity;
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-        inset 1px 0 1px rgba(255, 255, 255, 0.62),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 1px 0 1px rgba(255, 255, 255, 0.65),
         inset 0 -1.5px 1.5px rgba(15, 23, 42, 0.16),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.50);
+        inset 0 0 0 1px rgba(255, 255, 255, 0.55);
     }
 
-    /* Pure-GPU Directional Surface Shadow + Lambertian Edge-On Shading (moves dynamically with Gyro & 3D tilt — never auto-shines) */
+    /* Pure-GPU Directional Surface Shadow + Lambertian Edge-On Shading (moves dynamically with Gyro & 3D tilt) */
     .card-shade {
       position: absolute;
       inset: -45%;
@@ -288,7 +312,7 @@
       max-width: var(--scan-max-width);
     }
 
-    /* When the card is wide enough (>= 540px), keep [BM | Gambar/Photo | EN] dead-centre under the card
+    /* When the card is wide enough (>= 500px), keep [BM | Gambar/Photo | EN] dead-centre under the card
        while pinning [Mod Imbas / Scan Mode] flush to the right edge of the card */
     .controls-bar.is-wide-bar {
       display: grid;
@@ -359,37 +383,26 @@
     }
 
     /* ==========================================================================
-       Executive Frosted-Glass Surfaces & Buttons (Static Crisp Finish — Zero Auto-Shining)
+       Executive Translucent Crystal Glass Surfaces & Buttons (Static Crisp Finish — Zero Auto-Shining)
        ========================================================================== */
     .crystal-capsule {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(255, 255, 255, 0.44) 100%);
-      backdrop-filter: blur(24px) saturate(195%);
-      -webkit-backdrop-filter: blur(24px) saturate(195%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 55%, rgba(255, 255, 255, 0.40) 100%);
+      backdrop-filter: blur(22px) saturate(195%);
+      -webkit-backdrop-filter: blur(22px) saturate(195%);
       box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
-        inset 0 -1px 0.5px rgba(255, 255, 255, 0.55),
+        inset 0 1px 0.6px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0.6px rgba(255, 255, 255, 0.55),
         0 6px 18px -6px rgba(15, 23, 42, 0.12),
         0 1px 2px rgba(15, 23, 42, 0.06),
         0 0 0 1px rgba(255, 255, 255, 0.72);
     }
 
-    .crystal-capsule-dark {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
-        inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
-        0 10px 24px -6px rgba(0, 0, 0, 0.42),
-        0 0 0 1px rgba(255, 255, 255, 0.24);
-    }
-
     .crystal-dock {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 52%, rgba(255, 255, 255, 0.38) 100%);
-      backdrop-filter: blur(26px) saturate(195%);
-      -webkit-backdrop-filter: blur(26px) saturate(195%);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.22) 52%, rgba(255, 255, 255, 0.36) 100%);
+      backdrop-filter: blur(24px) saturate(195%);
+      -webkit-backdrop-filter: blur(24px) saturate(195%);
       box-shadow:
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        inset 0 1px 0.6px rgba(255, 255, 255, 0.95),
         inset 0 -1px 1px rgba(255, 255, 255, 0.50),
         0 12px 28px -10px rgba(15, 23, 42, 0.13),
         0 2px 6px rgba(15, 23, 42, 0.05),
@@ -417,14 +430,14 @@
       z-index: 1;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.28) 0%,
-        rgba(255, 255, 255, 0.05) 42%,
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.06) 42%,
         rgba(255, 255, 255, 0) 52%
       );
     }
 
     .crystal-btn:hover {
-      filter: brightness(1.04) saturate(1.04);
+      filter: brightness(1.04) saturate(1.05);
     }
 
     .crystal-btn:active {
@@ -438,45 +451,19 @@
 
     /* Pure Clear Ice Crystal (Status Badge, Mod Imbas, Panggilan, E-mel, Muat Turun Kad) */
     .crystal-clear {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.28) 100%);
-      backdrop-filter: blur(18px) saturate(200%);
-      -webkit-backdrop-filter: blur(18px) saturate(200%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.30) 100%);
+      backdrop-filter: blur(18px) saturate(195%);
+      -webkit-backdrop-filter: blur(18px) saturate(195%);
       color: #1E293B;
       box-shadow:
         inset 0 1.5px 0.8px rgba(255, 255, 255, 0.98),
         inset 0 -1px 1.2px rgba(255, 255, 255, 0.62),
         0 3px 10px -2px rgba(15, 23, 42, 0.08),
-        0 0 0 1px rgba(255, 255, 255, 0.82);
-    }
-
-    .crystal-btn:hover {
-      filter: brightness(1.04) saturate(1.06);
-    }
-
-    .crystal-btn:active {
-      filter: brightness(0.98);
-    }
-
-    .crystal-btn > * {
-      position: relative;
-      z-index: 3;
-    }
-
-    /* Pure Clear Ice Crystal (Status Pill, Mod Imbas, Panggilan, E-mel, Muat Turun Kad) */
-    .crystal-clear {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.44) 100%);
-      backdrop-filter: blur(16px) saturate(185%);
-      -webkit-backdrop-filter: blur(16px) saturate(185%);
-      color: #1E293B;
-      box-shadow:
-        inset 0 1.5px 0.8px rgba(255, 255, 255, 0.98),
-        inset 0 -1px 1.2px rgba(255, 255, 255, 0.62),
-        0 3px 10px -2px rgba(15, 23, 42, 0.08),
-        0 0 0 1px rgba(255, 255, 255, 0.78);
+        0 0 0 1px rgba(255, 255, 255, 0.80);
     }
 
     .crystal-clear:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.44) 100%);
       color: #0F172A;
     }
 
@@ -495,9 +482,9 @@
 
     /* Translucent Jewel Sapphire Navy (BM & Simpan Kenalan) */
     .crystal-navy-active {
-      background: linear-gradient(180deg, rgba(50, 82, 166, 0.74) 0%, rgba(25, 42, 92, 0.82) 100%);
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      background: linear-gradient(180deg, rgba(50, 82, 166, 0.72) 0%, rgba(25, 42, 92, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       color: #FFFFFF;
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
@@ -516,9 +503,9 @@
 
     /* Translucent Jewel Deep Teal (Gambar / Photo) */
     .crystal-teal-active {
-      background: linear-gradient(180deg, rgba(22, 182, 166, 0.74) 0%, rgba(11, 118, 109, 0.82) 100%);
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      background: linear-gradient(180deg, rgba(22, 182, 166, 0.72) 0%, rgba(11, 118, 109, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       color: #FFFFFF;
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
@@ -537,9 +524,9 @@
 
     /* Translucent Jewel Amethyst Purple (EN & Save Contact) */
     .crystal-purple-active {
-      background: linear-gradient(180deg, rgba(176, 54, 156, 0.74) 0%, rgba(118, 25, 104, 0.82) 100%);
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      background: linear-gradient(180deg, rgba(176, 54, 156, 0.72) 0%, rgba(118, 25, 104, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       color: #FFFFFF;
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
@@ -558,9 +545,9 @@
 
     /* Translucent Crystal Linktree Emerald-Lime */
     .crystal-lime {
-      background: linear-gradient(180deg, rgba(94, 240, 120, 0.74) 0%, rgba(48, 208, 78, 0.82) 100%);
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      background: linear-gradient(180deg, rgba(94, 240, 120, 0.72) 0%, rgba(48, 208, 78, 0.80) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       color: #07190C;
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.84),
@@ -571,9 +558,9 @@
 
     /* Translucent Crystal Topaz-Amber Gold (CV/Resume) */
     .crystal-amber {
-      background: linear-gradient(180deg, rgba(253, 190, 52, 0.75) 0%, rgba(232, 138, 6, 0.83) 100%);
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      background: linear-gradient(180deg, rgba(253, 190, 52, 0.74) 0%, rgba(232, 138, 6, 0.82) 100%);
+      backdrop-filter: blur(14px) saturate(180%);
+      -webkit-backdrop-filter: blur(14px) saturate(180%);
       color: #1C1002;
       box-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
@@ -582,82 +569,168 @@
         0 0 0 1px rgba(255, 255, 255, 0.44);
     }
 
-    /* Scattered Ambient Card Previews (BM, EN, Photo — subtle drift, hidden in Scan Mode & tiny screens) */
-    .ambient-scatter {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    body.scan-bg .ambient-scatter {
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .scatter-card {
-      position: absolute;
-      width: clamp(135px, 16vw, 225px);
-      aspect-ratio: var(--landscape-ratio);
-      border-radius: 0.425rem;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(10px) saturate(150%);
-    /* Scattered Ambient Card Previews (3 border + 3 inner empty-area cards: BM, EN & Photo — subtle drift, hidden in Scan Mode) */
-    .ambient-scatter {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    body.scan-bg .ambient-scatter {
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .scatter-card {
-      position: absolute;
-      width: clamp(128px, 15.5vw, 215px);
-      aspect-ratio: var(--landscape-ratio);
-      border-radius: 0.425rem;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(8px) saturate(145%);
-      -webkit-backdrop-filter: blur(8px) saturate(145%);
+    /* High-Contrast Dark Crystal Controls in Mod Imbas / Scan Mode
+       Ensures all inactive & active button labels stay crisp and legible against the dark backdrop */
+    body.scan-bg .crystal-capsule {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.82) 0%, rgba(30, 41, 59, 0.74) 100%);
       box-shadow:
-        0 14px 28px -12px rgba(15, 23, 42, 0.16),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.68);
-      opacity: 0.34;
+        inset 0 1px 0.8px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0.8px rgba(0, 0, 0, 0.35),
+        0 10px 24px -8px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    body.scan-bg .crystal-btn::before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.04) 44%,
+        rgba(255, 255, 255, 0) 54%
+      );
+    }
+
+    body.scan-bg .crystal-navy-tint {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.24) 0%, rgba(37, 99, 235, 0.14) 100%);
+      color: #E0ECFF;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.65);
+      box-shadow:
+        inset 0 1px 0.8px rgba(191, 219, 254, 0.32),
+        inset 0 0 0 1px rgba(147, 197, 253, 0.38);
+    }
+
+    body.scan-bg .crystal-teal-tint {
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.24) 0%, rgba(13, 148, 136, 0.14) 100%);
+      color: #CCFBF1;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.65);
+      box-shadow:
+        inset 0 1px 0.8px rgba(153, 246, 228, 0.32),
+        inset 0 0 0 1px rgba(94, 234, 212, 0.38);
+    }
+
+    body.scan-bg .crystal-purple-tint {
+      background: linear-gradient(180deg, rgba(192, 38, 211, 0.24) 0%, rgba(144, 37, 127, 0.15) 100%);
+      color: #FAE8FF;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.65);
+      box-shadow:
+        inset 0 1px 0.8px rgba(245, 208, 254, 0.32),
+        inset 0 0 0 1px rgba(240, 171, 252, 0.38);
+    }
+
+    body.scan-bg .crystal-navy-active {
+      background: linear-gradient(180deg, rgba(59, 102, 204, 0.94) 0%, rgba(32, 52, 106, 0.96) 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        0 4px 14px -2px rgba(59, 130, 246, 0.45),
+        0 0 0 1px rgba(191, 219, 254, 0.55);
+    }
+
+    body.scan-bg .crystal-teal-active {
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.94) 0%, rgba(13, 132, 122, 0.96) 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        0 4px 14px -2px rgba(20, 184, 166, 0.45),
+        0 0 0 1px rgba(153, 246, 228, 0.55);
+    }
+
+    body.scan-bg .crystal-purple-active {
+      background: linear-gradient(180deg, rgba(186, 56, 166, 0.94) 0%, rgba(128, 26, 113, 0.96) 100%);
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.45);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        0 4px 14px -2px rgba(192, 38, 211, 0.45),
+        0 0 0 1px rgba(245, 208, 254, 0.55);
+    }
+
+    body.scan-bg .crystal-clear-dark {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.86) 0%, rgba(15, 23, 42, 0.92) 100%);
+      color: #F8FAFC;
+      text-shadow: 0 1px 2px rgba(2, 6, 23, 0.6);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1.5px rgba(0, 0, 0, 0.35),
+        0 8px 20px -4px rgba(0, 0, 0, 0.50),
+        0 0 0 1px rgba(255, 255, 255, 0.36);
+    }
+
+    body.scan-bg .crystal-clear-dark:hover {
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.90) 0%, rgba(30, 41, 59, 0.94) 100%);
+      color: #FFFFFF;
+    }
+
+    /* Scattered Ambient Card Previews:
+       - 3 border cards (BM, EN, Photo) randomly positioned along screen borders on every refresh
+       - 3 inner cards (BM, EN, Photo) randomly scattered across empty space & peeking near the main card / buttons */
+    .ambient-scatter {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      transition: opacity 0.25s ease;
+    }
+
+    body.scan-bg .ambient-scatter {
+      opacity: 0;
+    }
+
+    .scatter-card {
+      position: absolute;
+      width: clamp(132px, 16vw, 224px);
+      aspect-ratio: var(--landscape-ratio);
+      border-radius: 0.425rem;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.62);
+      box-shadow:
+        0 16px 30px -12px rgba(15, 23, 42, 0.18),
+        0 4px 10px -4px rgba(15, 23, 42, 0.08),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+      opacity: 0.36;
       will-change: transform;
     }
 
     .scatter-card.scatter-inner {
-      width: clamp(114px, 13.5vw, 188px);
-      opacity: 0.27;
+      width: clamp(118px, 14vw, 194px);
+      opacity: 0.29;
       box-shadow:
-        0 12px 24px -12px rgba(15, 23, 42, 0.14),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.62);
+        0 14px 26px -12px rgba(15, 23, 42, 0.15),
+        0 2px 8px -3px rgba(15, 23, 42, 0.07),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.66);
     }
 
     .scatter-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.85;
+      opacity: 0.88;
       display: block;
+    }
+
+    .scatter-card img.scatter-fit-card {
+      object-fit: fill;
+    }
+
+    @keyframes scatterDriftDynamic {
+      0% {
+        transform: translate3d(-50%, -50%, 0) rotate(var(--scatter-rot-a, -12deg)) scale(var(--scatter-scale, 1));
+      }
+      100% {
+        transform: translate3d(calc(-50% + var(--scatter-drift-x, 10px)), calc(-50% + var(--scatter-drift-y, -10px)), 0) rotate(var(--scatter-rot-b, -8deg)) scale(var(--scatter-scale, 1));
+      }
     }
 
     @media (max-width: 639px) {
       .scatter-card {
-        opacity: 0.22;
-        width: clamp(92px, 24vw, 126px);
+        opacity: 0.25;
+        width: clamp(94px, 25vw, 132px);
       }
       .scatter-card.scatter-inner {
-        opacity: 0.17;
-        width: clamp(84px, 21vw, 112px);
+        opacity: 0.19;
+        width: clamp(84px, 22vw, 118px);
       }
     }
 
@@ -666,12 +739,16 @@
         animation: none !important;
       }
     }
+  </style>
+</head>
+<body class="flex flex-col items-center px-2 py-2.5 sm:px-4 sm:py-5 text-slate-900 antialiased">
+
   <!-- Scattered Ambient Card Previews: 3 random border cards (BM, EN, Photo) + 3 random inner empty-area cards (BM, EN, Photo) -->
   <div class="ambient-scatter" aria-hidden="true">
-    <!-- BORDER GROUP (Always 3 types: BM, EN, Photo randomly placed along screen edges) -->
+    <!-- BORDER GROUP (Always 3 types: BM, EN, Photo randomly placed along screen borders) -->
     <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="front">
-      <img data-scatter-img="front" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/85">
+      <img data-scatter-img="front" decoding="async" alt="" class="scatter-fit-card hidden" />
+      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/88">
         <div class="h-[18%] w-full flex">
           <div class="w-[69%] bg-[#20346A]"></div>
           <div class="w-[31%] bg-[#90257F]"></div>
@@ -685,8 +762,8 @@
     </div>
 
     <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="back">
-      <img data-scatter-img="back" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/85">
+      <img data-scatter-img="back" decoding="async" alt="" class="scatter-fit-card hidden" />
+      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/88">
         <div class="h-[18%] w-full flex">
           <div class="w-[69%] bg-slate-800"></div>
           <div class="w-[31%] bg-slate-500"></div>
@@ -701,7 +778,7 @@
 
     <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="photo">
       <img data-scatter-img="photo" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/75 to-[#20346A]/75 p-2.5 flex flex-col justify-end">
+      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/80 to-[#20346A]/80 p-2.5 flex flex-col justify-end">
         <div class="h-2 w-2/3 rounded-xs bg-white/40 mb-1"></div>
         <div class="h-1.5 w-1/2 rounded-xs bg-teal-100/40"></div>
       </div>
@@ -709,8 +786,8 @@
 
     <!-- INNER / EMPTY-AREA GROUP (Always 3 types: BM, EN, Photo randomly scattered around empty space & near the card/buttons) -->
     <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="front">
-      <img data-scatter-img="front" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/85">
+      <img data-scatter-img="front" decoding="async" alt="" class="scatter-fit-card hidden" />
+      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/88">
         <div class="h-[18%] w-full flex">
           <div class="w-[69%] bg-[#20346A]"></div>
           <div class="w-[31%] bg-[#90257F]"></div>
@@ -724,8 +801,8 @@
     </div>
 
     <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="back">
-      <img data-scatter-img="back" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/85">
+      <img data-scatter-img="back" decoding="async" alt="" class="scatter-fit-card hidden" />
+      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/88">
         <div class="h-[18%] w-full flex">
           <div class="w-[69%] bg-slate-800"></div>
           <div class="w-[31%] bg-slate-500"></div>
@@ -740,7 +817,7 @@
 
     <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="photo">
       <img data-scatter-img="photo" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/75 to-[#20346A]/75 p-2.5 flex flex-col justify-end">
+      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/80 to-[#20346A]/80 p-2.5 flex flex-col justify-end">
         <div class="h-2 w-2/3 rounded-xs bg-white/40 mb-1"></div>
         <div class="h-1.5 w-1/2 rounded-xs bg-teal-100/40"></div>
       </div>
@@ -804,10 +881,16 @@
     >
       <div id="cardShadow" class="card-shadow" aria-hidden="true"></div>
       <div id="cardInner" class="card-inner">
-        <div class="card-thickness" aria-hidden="true"></div>
+        <!-- True 3D Perimeter Card Thickness Walls (3.6px physical edge — never obstructs front or back face) -->
+        <div class="card-edges" aria-hidden="true">
+          <div class="card-edge card-edge-top"></div>
+          <div class="card-edge card-edge-bottom"></div>
+          <div class="card-edge card-edge-left"></div>
+          <div class="card-edge card-edge-right"></div>
+        </div>
 
         <!-- FACE 1: Bahasa Melayu Business Card (front.png — Landscape) -->
-        <div id="faceBM" class="card-face" style="transform: rotateX(0deg) rotateY(0deg) translateZ(2.2px);">
+        <div id="faceBM" class="card-face" style="transform: rotateX(0deg) rotateY(0deg) translateZ(1.8px);">
           <img
             id="frontImg"
             decoding="async"
@@ -866,7 +949,7 @@
         </div>
 
         <!-- FACE 2: English Business Card (back.png — Landscape) -->
-        <div id="faceEN" class="card-face" style="transform: rotateY(180deg) translateZ(2.2px);">
+        <div id="faceEN" class="card-face" style="transform: rotateY(180deg) translateZ(1.8px);">
           <img
             id="backImg"
             decoding="async"
@@ -925,7 +1008,7 @@
         </div>
 
         <!-- FACE 3: Landscape Standard NFC / Profile Photo Card — Gambar / Photo (photo.png or gambar.png) -->
-        <div id="facePhoto" class="card-face" style="transform: rotateY(180deg) translateZ(2.2px); opacity: 0;">
+        <div id="facePhoto" class="card-face" style="transform: rotateY(180deg) translateZ(1.8px); opacity: 0;">
           <img
             id="photoImg"
             decoding="async"
@@ -934,11 +1017,9 @@
           />
           <!-- Landscape NFC / Staff Profile Card Fallback (shown only when photo.png / gambar.png is not yet uploaded) -->
           <div id="photoFallback" class="w-full h-full flex flex-col bg-gradient-to-br from-[#0F766E] via-[#115E59] to-[#20346A] text-white select-none">
-            <!-- Top Standard Card Bar -->
             <div class="h-[14%] w-full bg-black/20 px-[4.5%] flex items-center justify-between text-[clamp(8px,1.2vw,12px)]">
               <span class="font-semibold tracking-wide text-teal-100">UNIVERSITI TEKNOLOGI MARA</span>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/15 text-white font-semibold text-[clamp(7.5px,1.05vw,11px)]">
-                <!-- NFC Contactless Wave Icon -->
                 <svg class="w-3 h-3 text-teal-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0" />
                 </svg>
@@ -946,7 +1027,6 @@
               </span>
             </div>
 
-            <!-- Landscape Card Body -->
             <div class="flex-1 grid grid-cols-12 items-center px-[5%] py-[3%] gap-3">
               <div class="col-span-4 flex items-center justify-center">
                 <div class="w-[78%] aspect-[3/3.6] rounded-md bg-white/15 border-2 border-teal-200/50 flex items-center justify-center shadow-inner">
@@ -1067,12 +1147,11 @@
     </div>
 
     <!-- Unified Executive Action Dock (Locks all 6 buttons in 2 fixed 3-column levels with clean architectural corners):
-         Level 3: [ Simpan Kenalan / Save Contact | Linktree | CV/Resume ]
-         Level 4: [ Panggilan / Call | E-mel / Email | Muat Turun Kad / Download Card ] -->
+         Row 1: [ Simpan Kenalan / Save Contact | Linktree | CV/Resume ]
+         Row 2: [ Panggilan / Call | E-mel / Email | Muat Turun Kad / Download Card ] -->
     <nav id="actionsNav" class="actions-container crystal-dock mt-2.5 sm:mt-3 p-1.5 sm:p-2 rounded-lg flex flex-col gap-1.5" aria-label="Tindakan kad nama">
-      <!-- Level 3: Primary Branded Actions (Locked 3 equal columns & fixed height) -->
+      <!-- Primary Branded Actions (Locked 3 equal columns & fixed height) -->
       <div class="w-full grid grid-cols-3 gap-1.5">
-        <!-- Save Contact / Simpan Kenalan (.vcf) -->
         <button
           id="saveContactBtn"
           type="button"
@@ -1094,7 +1173,6 @@
           </span>
         </button>
 
-        <!-- Linktree (Linktree Emerald-Lime) -->
         <a
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
@@ -1109,7 +1187,6 @@
           </span>
         </a>
 
-        <!-- CV / Resume (Topaz-Amber Gold) -->
         <a
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
@@ -1125,7 +1202,7 @@
         </a>
       </div>
 
-      <!-- Level 4: Clean Frosted Utility Actions (Locked 3 equal columns & fixed height) -->
+      <!-- Utility Actions (Locked 3 equal columns & fixed height) -->
       <div id="secondaryActionsRow" class="w-full grid grid-cols-3 gap-1.5">
         <a
           href="tel:+60105651694"
@@ -1218,7 +1295,9 @@
 
   <script>
     (function () {
-      // DOM Elements
+      // =========================================================================
+      // DOM References
+      // =========================================================================
       const cardStage = document.getElementById('cardStage');
       const cardShadow = document.getElementById('cardShadow');
       const cardInner = document.getElementById('cardInner');
@@ -1234,25 +1313,15 @@
       const faceEN = document.getElementById('faceEN');
       const facePhoto = document.getElementById('facePhoto');
 
-      // Pre-cache sheen, directional shade & card-stock bevel rim layers per face (zero DOM queries during 60/120fps physics frames)
-      const faceLayers = new Map();
-      [faceBM, faceEN, facePhoto].forEach((face) => {
-        if (!face) return;
-        faceLayers.set(face, {
-          sheen: face.querySelector('.card-sheen'),
-          shade: face.querySelector('.card-shade'),
-          rim: face.querySelector('.card-crystal-rim')
-        });
-      });
-
       const frontImg = document.getElementById('frontImg');
       const backImg = document.getElementById('backImg');
       const photoImg = document.getElementById('photoImg');
-      const borderScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="border"]'));
-      const innerScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="inner"]'));
       const frontFallback = document.getElementById('frontFallback');
       const backFallback = document.getElementById('backFallback');
       const photoFallback = document.getElementById('photoFallback');
+
+      const borderScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="border"]'));
+      const innerScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="inner"]'));
 
       const btnBM = document.getElementById('btnBM');
       const btnPhoto = document.getElementById('btnPhoto');
@@ -1271,7 +1340,88 @@
       const uploadPhotoInput = document.getElementById('uploadPhotoInput');
       const toastBanner = document.getElementById('toastBanner');
 
-      // Sync loaded front/back/photo artwork across all 6 scattered background cards (both border & inner groups)
+      // Pre-cache specular sheen, directional shade & crystal bevel rim per face (zero DOM queries during animation frames)
+      const faceLayers = new Map();
+      [faceBM, faceEN, facePhoto].forEach((face) => {
+        if (!face) return;
+        faceLayers.set(face, {
+          sheen: face.querySelector('.card-sheen'),
+          shade: face.querySelector('.card-shade'),
+          rim: face.querySelector('.card-crystal-rim')
+        });
+      });
+
+      // =========================================================================
+      // Core Application State & Utility Helpers
+      // =========================================================================
+      const state = {
+        frontLoaded: false,
+        backLoaded: false,
+        photoLoaded: false,
+        probesFinished: 0,
+        frontSrc: '',
+        backSrc: '',
+        photoSrc: '',
+        view: 'bm',           // 'bm' | 'en' | 'photo'
+        lang: 'bm',           // 'bm' | 'en' (remembers active language while viewing 'photo')
+        isScanMode: false,
+        isScanRotated: false, // true when portrait phone/tablet auto-rotates 90deg CW in Scan Mode
+        pendingResize: false,
+        landscapeRatio: 1064 / 638
+      };
+
+      let toastTimer = null;
+      let modeTransitionTimer = null;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function showToast(message) {
+        if (!toastBanner) return;
+        toastBanner.textContent = message;
+        toastBanner.classList.remove('opacity-0');
+        toastBanner.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100');
+          toastBanner.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      function triggerHaptic(ms) {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      function isMobileOrTabletDevice(vw, vh) {
+        const coarsePointer = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        return (coarsePointer || hasTouch) && Math.min(vw, vh) <= 1024;
+      }
+
+      // Map screen-space pointer deltas into the card's local 2D coordinate frame (handles 90deg CW Scan Mode rotation)
+      function toCardLocalDelta(dx, dy) {
+        if (state.isScanRotated) {
+          return { x: dy, y: -dx };
+        }
+        return { x: dx, y: dy };
+      }
+
+      function getScreenAngle() {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+          return window.screen.orientation.angle;
+        }
+        if (typeof window.orientation === 'number') {
+          return window.orientation;
+        }
+        return 0;
+      }
+
+      // =========================================================================
+      // Continuous Non-Repeating Ambient Card Scatter (3 Border + 3 Empty-Area Cards: BM, EN & Photo)
+      // =========================================================================
       function syncScatterArtwork(side, src) {
         if (!src) return;
         document.querySelectorAll(`.ambient-scatter [data-scatter-img="${side}"]`).forEach((el) => {
@@ -1283,92 +1433,12 @@
         });
       }
 
-      // Generate continuous, non-repeating random placement on every refresh:
-      // 1) 3 cards (BM, EN, Photo) scattered randomly along the 4 screen borders
-      // 2) 3 cards (BM, EN, Photo) scattered randomly across the open empty area & peeking near the main card / buttons
-      function randomizeAmbientScatter() {
-        const allCards = [...borderScatterCards, ...innerScatterCards];
-        if (!allCards.length) return;
-
-        const placedCenters = []; // Normalized (xPct, yPct) centers to keep cards naturally spaced out
-        const randRange = (min, max) => min + Math.random() * (max - min);
-        const shuffle = (arr) => {
-          const copy = arr.slice();
-          for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
-          }
-          return copy;
-        };
-
-        const isWellSpaced = (x, y, minDist) =>
-          placedCenters.every((pt) => Math.hypot(pt.x - x, pt.y - y) >= minDist);
-
-        // 1) Place the 3 BORDER cards (BM, EN, Photo) on 3 randomly chosen screen edges with continuous position along each edge
-        const edgeOrder = shuffle(['top', 'right', 'bottom', 'left']).slice(0, borderScatterCards.length);
-        shuffle(borderScatterCards).forEach((card, idx) => {
-          const edge = edgeOrder[idx] || 'left';
-          let xPct = 0;
-          let yPct = 0;
-
-          for (let attempt = 0; attempt < 18; attempt++) {
-            if (edge === 'top') {
-              xPct = randRange(6, 94);
-              yPct = randRange(1.5, 7.5);
-            } else if (edge === 'bottom') {
-              xPct = randRange(6, 94);
-              yPct = randRange(92.5, 98.5);
-            } else if (edge === 'left') {
-              xPct = randRange(1.5, 7.5);
-              yPct = randRange(10, 90);
-            } else {
-              xPct = randRange(92.5, 98.5);
-              yPct = randRange(10, 90);
-            }
-            if (isWellSpaced(xPct, yPct, 24)) break;
-          }
-
-          placedCenters.push({ x: xPct, y: yPct });
-          applyRandomScatterMotion(card, xPct, yPct, randRange(0.92, 1.08));
-        });
-
-        // 2) Place the 3 INNER / EMPTY-AREA cards (BM, EN, Photo) around the open space & peeking near the main card and buttons
-        // Uses 6 surrounding open-area regions (upper-left, upper-right, mid-left near card, mid-right near card, lower-left near buttons, lower-right near buttons)
-        const innerZones = shuffle([
-          { xMin: 14, xMax: 34, yMin: 12, yMax: 30 }, // upper-left open area
-          { xMin: 66, xMax: 86, yMin: 12, yMax: 30 }, // upper-right open area
-          { xMin: 13, xMax: 30, yMin: 36, yMax: 62 }, // left side near main card
-          { xMin: 70, xMax: 87, yMin: 36, yMax: 62 }, // right side near main card
-          { xMin: 15, xMax: 38, yMin: 68, yMax: 86 }, // lower-left near button dock
-          { xMin: 62, xMax: 85, yMin: 68, yMax: 86 }  // lower-right near button dock
-        ]);
-
-        shuffle(innerScatterCards).forEach((card, idx) => {
-          const zone = innerZones[idx];
-          let xPct = (zone.xMin + zone.xMax) * 0.5;
-          let yPct = (zone.yMin + zone.yMax) * 0.5;
-
-          for (let attempt = 0; attempt < 22; attempt++) {
-            const candidateX = randRange(zone.xMin, zone.xMax);
-            const candidateY = randRange(zone.yMin, zone.yMax);
-            if (isWellSpaced(candidateX, candidateY, 21)) {
-              xPct = candidateX;
-              yPct = candidateY;
-              break;
-            }
-          }
-
-          placedCenters.push({ x: xPct, y: yPct });
-          applyRandomScatterMotion(card, xPct, yPct, randRange(0.88, 1.06));
-        });
-      }
-
       function applyRandomScatterMotion(card, xPct, yPct, scaleVal) {
-        const baseAngle = Math.random() * 52 - 26;
-        const deltaAngle = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 3.4);
-        const driftX = (Math.random() * 22 - 11).toFixed(1);
-        const driftY = (Math.random() * 22 - 11).toFixed(1);
-        const duration = (13 + Math.random() * 10).toFixed(1);
+        const baseAngle = Math.random() * 64 - 32; // continuous [-32deg, +32deg]
+        const deltaAngle = (Math.random() < 0.5 ? -1 : 1) * (2.0 + Math.random() * 3.6);
+        const driftX = (Math.random() * 20 - 10).toFixed(1);
+        const driftY = (Math.random() * 20 - 10).toFixed(1);
+        const duration = (13 + Math.random() * 11).toFixed(1);
         const delay = (-Math.random() * 14).toFixed(1);
 
         card.style.left = `${xPct.toFixed(2)}%`;
@@ -1383,82 +1453,139 @@
         card.style.animation = `scatterDriftDynamic ${duration}s ease-in-out ${delay}s infinite alternate`;
       }
 
-      const scatterStyleEl = document.createElement('style');
-      scatterStyleEl.textContent = `
-        @keyframes scatterDriftDynamic {
-          0% {
-            transform: translate3d(-50%, -50%, 0) rotate(var(--scatter-rot-a, -12deg)) scale(var(--scatter-scale, 1));
+      function randomizeAmbientScatter() {
+        const allCards = [...borderScatterCards, ...innerScatterCards];
+        if (!allCards.length) return;
+
+        const placedCenters = [];
+        const randRange = (min, max) => min + Math.random() * (max - min);
+        const shuffle = (arr) => {
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
           }
-          100% {
-            transform: translate3d(calc(-50% + var(--scatter-drift-x, 10px)), calc(-50% + var(--scatter-drift-y, -10px)), 0) rotate(var(--scatter-rot-b, -8deg)) scale(var(--scatter-scale, 1));
+          return copy;
+        };
+        const isWellSpaced = (x, y, minDist) =>
+          placedCenters.every((pt) => Math.hypot(pt.x - x, pt.y - y) >= minDist);
+
+        // 1) BORDER GROUP: Always 3 types (BM, EN, Photo) randomly distributed along 3 of the 4 screen borders
+        const chosenEdges = shuffle(['top', 'right', 'bottom', 'left']).slice(0, borderScatterCards.length);
+        shuffle(borderScatterCards).forEach((card, idx) => {
+          const edge = chosenEdges[idx] || 'left';
+          let xPct = 50;
+          let yPct = 5;
+
+          for (let attempt = 0; attempt < 30; attempt++) {
+            if (edge === 'top') {
+              xPct = randRange(7, 93);
+              yPct = randRange(2.0, 8.5);
+            } else if (edge === 'bottom') {
+              xPct = randRange(7, 93);
+              yPct = randRange(91.5, 98.0);
+            } else if (edge === 'left') {
+              xPct = randRange(2.0, 8.5);
+              yPct = randRange(11, 89);
+            } else {
+              xPct = randRange(91.5, 98.0);
+              yPct = randRange(11, 89);
+            }
+            if (isWellSpaced(xPct, yPct, 26)) break;
           }
-        }
-      `;
-      document.head.appendChild(scatterStyleEl);
+
+          placedCenters.push({ x: xPct, y: yPct });
+          applyRandomScatterMotion(card, xPct, yPct, randRange(0.92, 1.09));
+        });
+
+        // 2) INNER / EMPTY-AREA GROUP: Always 3 types (BM, EN, Photo) randomly scattered across open space & peeking near the card and buttons
+        const innerZones = shuffle([
+          { xMin: 14, xMax: 34, yMin: 14, yMax: 30 }, // upper-left open area
+          { xMin: 66, xMax: 86, yMin: 14, yMax: 30 }, // upper-right open area
+          { xMin: 12, xMax: 29, yMin: 36, yMax: 62 }, // left side peeking near main card
+          { xMin: 71, xMax: 88, yMin: 36, yMax: 62 }, // right side peeking near main card
+          { xMin: 16, xMax: 38, yMin: 68, yMax: 85 }, // lower-left peeking near buttons
+          { xMin: 62, xMax: 84, yMin: 68, yMax: 85 }  // lower-right peeking near buttons
+        ]);
+
+        shuffle(innerScatterCards).forEach((card, idx) => {
+          const zone = innerZones[idx];
+          let xPct = (zone.xMin + zone.xMax) * 0.5;
+          let yPct = (zone.yMin + zone.yMax) * 0.5;
+
+          for (let attempt = 0; attempt < 32; attempt++) {
+            const candidateX = randRange(zone.xMin, zone.xMax);
+            const candidateY = randRange(zone.yMin, zone.yMax);
+            if (isWellSpaced(candidateX, candidateY, 22)) {
+              xPct = candidateX;
+              yPct = candidateY;
+              break;
+            }
+          }
+
+          placedCenters.push({ x: xPct, y: yPct });
+          applyRandomScatterMotion(card, xPct, yPct, randRange(0.88, 1.06));
+        });
+      }
+
       randomizeAmbientScatter();
 
-      // Real-World Gyroscope, Accelerometer Wrist-Inertia & Desktop Parallax State (tilts & shifts shadow smoothly — NEVER flips card)
+      // =========================================================================
+      // Gyroscope, Accelerometer Wrist-Inertia & Desktop Parallax State (never flips card)
+      // =========================================================================
       const gyro = {
-        hasHardware: false,         // switches to true automatically when real device orientation/motion sensors report data
-        permissionHandled: false,   // tracks one-time iOS 13+ DeviceOrientationEvent.requestPermission() gesture unlock
-        baseSx: null,               // auto-calibrating neutral holding angle X (adapts whether lying down, sitting, or standing)
-        baseSy: null,               // auto-calibrating neutral holding angle Y
-        sensorTargetX: 0,           // target pitch (deg) from hardware gyroscope
-        sensorTargetY: 0,           // target roll (deg) from hardware gyroscope
-        pointerTargetX: 0,          // subtle pointer parallax pitch (deg) for desktops/laptops without gyro sensors
-        pointerTargetY: 0,          // subtle pointer parallax roll (deg)
-        pointerLiftZ: 0,            // subtle air-cushion Z lift when hovering directly over card on desktop
-        impulseX: 0,                // linear hand-acceleration inertial micro-sway pitch (deg) from accelerometer
-        impulseY: 0,                // linear hand-acceleration inertial micro-sway roll (deg)
-        impulseZ: 0,                // vertical hand-motion Z float (px)
-        rotX: 0,                    // spring-filtered live ambient pitch (deg)
-        rotY: 0,                    // spring-filtered live ambient roll (deg)
-        liftZ: 0,                   // spring-filtered live ambient Z float (px)
+        hasHardware: false,
+        permissionHandled: false,
+        baseSx: null,
+        baseSy: null,
+        sensorTargetX: 0,
+        sensorTargetY: 0,
+        pointerTargetX: 0,
+        pointerTargetY: 0,
+        pointerLiftZ: 0,
+        impulseX: 0,
+        impulseY: 0,
+        impulseZ: 0,
+        rotX: 0,
+        rotY: 0,
+        liftZ: 0,
         velX: 0,
         velY: 0,
         velZ: 0
       };
 
-      function getScreenAngle() {
-        if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
-          return window.screen.orientation.angle;
-        }
-        if (typeof window.orientation === 'number') {
-          return window.orientation;
-        }
-        return 0;
-      }
-
+      // =========================================================================
       // Real-World 3D Rigid-Body Spring-Damper Physics State
+      // =========================================================================
       const phys = {
-        axis: 'y',          // primary rotation axis: 'y' (horizontal flip) or 'x' (vertical flip)
-        primaryDeg: 0,      // primary rotation angle (deg)
-        primaryVel: 0,      // primary angular velocity (deg/s)
-        targetDeg: 0,       // target primary angle (0, +180, -180, or press/hover angle)
+        axis: 'y',          // 'y' (horizontal flip) | 'x' (vertical flip)
+        primaryDeg: 0,
+        primaryVel: 0,
+        targetDeg: 0,
 
-        offDeg: 0,          // perpendicular off-axis tilt angle (deg) for corner torque & wobble
-        offVel: 0,          // off-axis angular velocity (deg/s)
-        targetOffDeg: 0,    // target off-axis angle (deg)
+        offDeg: 0,
+        offVel: 0,
+        targetOffDeg: 0,
 
-        liftZ: 0,           // base Z-axis displacement (px): negative when pressed inward, positive on drag
-        liftVel: 0,         // Z-axis velocity (px/s)
-        targetLiftZ: 0,     // target base Z displacement (px)
+        liftZ: 0,
+        liftVel: 0,
+        targetLiftZ: 0,
 
-        frontFace: faceBM,  // face mounted at 0deg
-        backFace: faceEN,   // incoming face mounted at 180deg on phys.axis
+        frontFace: faceBM,
+        backFace: faceEN,
         mode: 'idle',       // 'idle' | 'press' | 'drag' | 'flip' | 'rebound'
         crossedHalfwayHaptic: false,
         rafId: null,
         lastTime: 0,
 
-        // Dirty-check cache so .card-face DOM styles are only written when face assignment or axis actually changes
         syncedFront: null,
         syncedBack: null,
         syncedAxis: ''
       };
 
-      // Auto-resize card & UI strictly within 90% of viewport width AND 90% of viewport height
-      // across Mobile Portrait, Mobile Landscape, Tablet & Desktop (defers mid-flip micro-resizes to prevent jitter)
+      // =========================================================================
+      // Responsive 90% Viewport Scaling (Portrait, Mobile Landscape, Tablet & Desktop)
+      // =========================================================================
       function updateViewportScale(force = false) {
         const vv = window.visualViewport;
         const vw = Math.round(vv ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
@@ -1489,11 +1616,10 @@
         }
 
         const lRatio = state.landscapeRatio || (1064 / 638);
-
         const maxW90 = Math.floor(vw * 0.90);
         const maxH90 = Math.floor(vh * 0.90);
         const isMobileLandscape = vw > vh && vh < 540;
-        const swingClearance = 18; // vertical 3D rotateX perspective clearance so flips never trigger scrollbars
+        const swingClearance = 18;
 
         const controlsH = (controlsBar && controlsBar.offsetHeight)
           ? (controlsBar.offsetHeight + (isMobileLandscape || state.isScanRotated ? 10 : 14))
@@ -1507,7 +1633,7 @@
           ? (actionsNav.offsetHeight + 14)
           : 0;
 
-        // Scan Mode: Always uses Landscape dimensions (swapping W & H when rotated 90deg on portrait mobile/tablet) to fill 90% of screen
+        // Scan Mode: Always uses Landscape dimensions (swapping W & H when rotated 90deg on portrait mobile/tablet)
         const effScanVW = state.isScanRotated ? vh : vw;
         const effScanVH = state.isScanRotated ? vw : vh;
         const scanMaxW90 = Math.floor(effScanVW * 0.90);
@@ -1518,7 +1644,7 @@
         const scanCap = isMobTab ? 1400 : 1040;
         const scanWidth = Math.max(220, Math.min(scanCap, scanMaxW90, scanMaxWByHeight));
 
-        // Normal Mode: fit Header + Card + Controls (+ Action Dock on portrait/desktop) inside 90% W & 90% H
+        // Normal Mode: fit Header + Card + Controls (+ Action Dock) inside 90% W & 90% H
         let normalAvailCardH;
         if (isMobileLandscape) {
           normalAvailCardH = Math.max(130, maxH90 - headerH - controlsH - swingClearance);
@@ -1536,7 +1662,6 @@
         document.documentElement.style.setProperty('--actions-max-width', `${normalWidth}px`);
         document.documentElement.style.setProperty('--scan-max-width', `${scanWidth}px`);
 
-        // Centre [BM | Gambar/Photo | EN] dead-centre under wide cards while pinning [Mod Imbas] to the right card edge
         if (controlsBar) {
           const activeBarWidth = state.isScanMode ? scanWidth : normalWidth;
           controlsBar.classList.toggle('is-wide-bar', activeBarWidth >= 500);
@@ -1548,7 +1673,9 @@
         requestAnimationFrame(() => updateViewportScale(force));
       }
 
-      // Sync natural aspect ratio for landscape business / NFC cards
+      // =========================================================================
+      // Image Aspect Sync & GitHub Pages Probe Loader
+      // =========================================================================
       function syncImageRatio(imgEl, kind) {
         if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
         const r = imgEl.naturalWidth / imgEl.naturalHeight;
@@ -1556,6 +1683,9 @@
         if (kind === 'photo') {
           if (r >= 1.45 && r <= 1.85) {
             photoImg.classList.add('fit-card');
+            document.querySelectorAll('.ambient-scatter [data-scatter-img="photo"]').forEach((el) => {
+              el.classList.add('scatter-fit-card');
+            });
             if (!state.frontLoaded && !state.backLoaded) {
               state.landscapeRatio = r;
               document.documentElement.style.setProperty('--landscape-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
@@ -1570,7 +1700,6 @@
         scheduleScaleUpdate(true);
       }
 
-      // Probe hosted images on GitHub Pages with pre-decoded GPU textures & automatic extension fallbacks
       function loadHostedImage(imgEl, fallbackEl, candidates, side) {
         if (!imgEl || !fallbackEl) return;
         let index = 0;
@@ -1629,7 +1758,9 @@
         tryNext();
       }
 
-      // Toggle locked CSS Grid overlay layers via visibility (.is-ghost) so button/header sizes NEVER shift by even 1px
+      // =========================================================================
+      // Locked-Size Bilingual UI Labels & Button Themes
+      // =========================================================================
       function setActiveLayer(layers, attrName, activeValue) {
         layers.forEach((el) => {
           const isMatch = el.getAttribute(attrName) === activeValue;
@@ -1642,7 +1773,6 @@
         });
       }
 
-      // Update locked bilingual labels (Tatabahasa Dewan Edisi Ketiga / Kamus Dewan Perdana & British English en-GB) + iOS Crystal styles
       function updateLabelsAndStyles() {
         const isPhoto = state.view === 'photo';
         const isEnglish = state.lang === 'en';
@@ -1667,18 +1797,15 @@
           actionsNav.setAttribute('aria-label', isEnglish ? 'Business card actions' : 'Tindakan kad nama');
         }
 
-        // Switch visible text inside locked CSS Grid stacks (0px width/height change)
         setActiveLayer(statusLayers, 'data-status', viewStatusKey);
         setActiveLayer(hintLayers, 'data-hint', viewStatusKey);
         setActiveLayer(scanLayers, 'data-scan', scanKey);
         setActiveLayer(bilingualLayers, 'data-lang', langKey);
 
-        // ARIA states
         btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
         btnPhoto.setAttribute('aria-pressed', String(isPhoto));
         btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
 
-        // Crystal Segmented Pill States: [ BM (Navy) | Gambar/Photo (Teal) | EN (Purple) ]
         btnBM.classList.toggle('crystal-navy-active', state.view === 'bm');
         btnBM.classList.toggle('crystal-navy-tint', state.view !== 'bm');
 
@@ -1688,16 +1815,16 @@
         btnEN.classList.toggle('crystal-purple-active', state.view === 'en');
         btnEN.classList.toggle('crystal-purple-tint', state.view !== 'en');
 
-        // Pair Simpan Kenalan / Save Contact colour with active BM (Navy) or EN (Purple)
         saveContactBtn.classList.toggle('crystal-navy-active', !isEnglish);
         saveContactBtn.classList.toggle('crystal-purple-active', isEnglish);
 
-        // Scan Mode Crystal Button Theme
         scanModeBtn.classList.toggle('crystal-clear-dark', state.isScanMode);
         scanModeBtn.classList.toggle('crystal-clear', !state.isScanMode);
       }
 
-      // Map 4-way direction key to 3D rotation axis & CSS right-hand sign
+      // =========================================================================
+      // 4-Way Spatial Logic & Pure-GPU 3D Flip Physics Engine
+      // =========================================================================
       function getAxisAndSign(dirKey) {
         if (dirKey === 'right') return { axis: 'y', sign: 1 };
         if (dirKey === 'left') return { axis: 'y', sign: -1 };
@@ -1711,7 +1838,6 @@
         return faceBM;
       }
 
-      // Pick a GPU-resident counterpart face so backplanes stay warm during rebounds & blocked drags
       function getWarmBackFace(currentFrontFace) {
         if (currentFrontFace === faceBM) return faceEN || facePhoto || faceBM;
         if (currentFrontFace === faceEN) return faceBM || facePhoto || faceEN;
@@ -1730,11 +1856,10 @@
         if (currentView === 'en') {
           return (dirKey === 'left' || dirKey === 'up') ? 'bm' : null;
         }
-        // 'photo'
         return (dirKey === 'left' || dirKey === 'up') ? 'bm' : 'en';
       }
 
-      // Mount frontFace at +2.2px and backFace at 180deg (+2.2px outward) so the +/-0.9px card-thickness core always stays strictly sandwiched inside
+      // Mount frontFace at +1.8px and backFace at 180deg (+1.8px outward) enclosing the 3.6px perimeter edge walls cleanly
       function syncFaceTransforms(force = false) {
         if (
           !force &&
@@ -1746,19 +1871,18 @@
         }
 
         const backMount = phys.axis === 'x'
-          ? 'rotateX(180deg) translateZ(2.2px)'
-          : 'rotateY(180deg) translateZ(2.2px)';
+          ? 'rotateX(180deg) translateZ(1.8px)'
+          : 'rotateY(180deg) translateZ(1.8px)';
 
         [faceBM, faceEN, facePhoto].forEach((face) => {
           if (!face) return;
           if (face === phys.frontFace) {
-            face.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(2.2px)';
+            face.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(1.8px)';
             face.style.opacity = '1';
           } else if (face === phys.backFace) {
             face.style.transform = backMount;
             face.style.opacity = '1';
           } else {
-            // Keep unused 3rd face GPU-resident behind backplane at opacity 0 (zero texture re-upload hitch)
             face.style.transform = backMount;
             face.style.opacity = '0';
           }
@@ -1769,7 +1893,6 @@
         phys.syncedAxis = phys.axis;
       }
 
-      // Rebase mid-flip state cleanly if user taps/swipes again after passing 90deg edge-on
       function promoteBackFaceIfPastHalfway() {
         if (Math.abs(phys.primaryDeg) >= 90 && phys.backFace) {
           const dirSign = Math.sign(phys.primaryDeg) || 1;
@@ -1777,11 +1900,10 @@
           phys.backFace = getWarmBackFace(phys.frontFace);
           phys.primaryDeg -= dirSign * 180;
           phys.targetDeg = 0;
-          syncFaceTransforms();
+          syncFaceTransforms(true);
         }
       }
 
-      // Seamlessly transfer angular position & velocity when switching between horizontal ('y') and vertical ('x') axes
       function switchPrimaryAxis(newAxis) {
         if (phys.axis === newAxis) return;
         promoteBackFaceIfPastHalfway();
@@ -1793,17 +1915,16 @@
         phys.offDeg = prevPrimaryDeg;
         phys.offVel = prevPrimaryVel;
         phys.axis = newAxis;
-        syncFaceTransforms();
+        syncFaceTransforms(true);
       }
 
       // Pure-GPU 3D render: composes gesture physics + live Gyroscope/Accelerometer tilt & moving shadows (zero repaints)
       function applyCardTransform() {
         const absDeg = Math.min(180, Math.abs(phys.primaryDeg));
         const arcProgress = Math.sin((absDeg / 180) * Math.PI);
-        const arcLift = arcProgress * 22; // Card lifts +22px off surface at 90deg so its edge clears realistically
+        const arcLift = arcProgress * 22;
 
-        // Symmetric attenuation: 1.0 at 0deg -> 0.0 at 90deg edge-on -> smoothly returns to 1.0 at 180deg
-        // Guarantees 100% seamless rebase from 180deg to 0deg with zero snap or pause
+        // Symmetric attenuation: 1.0 at 0deg -> 0.0 at 90deg edge-on -> 1.0 at 180deg (100% seamless 180deg -> 0deg rebase)
         const flipAtten = Math.pow(Math.abs(Math.cos((absDeg * Math.PI) / 180)), 1.6);
         const dragAtten = phys.mode === 'drag' ? 0.22 : 1.0;
         const gyroBlend = flipAtten * dragAtten;
@@ -1819,7 +1940,6 @@
           cardInner.style.transform = `translate3d(0, 0, ${totalZ.toFixed(2)}px) rotateY(${(phys.offDeg + gY).toFixed(2)}deg) rotateX(${(phys.primaryDeg + gX).toFixed(2)}deg)`;
         }
 
-        // Compute effective 3D tilt of whichever card face is currently facing the viewer
         const showingBack = absDeg > 90;
         const visPrimary = !showingBack
           ? phys.primaryDeg
@@ -1828,7 +1948,6 @@
         const visRotX = (phys.axis === 'x' ? visPrimary : phys.offDeg) + gX;
         const tiltMag = Math.hypot(visRotX, visRotY);
 
-        // Pure-GPU Specular light reflection, Directional Surface Shadow & 400gsm Card-Stock Bevel Rim (driven ONLY by real tilt/gyro)
         const visibleFace = showingBack ? (phys.backFace || getWarmBackFace(phys.frontFace)) : phys.frontFace;
         const layers = faceLayers.get(visibleFace);
         if (layers) {
@@ -1838,12 +1957,11 @@
           const pressBoost = Math.max(0, -totalZ) * 0.008;
           const sheenOpacity = clamp(0.62 + (tiltMag / 24) * 0.38 + pressBoost, 0.62, 1.0);
 
-          // Soft directional surface shadow rolls across the card opposite the light source as you tilt your phone
           const shadeX = clamp(visRotY * 0.88, -30, 30);
           const shadeY = clamp(-visRotX * 0.88, -30, 30);
-          const gyroSurfaceShade = (Math.min(16, tiltMag) / 16) * (state.isScanMode ? 0.11 : 0.25);
-          const edgeOnShade = (1 - Math.abs(Math.cos((Math.min(89, tiltMag) * Math.PI) / 180))) * 0.32;
-          const shadeAlpha = clamp(gyroSurfaceShade + edgeOnShade, 0, 0.54);
+          const gyroSurfaceShade = (Math.min(16, tiltMag) / 16) * (state.isScanMode ? 0.11 : 0.24);
+          const edgeOnShade = (1 - Math.abs(Math.cos((Math.min(89, tiltMag) * Math.PI) / 180))) * 0.30;
+          const shadeAlpha = clamp(gyroSurfaceShade + edgeOnShade, 0, 0.52);
 
           if (layers.sheen) {
             layers.sheen.style.transform = `translate3d(${sheenX.toFixed(1)}%, ${sheenY.toFixed(1)}%, 0)`;
@@ -1859,7 +1977,6 @@
           }
         }
 
-        // Pure-GPU Ground Shadow projection underneath card (shifts with Gyro parallax, 3D arc lift & inward finger press)
         if (cardShadow) {
           const shadowX = clamp(-visRotY * 1.18, -22, 22);
           const shadowY = clamp(12 + totalZ * 0.42 + visRotX * 1.08, 2, 34);
@@ -1873,7 +1990,6 @@
         }
       }
 
-      // Semi-implicit Euler spring-mass-damper step: F = -k(x - target) - c*v
       function stepSpring(pos, vel, target, omega, zeta, h) {
         const acc = -(omega * omega) * (pos - target) - (2 * zeta * omega) * vel;
         const nextVel = vel + acc * h;
@@ -1891,7 +2007,6 @@
         const dt = Math.min(0.032, Math.max(0.001, (now - phys.lastTime) / 1000));
         phys.lastTime = now;
 
-        // Exponentially decay accelerometer hand-inertia impulses back to neutral
         const impulseDecay = Math.exp(-9.0 * dt);
         gyro.impulseX *= impulseDecay;
         gyro.impulseY *= impulseDecay;
@@ -1915,25 +2030,24 @@
           return;
         }
 
-        // Select physical stiffness (omega) & damping ratio (zeta) per interaction regime
-        let pOmega = 12.4;
+        // Crisp, critically-damped flip spring finishes cleanly in ~0.4s with ZERO lingering 1-second tail
+        let pOmega = 16.5;
         let pZeta = 0.96;
-        let oOmega = 16.5;
+        let oOmega = 18.0;
         let oZeta = 0.92;
-        let zOmega = 18.5;
+        let zOmega = 19.5;
         let zZeta = 0.92;
 
         if (phys.mode === 'flip') {
-          pOmega = phys.axis === 'x' ? 15.2 : 14.2;
-          pZeta = 0.88;
+          pOmega = phys.axis === 'x' ? 17.6 : 16.8;
+          pZeta = 0.96;
         } else if (phys.mode === 'rebound') {
-          // Matched X/Y/Z elastic PVC card-stock rebound for centre press, 4-corner diagonal dip, and blocked edges
-          pOmega = 20.5;
-          pZeta = 0.56;
-          oOmega = 20.5;
-          oZeta = 0.56;
-          zOmega = 19.5;
-          zZeta = 0.54;
+          pOmega = 21.0;
+          pZeta = 0.58;
+          oOmega = 21.0;
+          oZeta = 0.58;
+          zOmega = 20.0;
+          zZeta = 0.56;
         } else if (phys.mode === 'press') {
           pOmega = 24.0;
           pZeta = 0.88;
@@ -1941,81 +2055,78 @@
           oZeta = 0.88;
         }
 
-        // Two sub-steps per frame for unconditional stability across 30Hz, 60Hz & 120Hz displays
         if (phys.mode !== 'idle') {
           const prevAbs = Math.abs(phys.primaryDeg);
           for (let i = 0; i < 2; i++) {
-            // Aerodynamic quadratic air-drag on fast flat-card flicks (-c_d * w * |w|)
-            if (phys.mode === 'flip' && Math.abs(phys.primaryVel) > 120) {
-              phys.primaryVel -= Math.sign(phys.primaryVel) * (phys.primaryVel * phys.primaryVel) * 0.00024 * subH;
+            if (phys.mode === 'flip' && Math.abs(phys.primaryVel) > 140) {
+              phys.primaryVel -= Math.sign(phys.primaryVel) * (phys.primaryVel * phys.primaryVel) * 0.00020 * subH;
             }
             [phys.primaryDeg, phys.primaryVel] = stepSpring(phys.primaryDeg, phys.primaryVel, phys.targetDeg, pOmega, pZeta, subH);
             [phys.offDeg, phys.offVel] = stepSpring(phys.offDeg, phys.offVel, phys.targetOffDeg, oOmega, oZeta, subH);
             [phys.liftZ, phys.liftVel] = stepSpring(phys.liftZ, phys.liftVel, phys.targetLiftZ, zOmega, zZeta, subH);
           }
 
-          // Crisp micro-haptic detent right as a flip crosses 90deg edge-on
           if (phys.mode === 'flip' && !phys.crossedHalfwayHaptic && prevAbs < 90 && Math.abs(phys.primaryDeg) >= 90) {
             phys.crossedHalfwayHaptic = true;
             triggerHaptic(7);
           }
-        }
 
-        const primaryDone = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.25 && Math.abs(phys.primaryVel) < 1.8;
-        const offDone = Math.abs(phys.offDeg - phys.targetOffDeg) < 0.15 && Math.abs(phys.offVel) < 1.2;
-        const liftDone = Math.abs(phys.liftZ - phys.targetLiftZ) < 0.15 && Math.abs(phys.liftVel) < 1.2;
+          const degTol = phys.mode === 'flip' ? 0.75 : 0.35;
+          const velTol = phys.mode === 'flip' ? 12.0 : 4.0;
+          const primaryDone = Math.abs(phys.primaryDeg - phys.targetDeg) < degTol && Math.abs(phys.primaryVel) < velTol;
+          const offDone = Math.abs(phys.offDeg - phys.targetOffDeg) < 0.35 && Math.abs(phys.offVel) < 4.0;
+          const liftDone = Math.abs(phys.liftZ - phys.targetLiftZ) < 0.35 && Math.abs(phys.liftVel) < 4.0;
 
-        // Settle flip/rebound gesture cleanly without any slow crawling tail
-        if (phys.mode !== 'idle' && primaryDone && offDone && liftDone) {
-          phys.primaryDeg = phys.targetDeg;
-          phys.primaryVel = 0;
-          phys.offDeg = phys.targetOffDeg;
-          phys.offVel = 0;
-          phys.liftZ = phys.targetLiftZ;
-          phys.liftVel = 0;
+          if (primaryDone && offDone && liftDone) {
+            if (phys.mode === 'press') {
+              // Keep pressed pose steady while pointer is still held down
+              phys.primaryDeg = phys.targetDeg;
+              phys.primaryVel = 0;
+              phys.offDeg = phys.targetOffDeg;
+              phys.offVel = 0;
+              phys.liftZ = phys.targetLiftZ;
+              phys.liftVel = 0;
+            } else {
+              // Atomic 180deg -> 0deg rebase in one synchronous frame (zero visual snap or pause)
+              const completed180 = Math.abs(phys.targetDeg) === 180 && Boolean(phys.backFace);
+              if (completed180) {
+                phys.frontFace = phys.backFace;
+                phys.backFace = getWarmBackFace(phys.frontFace);
+              }
+              phys.primaryDeg = 0;
+              phys.primaryVel = 0;
+              phys.targetDeg = 0;
+              phys.offDeg = 0;
+              phys.offVel = 0;
+              phys.targetOffDeg = 0;
+              phys.liftZ = 0;
+              phys.liftVel = 0;
+              phys.targetLiftZ = 0;
+              phys.mode = 'idle';
+              phys.crossedHalfwayHaptic = false;
 
-          if (Math.abs(phys.targetDeg) === 180 && phys.backFace) {
-            phys.frontFace = phys.backFace;
-            phys.backFace = getWarmBackFace(phys.frontFace);
-            phys.primaryDeg = 0;
-            phys.targetDeg = 0;
-            phys.mode = 'idle';
-            phys.crossedHalfwayHaptic = false;
-            syncFaceTransforms(true);
-            applyCardTransform();
-          } else if (phys.targetDeg === 0 && (phys.mode === 'flip' || phys.mode === 'rebound')) {
-            phys.backFace = getWarmBackFace(phys.frontFace);
-            phys.mode = 'idle';
-            phys.crossedHalfwayHaptic = false;
-            syncFaceTransforms(true);
-            applyCardTransform();
+              syncFaceTransforms(true);
+              if (state.pendingResize) {
+                updateViewportScale(true);
+              }
+            }
           }
-
-          if (state.pendingResize) {
-            updateViewportScale(true);
-          }
         }
-
-        const gyroDone =
-          Math.abs(gyro.rotX - targetAmbientX) < 0.025 &&
-          Math.abs(gyro.rotY - targetAmbientY) < 0.025 &&
-          Math.abs(gyro.liftZ - targetAmbientZ) < 0.04 &&
-          Math.abs(gyro.velX) < 0.12 &&
-          Math.abs(gyro.velY) < 0.12 &&
-          Math.abs(gyro.impulseX) < 0.025 &&
-          Math.abs(gyro.impulseY) < 0.025;
 
         applyCardTransform();
 
-        // Automatically sleep RAF loop to save 100% battery when both card flip and device gyro are stationary
-        if (phys.mode === 'idle' && primaryDone && offDone && liftDone && gyroDone) {
-          gyro.rotX = targetAmbientX;
-          gyro.rotY = targetAmbientY;
-          gyro.liftZ = targetAmbientZ;
-          gyro.velX = 0;
-          gyro.velY = 0;
-          gyro.velZ = 0;
-          applyCardTransform();
+        const gyroDone =
+          Math.abs(gyro.rotX - targetAmbientX) < 0.04 &&
+          Math.abs(gyro.rotY - targetAmbientY) < 0.04 &&
+          Math.abs(gyro.liftZ - targetAmbientZ) < 0.04 &&
+          Math.abs(gyro.velX) < 0.25 &&
+          Math.abs(gyro.velY) < 0.25 &&
+          Math.abs(gyro.velZ) < 0.25 &&
+          Math.abs(gyro.impulseX) < 0.04 &&
+          Math.abs(gyro.impulseY) < 0.04 &&
+          Math.abs(gyro.impulseZ) < 0.04;
+
+        if (phys.mode === 'idle' && gyroDone) {
           phys.rafId = null;
           return;
         }
@@ -2060,7 +2171,6 @@
         }
         state.view = targetView;
 
-        // Only inject velocity that assists toward targetDeg (never let thumb-lift jitter jerk the card backward)
         if (injectedAngularVel !== 0) {
           const desiredDir = Math.sign(phys.targetDeg - phys.primaryDeg);
           if (desiredDir !== 0 && Math.sign(injectedAngularVel) === desiredDir) {
@@ -2075,14 +2185,12 @@
         phys.crossedHalfwayHaptic = Math.abs(phys.primaryDeg) >= 90;
         phys.mode = 'flip';
 
-        // Force-mount outgoing + incoming faces immediately so the first frame of the flip never lags
         syncFaceTransforms(true);
         applyCardTransform();
         updateLabelsAndStyles();
         ensurePhysicsLoop();
       }
 
-      // Trigger realistic blocked-direction nudge (lever-arm torque impulse + corner off-axis coupling + elastic rebound)
       function triggerBlockedNudge(dirKey, nx = 0, ny = 0) {
         promoteBackFaceIfPastHalfway();
         const { axis, sign } = getAxisAndSign(dirKey);
@@ -2107,7 +2215,6 @@
         ensurePhysicsLoop();
       }
 
-      // Tactile Centre Radius Cushion Press & Elastic Rebound (active across BM, Gambar/Photo, and EN)
       function triggerCenterBounce(nx = 0, ny = 0) {
         promoteBackFaceIfPastHalfway();
 
@@ -2133,7 +2240,6 @@
         ensurePhysicsLoop();
       }
 
-      // Tactile 4-Corner Diagonal Flex & Elastic Rebound (active across BM, Gambar/Photo, and EN)
       function triggerCornerBounce(nx, ny) {
         promoteBackFaceIfPastHalfway();
 
@@ -2164,8 +2270,7 @@
       }
 
       // =========================================================================
-      // Hardware Gyroscope + Accelerometer (Mobile, Tablet & Sensor-Equipped Desktops)
-      // + Smooth Window-Wide Cursor Parallax Fallback for Non-Gyro Desktops
+      // Hardware Gyroscope + Accelerometer & Desktop Parallax
       // =========================================================================
       function handleDeviceOrientation(e) {
         if (e.beta === null || e.gamma === null || Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return;
@@ -2281,16 +2386,15 @@
       document.addEventListener('click', unlockIOSGyroIfNeeded, { passive: true });
       document.addEventListener('touchend', unlockIOSGyroIfNeeded, { passive: true });
 
-      // Prevent iOS Safari / Android WebView pull-to-refresh & vertical scroll competition when swiping on #cardStage
       cardStage.addEventListener('touchmove', (e) => {
         if (e.cancelable) e.preventDefault();
       }, { passive: false });
 
       // =========================================================================
-      // Interactive Card Pointer Gestures: Expanded Centre & 4-Corner Zones + 4-Way Edge/Swipe Physics
+      // Interactive Card Pointer Gestures: Centre & 4-Corner Zones + 4-Way Edge/Swipe Physics
       // =========================================================================
-      const CENTER_RADIUS = 0.44; // Generous centre cushion zone across BM, Gambar/Photo & EN
-      const CORNER_MIN_COORD = 0.52; // Generous 4-corner diagonal flex quadrants across BM, Gambar/Photo & EN
+      const CENTER_RADIUS = 0.44;
+      const CORNER_MIN_COORD = 0.52;
       const SWIPE_DEADZONE_PX = 8;
 
       const drag = {
@@ -2300,7 +2404,7 @@
         startY: 0,
         nx: 0,
         ny: 0,
-        zone: 'center',   // 'center' | 'corner' | 'edge'
+        zone: 'center',
         tapDir: 'right',
         isSwiping: false,
         swipeAxis: 'y',
@@ -2325,7 +2429,6 @@
         return { zone: 'edge', dirKey };
       }
 
-      // Window-wide desktop mouse parallax & card air-cushion hover
       window.addEventListener('pointermove', (e) => {
         if (drag.active || e.pointerType !== 'mouse') return;
 
@@ -2394,7 +2497,6 @@
         drag.samples = [{ t: performance.now(), x: e.clientX, y: e.clientY }];
         gyro.pointerLiftZ = 0;
 
-        // Tactile press-in feedback tailored to Centre, Corner, or Edge zone
         if (zone === 'center') {
           const tiltY = nx * 4.5;
           const tiltX = -ny * 4.5;
@@ -2442,7 +2544,6 @@
           drag.swipeAxis = Math.abs(rawDx) >= Math.abs(rawDy) ? 'y' : 'x';
           switchPrimaryAxis(drag.swipeAxis);
 
-          // Deadzone-compensated swipe origin prevents any angle snap when crossing the 8px threshold
           drag.originX = e.clientX;
           drag.originY = e.clientY;
           drag.baseDeg = phys.primaryDeg;
@@ -2467,7 +2568,6 @@
           dirKey = sdx >= 0 ? 'right' : 'left';
           spanPx = Math.max(180, drag.rectW * 0.78);
         } else {
-          // Swiping UP (sdy < 0) rotates +X; swiping DOWN (sdy > 0) rotates -X
           deltaPx = -sdy;
           crossPx = sdx;
           dirKey = sdy <= 0 ? 'up' : 'down';
@@ -2485,7 +2585,6 @@
           }
           phys.primaryDeg = clamp(blendOutBase + (deltaPx / spanPx) * 180, -178, 178);
         } else {
-          // Smooth rubber-band resistance when dragging in a locked direction (moves slightly, never flips)
           const warmBack = getWarmBackFace(phys.frontFace);
           if (phys.backFace !== warmBack) {
             phys.backFace = warmBack;
@@ -2515,7 +2614,6 @@
           return;
         }
 
-        // Clean Tap / Click (did not drag past deadzone)
         if (!drag.isSwiping) {
           if (drag.zone === 'center') {
             triggerCenterBounce(drag.nx, drag.ny);
@@ -2532,7 +2630,6 @@
           return;
         }
 
-        // Time-windowed velocity estimation (ignores 1-frame thumb-lift roll-off jitter)
         const now = performance.now();
         drag.samples.push({ t: now, x: e.clientX, y: e.clientY });
         const newest = drag.samples[drag.samples.length - 1];
@@ -2621,7 +2718,9 @@
         }
       });
 
-      // Top-Row Crystal View Capsule: [ BM | Gambar/Photo | EN ]
+      // =========================================================================
+      // View Toggle Buttons, Scan Mode, vCard & Card Downloads
+      // =========================================================================
       btnBM.addEventListener('click', () => {
         if (state.view === 'bm') {
           triggerCenterBounce(0, 0);
@@ -2634,7 +2733,6 @@
         if (state.view === 'photo') {
           triggerFlipToView(state.lang, state.lang === 'en' ? 'right' : 'left');
         } else {
-          // Physical pill bar direction: BM (left) -> Photo (centre) flips right; EN (right) -> Photo (centre) flips left
           triggerFlipToView('photo', state.view === 'bm' ? 'right' : 'left');
         }
       });
@@ -2647,11 +2745,9 @@
         }
       });
 
-      // Scan Mode Toggle: keeps [BM | Gambar/Photo | EN] + [Keluar Mod Imbas / Exit Scan Mode] aligned to right card edge
       function setScanMode(enable) {
         state.isScanMode = Boolean(enable);
 
-        // Request native orientation lock when supported (PWA / permissive mobile browsers), while CSS scan-rotated guarantees 100% portrait-to-landscape support everywhere (including iOS Safari & Portrait-Locked phones)
         if (screen.orientation) {
           try {
             if (state.isScanMode && typeof screen.orientation.lock === 'function') {
@@ -2702,7 +2798,6 @@
         }
       });
 
-      // Save Contact (.vcf vCard 3.0 export)
       saveContactBtn.addEventListener('click', () => {
         const isEnglish = state.lang === 'en';
         const vcfLines = [
@@ -2734,7 +2829,6 @@
         showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
       });
 
-      // Download Business Card (BM front.png or EN back.png based on active language)
       if (downloadCardBtn) {
         downloadCardBtn.addEventListener('click', () => {
           const isEnglish = state.lang === 'en';
@@ -2761,7 +2855,7 @@
         });
       }
 
-      // Local sandbox file uploaders for interactive editor testing
+      // Local sandbox file uploaders for interactive testing
       function bindLocalUpload(inputEl, imgEl, fallbackEl, side) {
         if (!inputEl || !imgEl || !fallbackEl) return;
         inputEl.addEventListener('change', (e) => {
