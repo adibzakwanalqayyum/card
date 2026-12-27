@@ -52,6 +52,25 @@
         radial-gradient(circle at 18% 20%, rgba(48, 78, 158, 0.24), transparent 46%),
         radial-gradient(circle at 82% 78%, rgba(144, 37, 127, 0.20), transparent 46%),
         #090F1E;
+      overflow: hidden;
+    }
+
+    /* Auto-Landscape Stage in Mod Imbas / Scan Mode when a Mobile or Tablet is held in Portrait */
+    body.scan-rotated #appMain {
+      position: fixed;
+      top: var(--scan-center-y, 50%);
+      left: var(--scan-center-x, 50%);
+      width: var(--scan-rot-vw, 100dvh);
+      height: var(--scan-rot-vh, 100dvw);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%) rotate(90deg);
+      transform-origin: center center;
+      z-index: 30;
     }
 
     .font-serif-card {
@@ -87,7 +106,7 @@
     .card-shadow {
       position: absolute;
       inset: 5% 4% 1% 4%;
-      border-radius: 1.25rem;
+      border-radius: 0.55rem;
       background: rgba(15, 23, 42, 0.27);
       opacity: 0.86;
       filter: blur(18px);
@@ -107,13 +126,13 @@
       pointer-events: none;
     }
 
-    /* Individual Card Faces — kept GPU-promoted with static shadow so 1064x638 images never re-rasterize mid-swipe */
+    /* Individual Card Faces — crisp executive business/NFC card corner geometry */
     .card-face {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      border-radius: 1rem;
+      border-radius: 0.425rem;
       overflow: hidden;
       background: #FFFFFF;
       backface-visibility: hidden;
@@ -302,64 +321,55 @@
     }
 
     /* ==========================================================================
-       iOS Liquid Glass / Crystal-Clear Buttons & Specular Shimmer Animations
+       Executive Frosted-Glass Surfaces & Buttons (Static Crisp Finish — Zero Auto-Shining)
        ========================================================================== */
-    @keyframes iosCrystalShimmer {
-      0% {
-        transform: translate3d(-165%, 0, 0);
-      }
-      34%, 100% {
-        transform: translate3d(165%, 0, 0);
-      }
-    }
-
     .crystal-capsule {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.38) 55%, rgba(255, 255, 255, 0.54) 100%);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.60) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.55),
-        0 8px 22px -6px rgba(15, 23, 42, 0.12),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0.5px rgba(255, 255, 255, 0.55),
+        0 6px 18px -6px rgba(15, 23, 42, 0.12),
         0 1px 2px rgba(15, 23, 42, 0.06),
-        0 0 0 1px rgba(255, 255, 255, 0.72);
+        0 0 0 1px rgba(226, 232, 240, 0.85);
     }
 
     .crystal-capsule-dark {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.18),
-        0 10px 26px -6px rgba(0, 0, 0, 0.42),
-        0 0 0 1px rgba(255, 255, 255, 0.26);
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+        inset 0 -1px 0.5px rgba(255, 255, 255, 0.16),
+        0 10px 24px -6px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.24);
     }
 
     .crystal-dock {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.48) 100%);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 52%, rgba(255, 255, 255, 0.54) 100%);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1px 1.5px rgba(255, 255, 255, 0.52),
-        0 14px 32px -10px rgba(15, 23, 42, 0.13),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.94),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.50),
+        0 12px 28px -10px rgba(15, 23, 42, 0.13),
         0 2px 6px rgba(15, 23, 42, 0.05),
-        0 0 0 1px rgba(255, 255, 255, 0.72);
+        0 0 0 1px rgba(226, 232, 240, 0.85);
     }
 
     .crystal-btn {
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                  filter 0.22s ease,
-                  background 0.22s ease,
-                  box-shadow 0.22s ease,
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.2s ease,
+                  background 0.2s ease,
+                  box-shadow 0.2s ease,
                   color 0.2s ease;
     }
 
-    /* Convex Top Glass Meniscus Lens Highlight */
+    /* Static Subtle Top Bevel Highlight (No Periodic Moving Shine) */
     .crystal-btn::before {
       content: '';
       position: absolute;
@@ -369,17 +379,26 @@
       z-index: 1;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.46) 0%,
-        rgba(255, 255, 255, 0.12) 45%,
-        rgba(255, 255, 255, 0) 54%
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.05) 42%,
+        rgba(255, 255, 255, 0) 52%
       );
     }
 
-    /* Animated iOS Specular Shimmer Ribbon */
-    .crystal-btn::after {
-      content: '';
-      position: absolute;
-      inset: -15% -20%;
+    .crystal-btn:hover {
+      filter: brightness(1.04) saturate(1.04);
+    }
+
+    .crystal-btn:active {
+      filter: brightness(0.97);
+    }
+
+    .crystal-btn > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Pure Clear Ice Crystal (Status Badge, Mod Imbas, Panggilan, E-mel, Muat Turun Kad) */
       pointer-events: none;
       z-index: 2;
       will-change: transform;
@@ -519,12 +538,6 @@
         0 0 0 1px rgba(255, 255, 255, 0.40);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .crystal-btn::after {
-        animation: none;
-      }
-    }
-
     /* Compact vertical spacing on mobile landscape so the full card + controls never clip */
     @media (max-height: 540px) and (orientation: landscape) {
       #cardHeader {
@@ -541,38 +554,37 @@
 </head>
 <body class="flex flex-col items-center px-2 py-2.5 sm:px-4 sm:py-5 text-slate-900 antialiased">
 
-  <main class="w-full my-auto flex flex-col items-center">
+  <main id="appMain" class="w-full my-auto flex flex-col items-center">
     <!-- Top Header Row (Strictly bounded to card width):
-         Left: Locked Crystal Status Pill pinned above-left of the card (invariant X & Y position across 1-line & multi-line text)
-         Right: Wrapped bilingual description immediately after the pill (never exceeds the card's right edge) -->
+         Left: Locked Executive Status Badge pinned above-left of the card (invariant X & Y position across 1-line & multi-line text)
+         Right: Wrapped bilingual description immediately after the badge (never exceeds the card's right edge) -->
     <header id="cardHeader" class="header-container mb-2 sm:mb-2.5 transition-opacity duration-300">
-      <!-- Above-Left Locked Crystal Status Pill (permanently sized to 'Bahasa Melayu') -->
+      <!-- Above-Left Locked Status Badge (permanently sized to 'Bahasa Melayu') -->
       <div
         id="statusPill"
-        style="--shine-delay: 0.1s;"
-        class="crystal-btn crystal-clear shrink-0 h-7 sm:h-[30px] px-2.5 sm:px-3.5 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs"
+        class="crystal-btn crystal-clear shrink-0 h-7 sm:h-[30px] px-2.5 sm:px-3 rounded-md inline-flex items-center justify-center text-[11px] sm:text-xs"
       >
         <span class="btn-stack">
           <span data-status="bm" class="btn-layer">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#20346A] shadow-[0_0_6px_rgba(32,52,106,0.55)] shrink-0"></span>
+            <span class="w-1.5 h-1.5 rounded-xs bg-[#20346A] shrink-0"></span>
             <span class="font-semibold text-slate-800 tracking-tight">Bahasa Melayu</span>
           </span>
           <span data-status="en" class="btn-layer is-ghost" aria-hidden="true">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#90257F] shadow-[0_0_6px_rgba(144,37,127,0.55)] shrink-0"></span>
+            <span class="w-1.5 h-1.5 rounded-xs bg-[#90257F] shrink-0"></span>
             <span class="font-semibold text-slate-800 tracking-tight">English</span>
           </span>
           <span data-status="photo-bm" class="btn-layer is-ghost" aria-hidden="true">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] shadow-[0_0_6px_rgba(13,148,136,0.55)] shrink-0"></span>
+            <span class="w-1.5 h-1.5 rounded-xs bg-[#0D9488] shrink-0"></span>
             <span class="font-semibold text-slate-800 tracking-tight">Gambar</span>
           </span>
           <span data-status="photo-en" class="btn-layer is-ghost" aria-hidden="true">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] shadow-[0_0_6px_rgba(13,148,136,0.55)] shrink-0"></span>
+            <span class="w-1.5 h-1.5 rounded-xs bg-[#0D9488] shrink-0"></span>
             <span class="font-semibold text-slate-800 tracking-tight">Photo</span>
           </span>
         </span>
       </div>
 
-      <!-- Locked 4-State Description Stack right after the pill (wraps cleanly inside card width) -->
+      <!-- Locked 4-State Description Stack right after the badge (wraps cleanly inside card width) -->
       <div id="flipHintStack" class="desc-stack text-[10.5px] sm:text-xs text-slate-600 font-medium leading-[1.32]">
         <span data-hint="bm" class="desc-layer">
           Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)
@@ -592,7 +604,7 @@
     <!-- 3D Interactive Card Stage -->
     <div
       id="cardStage"
-      class="card-stage cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#20346A]/30 rounded-2xl"
+      class="card-stage cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#20346A]/30 rounded-[7px]"
       role="button"
       tabindex="0"
       aria-label="Kad nama digital UiTM — balikkan atau leretkan untuk menukar paparan"
@@ -618,8 +630,8 @@
             </div>
             <div class="flex-1 grid grid-cols-12 px-[4%] py-[3.5%] gap-2 items-center">
               <div class="col-span-3 flex items-center justify-center">
-                <div class="w-full aspect-square max-w-[110px] rounded-lg border-2 border-[#20346A]/25 bg-slate-50 flex flex-col items-center justify-center p-2 text-center">
-                  <div class="w-7 h-7 rounded-md bg-gradient-to-br from-[#20346A] via-[#90257F] to-[#D89800] mb-1"></div>
+                <div class="w-full aspect-square max-w-[110px] rounded border-2 border-[#20346A]/25 bg-slate-50 flex flex-col items-center justify-center p-2 text-center">
+                  <div class="w-7 h-7 rounded-xs bg-gradient-to-br from-[#20346A] via-[#90257F] to-[#D89800] mb-1"></div>
                   <span class="text-[clamp(7px,1vw,10px)] font-semibold text-[#20346A]">QR UiTM</span>
                 </div>
               </div>
@@ -677,8 +689,8 @@
             </div>
             <div class="flex-1 grid grid-cols-12 px-[4%] py-[3.5%] gap-2 items-center">
               <div class="col-span-3 flex items-center justify-center">
-                <div class="w-full aspect-square max-w-[110px] rounded-lg border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-2 text-center">
-                  <div class="w-7 h-7 rounded-md bg-gradient-to-br from-slate-900 via-slate-700 to-slate-500 mb-1"></div>
+                <div class="w-full aspect-square max-w-[110px] rounded border-2 border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-2 text-center">
+                  <div class="w-7 h-7 rounded-xs bg-gradient-to-br from-slate-900 via-slate-700 to-slate-500 mb-1"></div>
                   <span class="text-[clamp(7px,1vw,10px)] font-semibold text-slate-800">QR UiTM</span>
                 </div>
               </div>
@@ -731,7 +743,7 @@
             <!-- Top Standard Card Bar -->
             <div class="h-[14%] w-full bg-black/20 px-[4.5%] flex items-center justify-between text-[clamp(8px,1.2vw,12px)]">
               <span class="font-semibold tracking-wide text-teal-100">UNIVERSITI TEKNOLOGI MARA</span>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-white font-semibold text-[clamp(7.5px,1.05vw,11px)]">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/15 text-white font-semibold text-[clamp(7.5px,1.05vw,11px)]">
                 <!-- NFC Contactless Wave Icon -->
                 <svg class="w-3 h-3 text-teal-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0" />
@@ -743,7 +755,7 @@
             <!-- Landscape Card Body -->
             <div class="flex-1 grid grid-cols-12 items-center px-[5%] py-[3%] gap-3">
               <div class="col-span-4 flex items-center justify-center">
-                <div class="w-[78%] aspect-[3/3.6] rounded-xl bg-white/15 border-2 border-teal-200/50 flex items-center justify-center shadow-inner">
+                <div class="w-[78%] aspect-[3/3.6] rounded-md bg-white/15 border-2 border-teal-200/50 flex items-center justify-center shadow-inner">
                   <svg class="w-[48%] h-[48%] text-teal-100" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                   </svg>
@@ -756,7 +768,7 @@
                 <p class="text-teal-100 font-medium text-[clamp(8.5px,1.3vw,13.5px)] mt-1">Pensyarah / Lecturer</p>
                 <p class="text-teal-200/90 text-[clamp(7.5px,1.15vw,12px)]">Jabatan Pengajian Melayu · Akademi Pengajian Bahasa</p>
                 <p class="text-teal-200/80 text-[clamp(7px,1.05vw,11px)] mt-0.5">40450 Shah Alam, Selangor, MALAYSIA</p>
-                <div class="mt-2 inline-flex self-start rounded-lg bg-black/25 px-2.5 py-1 text-[clamp(7px,1vw,10.5px)] text-teal-100/95">
+                <div class="mt-2 inline-flex self-start rounded-md bg-black/25 px-2.5 py-1 text-[clamp(7px,1vw,10.5px)] text-teal-100/95">
                   Muat naik <span class="font-semibold text-white mx-1">photo.png</span> (saiz kad landskap / NFC) ke GitHub
                 </div>
               </div>
@@ -772,15 +784,14 @@
 
     <!-- Single-Level Controls Row (Matched to card width; [BM | Gambar/Photo | EN] + [Mod Imbas / Scan Mode] at the right edge of the card) -->
     <div id="controlsBar" class="controls-bar mt-2.5 sm:mt-3">
-      <!-- [ BM | Gambar / Photo | EN ] Crystal Segmented Capsule (Locked widths & heights) -->
-      <div id="viewToggleGroup" class="crystal-capsule h-9 sm:h-10 p-1 rounded-full inline-flex items-center flex-nowrap gap-1 shrink-0" role="group" aria-label="Pilih paparan kad">
-        <!-- BM Button (Left — locked equal width with EN): Crystal Sapphire Navy -->
+      <!-- [ BM | Gambar / Photo | EN ] Executive Segmented Control (Locked widths & heights, crisp rounded-lg geometry) -->
+      <div id="viewToggleGroup" class="crystal-capsule h-9 sm:h-10 p-1 rounded-lg inline-flex items-center flex-nowrap gap-1 shrink-0" role="group" aria-label="Pilih paparan kad">
+        <!-- BM Button (Left — locked equal width with EN): UiTM Navy -->
         <button
           id="btnBM"
           type="button"
           aria-pressed="true"
-          style="--shine-delay: 0.4s;"
-          class="crystal-btn crystal-navy-active h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-navy-active h-7 sm:h-8 px-3 sm:px-4 rounded-[5px] text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">BM</span>
@@ -788,13 +799,12 @@
           </span>
         </button>
 
-        <!-- Gambar / Photo Button (Centre — locked to longer 'Gambar' width): Crystal Deep Teal -->
+        <!-- Gambar / Photo Button (Centre — locked to longer 'Gambar' width): Deep Teal -->
         <button
           id="btnPhoto"
           type="button"
           aria-pressed="false"
-          style="--shine-delay: 0.75s;"
-          class="crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-[5px] text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -812,13 +822,12 @@
           </span>
         </button>
 
-        <!-- EN Button (Right — locked equal width with BM): Crystal Amethyst Purple -->
+        <!-- EN Button (Right — locked equal width with BM): UiTM Purple -->
         <button
           id="btnEN"
           type="button"
           aria-pressed="false"
-          style="--shine-delay: 1.1s;"
-          class="crystal-btn crystal-purple-tint h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-purple-tint h-7 sm:h-8 px-3 sm:px-4 rounded-[5px] text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">EN</span>
@@ -827,13 +836,12 @@
         </button>
       </div>
 
-      <!-- Right-Edge Crystal Scan Mode Button (All 4 BM/EN & Normal/Exit labels locked in 1 stack so width & height never change) -->
+      <!-- Right-Edge Scan Mode Button (All 4 BM/EN & Normal/Exit labels locked in 1 stack so width & height never change) -->
       <button
         id="scanModeBtn"
         type="button"
         aria-pressed="false"
-        style="--shine-delay: 1.45s;"
-        class="crystal-btn crystal-clear h-9 sm:h-10 px-3 sm:px-4 rounded-full inline-flex items-center justify-center shrink-0 text-[clamp(10.5px,2.5vw,12.5px)] font-semibold cursor-pointer"
+        class="crystal-btn crystal-clear h-9 sm:h-10 px-3 sm:px-3.5 rounded-lg inline-flex items-center justify-center shrink-0 text-[clamp(10.5px,2.5vw,12.5px)] font-semibold cursor-pointer"
       >
         <span class="btn-stack">
           <span data-scan="normal-bm" class="btn-layer">
@@ -864,18 +872,17 @@
       </button>
     </div>
 
-    <!-- Unified iOS Liquid-Glass Action Dock (Locks all 6 crystal buttons in 2 fixed 3-column levels):
+    <!-- Unified Executive Action Dock (Locks all 6 buttons in 2 fixed 3-column levels with clean architectural corners):
          Level 3: [ Simpan Kenalan / Save Contact | Linktree | CV/Resume ]
          Level 4: [ Panggilan / Call | E-mel / Email | Muat Turun Kad / Download Card ] -->
-    <nav id="actionsNav" class="actions-container crystal-dock mt-2.5 sm:mt-3 p-1.5 sm:p-2 rounded-2xl flex flex-col gap-1.5" aria-label="Tindakan kad nama">
-      <!-- Level 3: Primary Branded Crystal Actions (Locked 3 equal columns & fixed height) -->
+    <nav id="actionsNav" class="actions-container crystal-dock mt-2.5 sm:mt-3 p-1.5 sm:p-2 rounded-lg flex flex-col gap-1.5" aria-label="Tindakan kad nama">
+      <!-- Level 3: Primary Branded Actions (Locked 3 equal columns & fixed height) -->
       <div class="w-full grid grid-cols-3 gap-1.5">
         <!-- Save Contact / Simpan Kenalan (.vcf) -->
         <button
           id="saveContactBtn"
           type="button"
-          style="--shine-delay: 1.8s;"
-          class="crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -893,13 +900,12 @@
           </span>
         </button>
 
-        <!-- Linktree (Crystal Linktree Emerald-Lime) -->
+        <!-- Linktree (Linktree Emerald-Lime) -->
         <a
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          style="--shine-delay: 2.15s;"
-          class="crystal-btn crystal-lime min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
+          class="crystal-btn crystal-lime min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
         >
           <span class="btn-layer">
             <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -909,13 +915,12 @@
           </span>
         </a>
 
-        <!-- CV / Resume (Crystal Topaz-Amber Gold) -->
+        <!-- CV / Resume (Topaz-Amber Gold) -->
         <a
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
           rel="noopener noreferrer"
-          style="--shine-delay: 2.5s;"
-          class="crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
+          class="crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
         >
           <span class="btn-layer">
             <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -926,12 +931,11 @@
         </a>
       </div>
 
-      <!-- Level 4: Pure Clear Crystal Utility Actions (Locked 3 equal columns & fixed height) -->
+      <!-- Level 4: Clean Frosted Utility Actions (Locked 3 equal columns & fixed height) -->
       <div id="secondaryActionsRow" class="w-full grid grid-cols-3 gap-1.5">
         <a
           href="tel:+60105651694"
-          style="--shine-delay: 2.85s;"
-          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -951,8 +955,7 @@
 
         <a
           href="mailto:adibzakwanalqayyum@uitm.edu.my"
-          style="--shine-delay: 3.2s;"
-          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -973,8 +976,7 @@
         <button
           id="downloadCardBtn"
           type="button"
-          style="--shine-delay: 3.55s;"
-          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-md active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -997,15 +999,15 @@
     <!-- Local Sandbox Preview Loader (Automatically stays hidden on GitHub Pages once front.png or back.png exists) -->
     <div id="localPreviewBar" class="hidden mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
       <span>Local preview tester:</span>
-      <label class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
+      <label class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
         Load front.png
         <input id="uploadFrontInput" type="file" accept="image/*" class="hidden" />
       </label>
-      <label class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
+      <label class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
         Load back.png
         <input id="uploadBackInput" type="file" accept="image/*" class="hidden" />
       </label>
-      <label class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
+      <label class="px-2.5 py-1 rounded-md bg-white border border-slate-200 text-slate-700 font-medium cursor-pointer hover:bg-slate-50">
         Load photo.png
         <input id="uploadPhotoInput" type="file" accept="image/*" class="hidden" />
       </label>
@@ -1017,7 +1019,7 @@
     id="toastBanner"
     role="status"
     aria-live="polite"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-md bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"
   ></div>
 
   <script>
@@ -1089,9 +1091,27 @@
         view: 'bm',           // 'bm' | 'en' | 'photo'
         lang: 'bm',           // active language ('bm' or 'en'), remembered while viewing 'photo'
         isScanMode: false,
+        isScanRotated: false, // true when Mod Imbas auto-rotates 90deg into landscape on portrait mobile/tablet
         landscapeRatio: 1064 / 638,
         pendingResize: false
       };
+
+      // Detect smartphones & tablets (including iPadOS & portrait touch/mobile viewports)
+      function isMobileOrTabletDevice(vw, vh) {
+        const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        const shortSide = Math.min(vw, vh);
+        const longSide = Math.max(vw, vh);
+        return ((hasCoarsePointer || hasTouch) && shortSide <= 1024 && longSide <= 1400) || vw <= 900;
+      }
+
+      // Convert screen pointer deltas into card-local coordinates (accounts for 90deg landscape rotation in Mod Imbas)
+      function toCardLocalDelta(dx, dy) {
+        if (state.isScanRotated) {
+          return { x: dy, y: -dx };
+        }
+        return { x: dx, y: dy };
+      }
 
       let toastTimer = null;
       let modeTransitionTimer = null;
@@ -1190,15 +1210,34 @@
       // Auto-resize card & UI strictly within 90% of viewport width AND 90% of viewport height
       // across Mobile Portrait, Mobile Landscape, Tablet & Desktop (defers mid-flip micro-resizes to prevent jitter)
       function updateViewportScale(force = false) {
-        if (!force && phys.mode !== 'idle') {
+        const vv = window.visualViewport;
+        const vw = Math.round(vv ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
+        const vh = Math.round(vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
+        const isMobTab = isMobileOrTabletDevice(vw, vh);
+        const shouldRotateScan = Boolean(state.isScanMode && vh > vw && isMobTab);
+
+        if (!force && phys.mode !== 'idle' && shouldRotateScan === state.isScanRotated) {
           state.pendingResize = true;
           return;
         }
         state.pendingResize = false;
 
-        const vv = window.visualViewport;
-        const vw = Math.round(vv ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
-        const vh = Math.round(vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
+        if (shouldRotateScan !== state.isScanRotated) {
+          state.isScanRotated = shouldRotateScan;
+          document.body.classList.toggle('scan-rotated', state.isScanRotated);
+          gyro.baseSx = null;
+          gyro.baseSy = null;
+        }
+
+        if (state.isScanRotated) {
+          const centerX = vv ? `${Math.round(vv.offsetLeft + vv.width * 0.5)}px` : '50%';
+          const centerY = vv ? `${Math.round(vv.offsetTop + vv.height * 0.5)}px` : '50%';
+          document.documentElement.style.setProperty('--scan-rot-vw', `${vh}px`);
+          document.documentElement.style.setProperty('--scan-rot-vh', `${vw}px`);
+          document.documentElement.style.setProperty('--scan-center-x', centerX);
+          document.documentElement.style.setProperty('--scan-center-y', centerY);
+        }
+
         const lRatio = state.landscapeRatio || (1064 / 638);
 
         const maxW90 = Math.floor(vw * 0.90);
@@ -1207,8 +1246,8 @@
         const swingClearance = 18; // vertical 3D rotateX perspective clearance so flips never trigger scrollbars
 
         const controlsH = (controlsBar && controlsBar.offsetHeight)
-          ? (controlsBar.offsetHeight + (isMobileLandscape ? 8 : 14))
-          : (isMobileLandscape ? 44 : 52);
+          ? (controlsBar.offsetHeight + (isMobileLandscape || state.isScanRotated ? 10 : 14))
+          : (isMobileLandscape || state.isScanRotated ? 46 : 52);
 
         const headerH = (!state.isScanMode && cardHeader && !cardHeader.classList.contains('hidden') && cardHeader.offsetHeight)
           ? (cardHeader.offsetHeight + (isMobileLandscape ? 6 : 12))
@@ -1218,10 +1257,16 @@
           ? (actionsNav.offsetHeight + 14)
           : 0;
 
-        // Scan Mode: Full Card + [BM | Gambar/Photo | EN] + [Keluar Mod Imbas] fit inside 90% W & 90% H
-        const scanAvailCardH = Math.max(135, maxH90 - controlsH - swingClearance);
+        // Scan Mode: Always uses Landscape dimensions (swapping W & H when rotated 90deg on portrait mobile/tablet) to fill 90% of screen
+        const effScanVW = state.isScanRotated ? vh : vw;
+        const effScanVH = state.isScanRotated ? vw : vh;
+        const scanMaxW90 = Math.floor(effScanVW * 0.90);
+        const scanMaxH90 = Math.floor(effScanVH * 0.90);
+        const scanSwing = state.isScanRotated ? 10 : swingClearance;
+        const scanAvailCardH = Math.max(135, scanMaxH90 - controlsH - scanSwing);
         const scanMaxWByHeight = Math.floor(scanAvailCardH * lRatio);
-        const scanWidth = Math.max(220, Math.min(1040, maxW90, scanMaxWByHeight));
+        const scanCap = isMobTab ? 1400 : 1040;
+        const scanWidth = Math.max(220, Math.min(scanCap, scanMaxW90, scanMaxWByHeight));
 
         // Normal Mode: fit Header + Card + Controls (+ Action Dock on portrait/desktop) inside 90% W & 90% H
         let normalAvailCardH;
@@ -1862,7 +1907,7 @@
         const gx = Math.sin(g) * Math.cos(b);
         const gy = -Math.sin(b);
 
-        const angle = ((getScreenAngle() % 360) + 360) % 360;
+        const angle = (((getScreenAngle() + (state.isScanRotated ? 90 : 0)) % 360) + 360) % 360;
         let sx = gx;
         let sy = gy;
         if (angle === 90) {
@@ -1905,7 +1950,7 @@
         if (Math.hypot(ax, ay, az) < 0.24) return;
         gyro.hasHardware = true;
 
-        const angle = ((getScreenAngle() % 360) + 360) % 360;
+        const angle = (((getScreenAngle() + (state.isScanRotated ? 90 : 0)) % 360) + 360) % 360;
         let sax = ax;
         let say = ay;
         if (angle === 90) {
@@ -2015,18 +2060,19 @@
         if (drag.active || e.pointerType !== 'mouse') return;
 
         const rect = cardStage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        const localW = cardStage.offsetWidth || rect.width;
+        const localH = cardStage.offsetHeight || rect.height;
+        if (!localW || !localH) return;
 
         const cx = rect.left + rect.width * 0.5;
         const cy = rect.top + rect.height * 0.5;
-        const relX = (e.clientX - cx) / (rect.width * 0.75);
-        const relY = (e.clientY - cy) / (rect.height * 0.85);
+        const localOffset = toCardLocalDelta(e.clientX - cx, e.clientY - cy);
+        const relX = localOffset.x / (localW * 0.75);
+        const relY = localOffset.y / (localH * 0.85);
 
         const isInsideCard =
-          e.clientX >= rect.left &&
-          e.clientX <= rect.right &&
-          e.clientY >= rect.top &&
-          e.clientY <= rect.bottom;
+          Math.abs(localOffset.x) <= localW * 0.5 &&
+          Math.abs(localOffset.y) <= localH * 0.5;
 
         const maxMouseTilt = gyro.hasHardware
           ? (state.isScanMode ? 1.5 : 2.2)
@@ -2051,12 +2097,17 @@
         unlockIOSGyroIfNeeded();
 
         const rect = cardStage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        const localW = cardStage.offsetWidth || rect.width;
+        const localH = cardStage.offsetHeight || rect.height;
+        if (!localW || !localH) return;
 
         promoteBackFaceIfPastHalfway();
 
-        const nx = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
-        const ny = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const localPos = toCardLocalDelta(e.clientX - cx, e.clientY - cy);
+        const nx = clamp(localPos.x / (localW * 0.5), -1, 1);
+        const ny = clamp(localPos.y / (localH * 0.5), -1, 1);
         const { zone, dirKey } = classifyCardZone(nx, ny);
 
         drag.active = true;
@@ -2068,8 +2119,8 @@
         drag.zone = zone;
         drag.tapDir = dirKey;
         drag.isSwiping = false;
-        drag.rectW = rect.width;
-        drag.rectH = rect.height;
+        drag.rectW = localW;
+        drag.rectH = localH;
         drag.samples = [{ t: performance.now(), x: e.clientX, y: e.clientY }];
         gyro.pointerLiftZ = 0;
 
@@ -2112,8 +2163,9 @@
           drag.samples.shift();
         }
 
-        const rawDx = e.clientX - drag.startX;
-        const rawDy = e.clientY - drag.startY;
+        const rawLocal = toCardLocalDelta(e.clientX - drag.startX, e.clientY - drag.startY);
+        const rawDx = rawLocal.x;
+        const rawDy = rawLocal.y;
 
         if (!drag.isSwiping && Math.hypot(rawDx, rawDy) > SWIPE_DEADZONE_PX) {
           drag.isSwiping = true;
@@ -2130,8 +2182,9 @@
 
         if (!drag.isSwiping) return;
 
-        const sdx = e.clientX - drag.originX;
-        const sdy = e.clientY - drag.originY;
+        const swipeLocal = toCardLocalDelta(e.clientX - drag.originX, e.clientY - drag.originY);
+        const sdx = swipeLocal.x;
+        const sdy = swipeLocal.y;
 
         let deltaPx;
         let crossPx;
@@ -2221,8 +2274,9 @@
         }
 
         const dtSec = Math.max(0.012, (newest.t - anchor.t) / 1000);
-        const vx = (newest.x - anchor.x) / dtSec;
-        const vy = (newest.y - anchor.y) / dtSec;
+        const velLocal = toCardLocalDelta((newest.x - anchor.x) / dtSec, (newest.y - anchor.y) / dtSec);
+        const vx = velLocal.x;
+        const vy = velLocal.y;
 
         let spanPx;
         let angVel;
@@ -2326,6 +2380,17 @@
       // Scan Mode Toggle: keeps [BM | Gambar/Photo | EN] + [Keluar Mod Imbas / Exit Scan Mode] aligned to right card edge
       function setScanMode(enable) {
         state.isScanMode = Boolean(enable);
+
+        // Request native orientation lock when supported (PWA / permissive mobile browsers), while CSS scan-rotated guarantees 100% portrait-to-landscape support everywhere (including iOS Safari & Portrait-Locked phones)
+        if (screen.orientation) {
+          try {
+            if (state.isScanMode && typeof screen.orientation.lock === 'function') {
+              screen.orientation.lock('landscape').catch(() => {});
+            } else if (!state.isScanMode && typeof screen.orientation.unlock === 'function') {
+              screen.orientation.unlock();
+            }
+          } catch (_) {}
+        }
 
         [cardStage, cardHeader, controlsBar, actionsNav].forEach((el) => {
           if (el) el.classList.add('mode-transition');
