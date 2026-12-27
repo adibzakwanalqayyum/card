@@ -48,13 +48,19 @@
 
     /* 3D Perspective Stage: Standard Landscape Business / ID / NFC Card Size for ALL views (BM, EN & Gambar/Photo) */
     .card-stage {
+      --sheen-pos: 34%;
+      --sheen-boost: 1;
+      --shade-alpha: 0;
+      --shadow-x: 0px;
+      --shadow-y: 18px;
+      --shadow-blur: 40px;
       width: 100%;
       max-width: var(--card-max-width);
       aspect-ratio: var(--landscape-ratio);
       perspective: 1500px;
       position: relative;
       transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      touch-action: pan-y;
+      touch-action: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -63,17 +69,16 @@
       max-width: var(--scan-max-width);
     }
 
-    /* 3D Inner Flipping Container */
+    /* 3D Inner Flipping Container (Driven by 60/120fps rigid-body spring physics) */
     .card-inner {
       width: 100%;
       height: 100%;
       position: relative;
       transform-style: preserve-3d;
-      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
-    /* Individual Card Faces */
+    /* Individual Card Faces with dynamic elevation shadow & subtle laminated rim highlight */
     .card-face {
       position: absolute;
       inset: 0;
@@ -84,9 +89,10 @@
       background: #FFFFFF;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.22),
-                  0 4px 14px -4px rgba(15, 23, 42, 0.08),
-                  0 0 0 1px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow-x) var(--shadow-y) var(--shadow-blur) -14px rgba(15, 23, 42, 0.24),
+                  0 4px 14px -4px rgba(15, 23, 42, 0.09),
+                  0 0 0 1px rgba(15, 23, 42, 0.07),
+                  inset 0 0 0 1px rgba(255, 255, 255, 0.38);
     }
 
     .card-face img.card-artwork {
@@ -115,17 +121,28 @@
       object-position: center;
     }
 
-    /* Subtle Diagonal Light Sheen */
+    /* Dynamic Specular Light Sheen (glides across the PVC laminate surface as the card tilts in 3D) */
     .card-sheen {
       position: absolute;
       inset: 0;
       pointer-events: none;
       background: linear-gradient(
         125deg,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.04) 38%,
-        rgba(255, 255, 255, 0) 60%
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, calc(0.05 * var(--sheen-boost))) calc(var(--sheen-pos) - 22%),
+        rgba(255, 255, 255, calc(0.24 * var(--sheen-boost))) var(--sheen-pos),
+        rgba(255, 255, 255, calc(0.04 * var(--sheen-boost))) calc(var(--sheen-pos) + 22%),
+        rgba(255, 255, 255, 0) 100%
       );
+    }
+
+    /* Lambertian Cosine Shading (dims gently as the card turns edge-on near 90 deg for realistic 3D depth) */
+    .card-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: #0F172A;
+      opacity: var(--shade-alpha);
     }
 
     /* Actions container matches the 90%-bounded card width */
@@ -157,13 +174,13 @@
 
   <main class="w-full my-auto flex flex-col items-center">
     <!-- Top Status Indicator & Flip Hint -->
-    <header id="cardHeader" class="mb-3.5 sm:mb-4 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm transition-opacity duration-300">
+    <header id="cardHeader" class="mb-3.5 sm:mb-4 max-w-[90vw] flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] sm:text-xs md:text-sm transition-opacity duration-300">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-slate-200/90 shadow-xs">
         <span id="statusDot" class="w-2 h-2 rounded-full bg-[#20346A] transition-colors duration-300"></span>
         <span id="sideStatusText" class="font-semibold text-slate-800">Bahasa Melayu</span>
       </div>
       <span class="text-slate-400 hidden sm:inline">•</span>
-      <span id="flipHintText" class="text-slate-500 font-medium">Ketik kiri/kanan, leret, atau seret kad untuk balik</span>
+      <span id="flipHintText" class="text-slate-500 font-medium leading-snug">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
     </header>
 
     <!-- 3D Interactive Card Stage -->
@@ -172,7 +189,7 @@
       class="card-stage cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#20346A]/30 rounded-2xl"
       role="button"
       tabindex="0"
-      aria-label="Digital Business Card — Tap left or right, drag, or press Enter to flip"
+      aria-label="Kad nama digital UiTM — balikkan atau leretkan untuk menukar paparan"
     >
       <div id="cardInner" class="card-inner">
 
@@ -230,6 +247,7 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-shade"></div>
         </div>
 
         <!-- FACE 2: English Business Card (back.png — Landscape) -->
@@ -286,6 +304,7 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-shade"></div>
         </div>
 
         <!-- FACE 3: Landscape Standard NFC / Profile Photo Card — Gambar / Photo (photo.png or gambar.png) -->
@@ -332,6 +351,7 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-shade"></div>
         </div>
 
       </div>
@@ -551,10 +571,6 @@
         photoSrc: '',
         view: 'bm',      // 'bm' | 'en' | 'photo' (all 3 use landscape standard business/NFC card dimensions)
         lang: 'bm',      // remembers active language ('bm' or 'en') even while viewing 'photo'
-        flipCount: 0,    // integer 180-deg stop index (+ increases left-to-right, - decreases right-to-left)
-        animStartDeg: 0, // starting angle of active CSS transition (for safe mid-flip interruption)
-        targetDeg: 0,    // target angle (flipCount * 180)
-        slotFaces: [faceBM, null], // [Slot 0 at 0deg, Slot 1 at 180deg]
         isScanMode: false,
         landscapeRatio: 1064 / 638
       };
@@ -580,12 +596,10 @@
         const vh = Math.round(vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
         const lRatio = state.landscapeRatio || (1064 / 638);
 
-        // Strictly cap at 90% of viewport width and 90% of viewport height (never 100% edge-to-edge)
         const maxW90 = Math.floor(vw * 0.90);
         const maxH90 = Math.floor(vh * 0.90);
         const isMobileLandscape = vw > vh && vh < 540;
 
-        // Measure actual height of visible control bars so the card never gets pushed off-screen
         const controlsH = (controlsRow && controlsRow.offsetHeight)
           ? (controlsRow.offsetHeight + (isMobileLandscape ? 10 : 18))
           : (isMobileLandscape ? 46 : 58);
@@ -598,21 +612,16 @@
           ? (actionsNav.offsetHeight + 16)
           : 0;
 
-        // Scan Mode: Full Card + [BM | EN | Gambar/Photo | Keluar Mod Imbas] all fit inside 90% W & 90% H
         const scanAvailCardH = Math.max(135, maxH90 - controlsH);
         const scanMaxWByHeight = Math.floor(scanAvailCardH * lRatio);
         const scanWidth = Math.max(210, Math.min(1040, maxW90, scanMaxWByHeight));
 
-        // Normal Mode:
         let normalAvailCardH;
         if (isMobileLandscape) {
-          // Mobile landscape: fit Header + full Card + [BM | EN | Gambar | Mod Imbas] inside 90% height so zero card cropping occurs
           normalAvailCardH = Math.max(135, maxH90 - headerH - controlsH);
         } else if (vw < 640) {
-          // Mobile portrait: 90% screen width while respecting 90% screen height
           normalAvailCardH = Math.max(150, maxH90 - headerH - controlsH);
         } else {
-          // Tablet & Desktop: fit Header + full Card + Controls + Action Buttons comfortably inside 90% height & 90% width
           normalAvailCardH = Math.max(190, maxH90 - headerH - controlsH - navH);
         }
 
@@ -632,11 +641,10 @@
 
       // Sync natural aspect ratio for landscape business / NFC cards
       function syncImageRatio(imgEl, kind) {
-        if (!imgEl.naturalWidth || !imgEl.naturalHeight) return;
+        if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
         const r = imgEl.naturalWidth / imgEl.naturalHeight;
 
         if (kind === 'photo') {
-          // If photo.png is designed as a standard landscape business/CR80 NFC card (~1.45 to 1.85 ratio), fit edge-to-edge
           if (r >= 1.45 && r <= 1.85) {
             photoImg.classList.add('fit-card');
             if (!state.frontLoaded && !state.backLoaded) {
@@ -657,9 +665,9 @@
       function loadHostedImage(imgEl, fallbackEl, candidates, side) {
         if (!imgEl || !fallbackEl) return;
         let index = 0;
+
         function finishProbe() {
           state.probesFinished += 1;
-          // Only reveal local preview tester if neither front.png nor back.png exists (e.g., local editor preview)
           if (state.probesFinished >= 2 && !state.frontLoaded && !state.backLoaded && !state.isScanMode) {
             localPreviewBar.classList.remove('hidden');
             scheduleScaleUpdate();
@@ -700,27 +708,42 @@
         tryNext();
       }
 
-      // Update bilingual labels & distinct button colours based on active view & language
+      // Update bilingual labels (Tatabahasa Dewan Edisi Ketiga / Kamus Dewan Perdana & British English en-GB)
       function updateLabelsAndStyles() {
         const isPhoto = state.view === 'photo';
         const isEnglish = state.lang === 'en';
 
-        // Top status pill
+        // Sync document language tag ('ms' for Bahasa Melayu, 'en-GB' for British English)
+        document.documentElement.lang = isEnglish ? 'en-GB' : 'ms';
+
+        // Top status pill & grammatical 4-way directional hints
         if (isPhoto) {
-          sideStatusText.textContent = isEnglish ? 'Profile Photo' : 'Gambar Profil';
+          sideStatusText.textContent = isEnglish ? 'Photo' : 'Gambar';
           statusDot.style.backgroundColor = '#0D9488'; // Distinct Teal
           flipHintText.textContent = isEnglish
-            ? 'Tap left/right, swipe, or drag card to flip back'
-            : 'Ketik kiri/kanan, leret, atau seret kad untuk balik';
+            ? 'Flip or swipe to the left or upwards for Malay (Bahasa Melayu); to the right or downwards for English (Bahasa Inggeris)'
+            : 'Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay); ke kanan atau ke bawah untuk bahasa Inggeris (English)';
+        } else if (state.view === 'en') {
+          sideStatusText.textContent = 'English';
+          statusDot.style.backgroundColor = '#90257F';
+          flipHintText.textContent = 'Flip or swipe to the left or upwards for Malay (Bahasa Melayu)';
         } else {
-          sideStatusText.textContent = isEnglish ? 'English' : 'Bahasa Melayu';
-          statusDot.style.backgroundColor = isEnglish ? '#90257F' : '#20346A';
-          flipHintText.textContent = isEnglish
-            ? 'Tap left/right, swipe, or drag card to flip'
-            : 'Ketik kiri/kanan, leret, atau seret kad untuk balik';
+          sideStatusText.textContent = 'Bahasa Melayu';
+          statusDot.style.backgroundColor = '#20346A';
+          flipHintText.textContent = 'Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)';
         }
 
-        // ARIA states
+        // Bilingual ARIA accessibility labels
+        cardStage.setAttribute(
+          'aria-label',
+          isEnglish
+            ? 'UiTM digital business card — flip or swipe to switch view'
+            : 'Kad nama digital UiTM — balikkan atau leretkan untuk menukar paparan'
+        );
+        viewToggleGroup.setAttribute('aria-label', isEnglish ? 'Select card view' : 'Pilih paparan kad');
+        actionsNav.setAttribute('aria-label', isEnglish ? 'Business card actions' : 'Tindakan kad nama');
+
+        // ARIA button states
         btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
         btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
         btnPhoto.setAttribute('aria-pressed', String(isPhoto));
@@ -777,215 +800,443 @@
         scanModeBtn.className = state.isScanMode
           ? 'inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs md:text-sm font-semibold shadow-md backdrop-blur-xs transition-all cursor-pointer'
           : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all cursor-pointer';
+
+        scheduleScaleUpdate();
       }
 
-      // Map view key to face DOM element
+      // Map view key to face DOM element and reverse
       function getFaceElement(view) {
         if (view === 'en') return faceEN;
         if (view === 'photo') return facePhoto;
         return faceBM;
       }
 
-      // Clamp utility
+      function getViewFromFace(faceEl) {
+        if (faceEl === faceEN) return 'en';
+        if (faceEl === facePhoto) return 'photo';
+        return 'bm';
+      }
+
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
       }
 
-      // Read live visual Y-rotation angle of #cardInner from its 3D CSS matrix (unwrapped to nearest 360-deg branch)
-      function getActualCardDeg() {
-        try {
-          const computed = window.getComputedStyle(cardInner).transform;
-          if (!computed || computed === 'none') return state.targetDeg;
-          const matrix = new DOMMatrixReadOnly(computed);
-          // For rotateY(theta): m11 = cos(theta), m31 = -sin(theta), or use atan2(-m13, m11) / atan2(m31, m11)
-          // In CSS 3D rotateY(a): m11 = cos(a), m13 = -sin(a), m31 = sin(a), m33 = cos(a)
-          const rawDeg = Math.atan2(matrix.m31, matrix.m11) * (180 / Math.PI);
-          const refDeg = (state.animStartDeg + state.targetDeg) / 2;
-          const turns = Math.round((refDeg - rawDeg) / 360);
-          return rawDeg + turns * 360;
-        } catch (_) {
-          return state.targetDeg;
+      // 4-Way Spatial Logic (identical in Normal Mode & Mod Imbas / Scan Mode):
+      // Logical layout: BM is Left & Above; EN is Right & Below; Gambar/Photo sits in between.
+      // - From 'bm': ONLY 'right' or 'down' (below) -> 'en' ('left' and 'up' [above] are blocked)
+      // - From 'en': ONLY 'left' or 'up' (above)   -> 'bm' ('right' and 'down' [below] are blocked)
+      // - From 'photo': 'left' or 'up' (above) -> 'bm'; 'right' or 'down' (below) -> 'en'
+      function getDirectionalTarget(fromView, dirKey) {
+        if (fromView === 'bm') {
+          return (dirKey === 'right' || dirKey === 'down') ? 'en' : null;
         }
+        if (fromView === 'en') {
+          return (dirKey === 'left' || dirKey === 'up') ? 'bm' : null;
+        }
+        if (fromView === 'photo') {
+          if (dirKey === 'left' || dirKey === 'up') return 'bm';
+          if (dirKey === 'right' || dirKey === 'down') return 'en';
+        }
+        return null;
       }
 
-      // Place a face cleanly into Slot 0 (0deg) or Slot 1 (180deg) with 1px Z-offset to eliminate browser z-fighting
-      function mountFaceInSlot(faceEl, slotIndex) {
-        if (!faceEl) return;
-        const slotDeg = slotIndex === 1 ? 180 : 0;
-        faceEl.style.transform = `rotateY(${slotDeg}deg) translateZ(1px)`;
-        faceEl.style.visibility = 'visible';
-        faceEl.style.opacity = '1';
-        state.slotFaces[slotIndex] = faceEl;
+      // Map direction key ('left' | 'right' | 'up' | 'down') to 3D rotation axis & CSS right-hand-rule sign:
+      // - 'right': rotateY(+180deg) | 'left': rotateY(-180deg)
+      // - 'up' (above): rotateX(+180deg) | 'down' (below): rotateX(-180deg)
+      function getAxisAndSign(dirKey) {
+        if (dirKey === 'right') return { axis: 'y', sign: 1 };
+        if (dirKey === 'left') return { axis: 'y', sign: -1 };
+        if (dirKey === 'up') return { axis: 'x', sign: 1 };
+        return { axis: 'x', sign: -1 }; // 'down'
       }
 
-      // Hide any face not actively participating in the current front/back pair
-      function hideUnusedThirdFace(keepFaceA, keepFaceB) {
+      // Real-World 3D Rigid-Body Spring-Damper Physics State
+      const phys = {
+        axis: 'y',          // primary rotation axis: 'y' (horizontal flip) or 'x' (vertical flip)
+        primaryDeg: 0,      // primary rotation angle (deg)
+        primaryVel: 0,      // primary angular velocity (deg/s)
+        targetDeg: 0,       // target primary angle (0, +180, -180, or press/hover angle)
+
+        offDeg: 0,          // perpendicular off-axis tilt angle (deg) for corner torque & wobble
+        offVel: 0,          // off-axis angular velocity (deg/s)
+        targetOffDeg: 0,    // target off-axis angle (deg)
+
+        liftZ: 0,           // base Z-axis displacement (px): negative when pressed inward, positive on hover/drag
+        liftVel: 0,         // Z-axis velocity (px/s)
+        targetLiftZ: 0,     // target base Z displacement (px)
+
+        frontFace: faceBM,  // face mounted at 0deg
+        backFace: null,     // incoming face mounted at 180deg on phys.axis
+        mode: 'idle',       // 'idle' | 'hover' | 'press' | 'drag' | 'flip' | 'rebound'
+        rafId: null,
+        lastTime: 0
+      };
+
+      // Mount active frontFace at 0deg and backFace at 180deg on the active flip axis so incoming cards always land upright
+      function syncFaceTransforms() {
         [faceBM, faceEN, facePhoto].forEach((face) => {
           if (!face) return;
-          if (face !== keepFaceA && face !== keepFaceB) {
+          if (face === phys.frontFace) {
+            face.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(1px)';
+            face.style.visibility = 'visible';
+            face.style.opacity = '1';
+          } else if (face === phys.backFace) {
+            face.style.transform = phys.axis === 'x'
+              ? 'rotateX(180deg) translateZ(1px)'
+              : 'rotateY(180deg) translateZ(1px)';
+            face.style.visibility = 'visible';
+            face.style.opacity = '1';
+          } else {
             face.style.opacity = '0';
             face.style.visibility = 'hidden';
-            if (state.slotFaces[0] === face) state.slotFaces[0] = null;
-            if (state.slotFaces[1] === face) state.slotFaces[1] = null;
           }
         });
       }
 
-      // Compute natural transition duration proportional to remaining rotation angle & flick velocity
-      function computeFlipDuration(fromDeg, toDeg, velocityPxPerMs = 0) {
-        const remainingDeg = Math.abs(toDeg - fromDeg);
-        const baseSec = 0.26 + (remainingDeg / 180) * 0.40;
-        const speedBoost = Math.min(0.20, Math.abs(velocityPxPerMs) * 0.12);
-        return clamp(baseSec - speedBoost, 0.28, 0.66);
+      // Switch primary axis cleanly while preserving live 3D visual tilt & angular momentum
+      function switchPrimaryAxis(newAxis) {
+        if (phys.axis === newAxis) return;
+        const oldPrimary = phys.primaryDeg;
+        const oldPrimaryVel = phys.primaryVel;
+        phys.primaryDeg = phys.offDeg;
+        phys.primaryVel = phys.offVel;
+        phys.offDeg = oldPrimary;
+        phys.offVel = oldPrimaryVel;
+        phys.axis = newAxis;
       }
 
-      // Determine default counterpart view when tapping/dragging the card directly
-      function getCounterpartView() {
-        return state.view === 'photo'
-          ? state.lang
-          : (state.view === 'bm' ? 'en' : 'bm');
+      // If caught past 90deg mid-flip, atomically promote backFace -> frontFace at (primaryDeg -/+ 180deg) with zero visual jump
+      function promoteBackFaceIfPastHalfway() {
+        if (Math.abs(phys.primaryDeg) >= 90 && phys.backFace) {
+          const shift = Math.sign(phys.primaryDeg) * 180;
+          phys.primaryDeg -= shift;
+          phys.targetDeg = 0;
+
+          const prevFront = phys.frontFace;
+          phys.frontFace = phys.backFace;
+          phys.backFace = prevFront;
+
+          const promotedView = getViewFromFace(phys.frontFace);
+          state.view = promotedView;
+          if (promotedView === 'bm' || promotedView === 'en') {
+            state.lang = promotedView;
+          }
+          syncFaceTransforms();
+          updateLabelsAndStyles();
+        }
       }
 
-      // Bidirectional 180-deg 3D flip between any of the 3 views (BM, EN, Photo)
-      // direction = +1 -> Left-to-Right (+180deg); direction = -1 -> Right-to-Left (-180deg)
-      function setCardView(targetView, direction = 1, customDurationSec = null, currentLiveDeg = null) {
-        const dir = direction >= 0 ? 1 : -1;
+      // Render 3D matrix, Z-clearance lift arc, specular light reflection, Lambertian cosine shading & elevation shadow
+      function applyCardTransform() {
+        const arcProgress = Math.sin((Math.min(180, Math.abs(phys.primaryDeg)) / 180) * Math.PI);
+        const arcLift = arcProgress * 26; // Card lifts +26px off surface at 90deg so its edge clears realistically
+        const totalZ = phys.liftZ + arcLift;
 
-        if (targetView === state.view && currentLiveDeg === null) {
-          // Clicking Gambar/Photo button while already on Gambar/Photo unwinds right-to-left (-1) back to active language
+        // Place off-axis rotation outermost and primary flip axis innermost (adjacent to face 180deg transform)
+        if (phys.axis === 'y') {
+          cardInner.style.transform = `translateZ(${totalZ.toFixed(2)}px) rotateX(${phys.offDeg.toFixed(2)}deg) rotateY(${phys.primaryDeg.toFixed(2)}deg)`;
+        } else {
+          cardInner.style.transform = `translateZ(${totalZ.toFixed(2)}px) rotateY(${phys.offDeg.toFixed(2)}deg) rotateX(${phys.primaryDeg.toFixed(2)}deg)`;
+        }
+
+        // Compute effective tilt (-90..+90 deg) of whichever card face is currently facing the viewer
+        const visPrimary = Math.abs(phys.primaryDeg) <= 90
+          ? phys.primaryDeg
+          : (phys.primaryDeg - Math.sign(phys.primaryDeg) * 180);
+        const visRotY = phys.axis === 'y' ? visPrimary : phys.offDeg;
+        const visRotX = phys.axis === 'x' ? visPrimary : phys.offDeg;
+        const tiltMag = Math.hypot(visRotX, visRotY);
+
+        // Specular gloss highlight glides across laminate surface; Lambertian shading dims gently near 90deg edge-on
+        const sheenPos = clamp(34 - visRotY * 0.65 + visRotX * 0.55, 0, 100);
+        const sheenBoost = clamp(1 + (tiltMag / 45) * 0.68, 1, 1.8);
+        const shadeAlpha = (1 - Math.abs(Math.cos((Math.min(89, tiltMag) * Math.PI) / 180))) * 0.20;
+
+        // Dynamic ground shadow shifts opposite tilt and diffuses as card lifts in Z
+        const liftPos = Math.max(0, totalZ);
+        const shadowX = clamp(-visRotY * 0.34, -18, 18);
+        const shadowY = clamp(18 + liftPos * 0.52 + visRotX * 0.28, 9, 38);
+        const shadowBlur = clamp(40 + liftPos * 0.85, 24, 64);
+
+        cardStage.style.setProperty('--sheen-pos', `${sheenPos.toFixed(1)}%`);
+        cardStage.style.setProperty('--sheen-boost', sheenBoost.toFixed(2));
+        cardStage.style.setProperty('--shade-alpha', shadeAlpha.toFixed(3));
+        cardStage.style.setProperty('--shadow-x', `${shadowX.toFixed(1)}px`);
+        cardStage.style.setProperty('--shadow-y', `${shadowY.toFixed(1)}px`);
+        cardStage.style.setProperty('--shadow-blur', `${shadowBlur.toFixed(1)}px`);
+      }
+
+      // Semi-implicit Euler spring-mass-damper step: F = -k(x - target) - c*v
+      function stepSpring(pos, vel, target, omega, zeta, h) {
+        const acc = -(omega * omega) * (pos - target) - (2 * zeta * omega) * vel;
+        const nextVel = vel + acc * h;
+        const nextPos = pos + nextVel * h;
+        return [nextPos, nextVel];
+      }
+
+      function ensurePhysicsLoop() {
+        if (phys.rafId !== null) return;
+        phys.lastTime = performance.now();
+        phys.rafId = requestAnimationFrame(stepPhysics);
+      }
+
+      function stepPhysics(now) {
+        const dt = Math.min(0.032, Math.max(0.001, (now - phys.lastTime) / 1000));
+        phys.lastTime = now;
+
+        if (phys.mode === 'drag') {
+          // Smooth Z-pickup while finger/cursor directly controls primary & off-axis rotation
+          [phys.liftZ, phys.liftVel] = stepSpring(phys.liftZ, phys.liftVel, phys.targetLiftZ, 22, 0.9, dt);
+          applyCardTransform();
+          phys.rafId = requestAnimationFrame(stepPhysics);
+          return;
+        }
+
+        // Select physical stiffness (omega) & damping ratio (zeta) per interaction regime
+        let pOmega = 12.2;
+        let pZeta = 0.94;
+        let oOmega = 16.0;
+        let oZeta = 0.90;
+        let zOmega = 18.0;
+        let zZeta = 0.90;
+
+        if (phys.mode === 'flip') {
+          // Shorter 54mm vertical height has lower moment of inertia than 90mm width -> ~8% snappier X-flip
+          pOmega = phys.axis === 'x' ? 13.2 : 12.0;
+          pZeta = 0.94;
+        } else if (phys.mode === 'rebound') {
+          // Underdamped flexible PVC rebound when blocked direction is tapped or released
+          pOmega = 21.5;
+          pZeta = 0.54;
+          oOmega = 19.0;
+          oZeta = 0.60;
+        } else if (phys.mode === 'press') {
+          pOmega = 24.0;
+          pZeta = 0.86;
+          oOmega = 24.0;
+          oZeta = 0.86;
+        } else if (phys.mode === 'hover') {
+          pOmega = 14.0;
+          pZeta = 0.88;
+          oOmega = 14.0;
+          oZeta = 0.88;
+        }
+
+        // Two sub-steps per frame for unconditional stability across 30Hz, 60Hz & 120Hz displays
+        const subH = dt * 0.5;
+        for (let i = 0; i < 2; i++) {
+          [phys.primaryDeg, phys.primaryVel] = stepSpring(phys.primaryDeg, phys.primaryVel, phys.targetDeg, pOmega, pZeta, subH);
+          [phys.offDeg, phys.offVel] = stepSpring(phys.offDeg, phys.offVel, phys.targetOffDeg, oOmega, oZeta, subH);
+          [phys.liftZ, phys.liftVel] = stepSpring(phys.liftZ, phys.liftVel, phys.targetLiftZ, zOmega, zZeta, subH);
+        }
+
+        const primaryDone = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.06 && Math.abs(phys.primaryVel) < 0.35;
+        const offDone = Math.abs(phys.offDeg - phys.targetOffDeg) < 0.06 && Math.abs(phys.offVel) < 0.35;
+        const liftDone = Math.abs(phys.liftZ - phys.targetLiftZ) < 0.06 && Math.abs(phys.liftVel) < 0.35;
+
+        if (primaryDone && offDone && liftDone) {
+          phys.primaryDeg = phys.targetDeg;
+          phys.primaryVel = 0;
+          phys.offDeg = phys.targetOffDeg;
+          phys.offVel = 0;
+          phys.liftZ = phys.targetLiftZ;
+          phys.liftVel = 0;
+
+          // If a 180-deg flip just completed, re-anchor incoming face cleanly to 0deg origin
+          if (Math.abs(phys.targetDeg) === 180 && phys.backFace) {
+            phys.frontFace = phys.backFace;
+            phys.backFace = null;
+            phys.primaryDeg = 0;
+            phys.targetDeg = 0;
+            phys.mode = 'idle';
+            syncFaceTransforms();
+          } else if (phys.targetDeg === 0 && (phys.mode === 'flip' || phys.mode === 'rebound')) {
+            phys.backFace = null;
+            phys.mode = 'idle';
+            syncFaceTransforms();
+          }
+
+          applyCardTransform();
+          phys.rafId = null;
+          return;
+        }
+
+        applyCardTransform();
+        phys.rafId = requestAnimationFrame(stepPhysics);
+      }
+
+      // Trigger a 180-deg 3D flip to targetView along dirKey ('left' | 'right' | 'up' | 'down')
+      function triggerFlipToView(targetView, dirKey, injectedAngularVel = 0) {
+        promoteBackFaceIfPastHalfway();
+
+        if (targetView === state.view && Math.abs(phys.primaryDeg) < 1) {
           if (targetView === 'photo') {
-            setCardView(state.lang, -1);
+            triggerFlipToView(state.lang, state.lang === 'en' ? 'right' : 'left');
           }
           return;
         }
 
-        const newFace = getFaceElement(targetView);
-        if (!newFace) return;
+        const { axis, sign } = getAxisAndSign(dirKey);
+        switchPrimaryAxis(axis);
 
-        const actualDeg = currentLiveDeg !== null ? currentLiveDeg : getActualCardDeg();
-        const centerCount = Math.round(actualDeg / 180);
-        const visibleSlot = ((centerCount % 2) + 2) % 2;
-        const hiddenSlot = 1 - visibleSlot;
+        const nextFace = getFaceElement(targetView);
+        if (!nextFace) return;
 
-        // Ensure currently visible face stays mounted in visibleSlot during rotation
-        const currentVisibleFace = state.slotFaces[visibleSlot] || getFaceElement(state.view);
-        mountFaceInSlot(currentVisibleFace, visibleSlot);
-
-        let nextFlipCount;
-        if (currentVisibleFace === newFace) {
-          // Mid-flip reversal where target face is already facing the viewer: settle smoothly onto centerCount
-          nextFlipCount = centerCount;
-          hideUnusedThirdFace(newFace, state.slotFaces[hiddenSlot]);
+        if (phys.frontFace === nextFace) {
+          // Reversing mid-flip back onto the currently visible front face
+          phys.targetDeg = 0;
         } else {
-          // Mount incoming face onto the back-facing hidden slot and hide the unused 3rd face
-          mountFaceInSlot(newFace, hiddenSlot);
-          hideUnusedThirdFace(currentVisibleFace, newFace);
-          nextFlipCount = centerCount + dir;
+          phys.backFace = nextFace;
+          phys.targetDeg = sign * 180;
         }
 
         if (targetView === 'bm' || targetView === 'en') {
           state.lang = targetView;
         }
-
-        const nextTargetDeg = nextFlipCount * 180;
-        const durationSec = customDurationSec !== null
-          ? customDurationSec
-          : computeFlipDuration(actualDeg, nextTargetDeg, 0);
-
         state.view = targetView;
-        state.flipCount = nextFlipCount;
-        state.animStartDeg = actualDeg;
-        state.targetDeg = nextTargetDeg;
 
-        cardInner.style.transition = `transform ${durationSec.toFixed(3)}s cubic-bezier(0.22, 1, 0.36, 1)`;
-        cardInner.style.transform = `rotateY(${nextTargetDeg}deg)`;
+        if (injectedAngularVel !== 0) {
+          phys.primaryVel = injectedAngularVel;
+        }
+        phys.targetOffDeg = 0;
+        phys.targetLiftZ = 0;
+        phys.mode = 'flip';
+
+        syncFaceTransforms();
         updateLabelsAndStyles();
+        ensurePhysicsLoop();
       }
 
-      // Snap card smoothly back to its resting angle (when press-dip or short drag is cancelled)
-      function settleCardToRest(fromDeg = null) {
-        const liveDeg = fromDeg !== null ? fromDeg : getActualCardDeg();
-        const restDeg = state.flipCount * 180;
-        const dur = clamp(0.20 + (Math.abs(restDeg - liveDeg) / 180) * 0.32, 0.20, 0.48);
-        state.animStartDeg = liveDeg;
-        state.targetDeg = restDeg;
-        cardInner.style.transition = `transform ${dur.toFixed(3)}s cubic-bezier(0.22, 1, 0.36, 1)`;
-        cardInner.style.transform = `rotateY(${restDeg}deg)`;
+      // Trigger realistic blocked-direction nudge (lever-arm torque impulse + corner off-axis coupling + elastic rebound)
+      function triggerBlockedNudge(dirKey, nx = 0, ny = 0) {
+        promoteBackFaceIfPastHalfway();
+        const { axis, sign } = getAxisAndSign(dirKey);
+        switchPrimaryAxis(axis);
+
+        // Torque = r x F: pressing closer to the outer edge imparts greater rotational impulse than near centre
+        const radialLever = clamp(Math.max(Math.abs(nx), Math.abs(ny)), 0.25, 1.0);
+        const torqueScale = 0.62 + 0.38 * radialLever;
+
+        phys.backFace = null;
+        phys.targetDeg = 0;
+        phys.targetOffDeg = 0;
+        phys.targetLiftZ = 0;
+        phys.primaryVel = sign * 410 * torqueScale;
+
+        // Subtle off-axis corner coupling when tapped off-centre
+        const offCoord = axis === 'y' ? -ny : nx;
+        phys.offVel = offCoord * 105;
+        phys.liftVel = -35;
+        phys.mode = 'rebound';
+
+        syncFaceTransforms();
+        ensurePhysicsLoop();
       }
 
-      // Live 1:1 3D Drag, Flick-Velocity & Left/Right Half Tap Physics on #cardStage
+      // Live 2-Axis Drag, 4-Quadrant Tap Torque, Hover Glide & Blocked Rubber-Band Physics on #cardStage
       const drag = {
         active: false,
         pointerId: null,
         startX: 0,
         startY: 0,
         lastX: 0,
+        lastY: 0,
         lastTime: 0,
         vx: 0,
-        axis: null,         // null | 'x' | 'y'
-        isRightHalf: true,
-        baseCount: 0,
-        baseDeg: 0,
-        liveDeg: 0,
+        vy: 0,
+        nx: 0,
+        ny: 0,
+        gestureAxis: null, // null | 'y' (horizontal movement -> rotateY) | 'x' (vertical movement -> rotateX)
         stageWidth: 360,
-        frontFace: null,
-        backFace: null,
-        counterpartView: 'en'
+        stageHeight: 216
       };
+
+      // Subtle desktop hover air-cushion micro-tilt & specular light tracking
+      cardStage.addEventListener('pointermove', (e) => {
+        if (drag.active) return;
+        if (e.pointerType !== 'mouse') return;
+        if (phys.mode !== 'idle' && phys.mode !== 'hover') return;
+
+        const rect = cardStage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+        const ny = clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+
+        switchPrimaryAxis('y');
+        phys.backFace = null;
+        phys.targetDeg = nx * 4.2;
+        phys.targetOffDeg = -ny * 4.2;
+        phys.targetLiftZ = 3.5;
+        phys.mode = 'hover';
+        syncFaceTransforms();
+        ensurePhysicsLoop();
+      });
+
+      cardStage.addEventListener('pointerleave', (e) => {
+        if (drag.active || e.pointerType !== 'mouse') return;
+        if (phys.mode === 'hover') {
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.mode = 'rebound';
+          ensurePhysicsLoop();
+        }
+      });
 
       cardStage.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-        const rect = cardStage.getBoundingClientRect();
-        const stageWidth = Math.max(180, rect.width || 360);
-        const isRightHalf = (e.clientX - rect.left) >= (stageWidth / 2);
+        promoteBackFaceIfPastHalfway();
 
-        // Anchor from current visual 3D orientation in case user grabs card mid-animation
-        const actualDeg = getActualCardDeg();
-        const baseCount = Math.round(actualDeg / 180);
-        const visibleSlot = ((baseCount % 2) + 2) % 2;
-        const frontFace = state.slotFaces[visibleSlot] || getFaceElement(state.view);
-
-        // Sync logical state if caught mid-flip
-        if (frontFace === faceBM) {
-          state.view = 'bm';
-          state.lang = 'bm';
-        } else if (frontFace === faceEN) {
-          state.view = 'en';
-          state.lang = 'en';
-        } else if (frontFace === facePhoto) {
-          state.view = 'photo';
+        // Sync state if user grabbed card while an earlier flip was < 90deg
+        const currentVisibleView = getViewFromFace(phys.frontFace);
+        state.view = currentVisibleView;
+        if (currentVisibleView === 'bm' || currentVisibleView === 'en') {
+          state.lang = currentVisibleView;
         }
-        state.flipCount = baseCount;
-        mountFaceInSlot(frontFace, visibleSlot);
         updateLabelsAndStyles();
 
-        const counterpartView = getCounterpartView();
-        const backFace = getFaceElement(counterpartView);
+        const rect = cardStage.getBoundingClientRect();
+        const stageWidth = Math.max(180, rect.width || 360);
+        const stageHeight = Math.max(110, rect.height || 216);
+        const nx = clamp(((e.clientX - rect.left) / stageWidth) * 2 - 1, -1, 1);
+        const ny = clamp(((e.clientY - rect.top) / stageHeight) * 2 - 1, -1, 1);
 
         drag.active = true;
         drag.pointerId = e.pointerId;
         drag.startX = e.clientX;
         drag.startY = e.clientY;
         drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
         drag.lastTime = performance.now();
         drag.vx = 0;
-        drag.axis = null;
-        drag.isRightHalf = isRightHalf;
-        drag.baseCount = baseCount;
-        drag.baseDeg = baseCount * 180;
+        drag.vy = 0;
+        drag.nx = nx;
+        drag.ny = ny;
+        drag.gestureAxis = null;
         drag.stageWidth = stageWidth;
-        drag.frontFace = frontFace;
-        drag.backFace = backFace;
-        drag.counterpartView = counterpartView;
+        drag.stageHeight = stageHeight;
 
-        // Tactile 3D press-dip: pressing left half dips left edge (-5deg); pressing right half dips right edge (+5deg)
-        const dipDeg = isRightHalf ? 5 : -5;
-        drag.liveDeg = drag.baseDeg + dipDeg;
-        state.animStartDeg = actualDeg;
-        state.targetDeg = drag.liveDeg;
-        cardInner.style.transition = 'transform 0.15s ease-out';
-        cardInner.style.transform = `rotateY(${drag.liveDeg}deg)`;
+        if (cardStage.setPointerCapture) {
+          try { cardStage.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+
+        // Determine which of the 4 diagonal quadrants (Left, Right, Above/Top, Below/Bottom) was pressed
+        const tapDirKey = Math.abs(nx) >= Math.abs(ny)
+          ? (nx >= 0 ? 'right' : 'left')
+          : (ny >= 0 ? 'down' : 'up');
+        const isAllowed = Boolean(getDirectionalTarget(state.view, tapDirKey));
+        const dipScale = isAllowed ? 5.5 : 3.8;
+
+        // Realistic 2-axis point-of-contact depression + inward Z-cushion press
+        switchPrimaryAxis('y');
+        phys.backFace = null;
+        phys.targetDeg = nx * dipScale;
+        phys.targetOffDeg = -ny * dipScale;
+        phys.targetLiftZ = -5.5;
+        phys.mode = 'press';
+        syncFaceTransforms();
+        ensurePhysicsLoop();
       });
 
       cardStage.addEventListener('pointermove', (e) => {
@@ -994,66 +1245,86 @@
         const dx = e.clientX - drag.startX;
         const dy = e.clientY - drag.startY;
 
-        if (!drag.axis) {
+        if (!drag.gestureAxis) {
           if (Math.abs(dx) <= 8 && Math.abs(dy) <= 8) return;
-
-          if (Math.abs(dy) > Math.abs(dx)) {
-            // Vertical scroll gesture on mobile: release press-dip and allow natural page scroll
-            drag.axis = 'y';
-            settleCardToRest(drag.liveDeg);
-            return;
-          }
-
-          // Lock into horizontal 1:1 3D drag
-          drag.axis = 'x';
+          // Lock primary drag axis: horizontal movement -> rotateY ('y'); vertical movement -> rotateX ('x')
+          drag.gestureAxis = Math.abs(dx) >= Math.abs(dy) ? 'y' : 'x';
+          switchPrimaryAxis(drag.gestureAxis);
           cardStage.classList.add('cursor-grabbing');
-          if (cardStage.setPointerCapture) {
-            try { cardStage.setPointerCapture(e.pointerId); } catch (_) {}
-          }
-
-          const visibleSlot = ((drag.baseCount % 2) + 2) % 2;
-          const hiddenSlot = 1 - visibleSlot;
-          mountFaceInSlot(drag.frontFace, visibleSlot);
-          mountFaceInSlot(drag.backFace, hiddenSlot);
-          hideUnusedThirdFace(drag.frontFace, drag.backFace);
         }
 
-        if (drag.axis !== 'x') return;
-
-        // Track smoothed horizontal flick velocity (px/ms)
+        // Track smoothed 2D pointer velocity (px/ms)
         const now = performance.now();
         const dt = now - drag.lastTime;
         if (dt > 0) {
-          const instantVx = (e.clientX - drag.lastX) / dt;
-          drag.vx = drag.vx * 0.35 + instantVx * 0.65;
+          drag.vx = drag.vx * 0.35 + ((e.clientX - drag.lastX) / dt) * 0.65;
+          drag.vy = drag.vy * 0.35 + ((e.clientY - drag.lastY) / dt) * 0.65;
           drag.lastX = e.clientX;
+          drag.lastY = e.clientY;
           drag.lastTime = now;
         }
 
-        // Dragging right (dx > 0) -> +dragDeg (left-to-right); dragging left (dx < 0) -> -dragDeg (right-to-left)
-        const dragDeg = clamp((dx / (drag.stageWidth * 0.82)) * 180, -180, 180);
-        drag.liveDeg = drag.baseDeg + dragDeg;
-        state.animStartDeg = drag.liveDeg;
-        state.targetDeg = drag.liveDeg;
+        phys.mode = 'drag';
+        phys.targetLiftZ = 7.5;
 
-        cardInner.style.transition = 'none';
-        cardInner.style.transform = `rotateY(${drag.liveDeg}deg)`;
+        if (drag.gestureAxis === 'y') {
+          // Horizontal Drag (Left <-> Right)
+          const dirKey = dx >= 0 ? 'right' : 'left';
+          const dirTarget = getDirectionalTarget(state.view, dirKey);
+          const offTiltX = clamp((-dy / drag.stageHeight) * 9, -6.5, 6.5);
+
+          if (dirTarget) {
+            phys.backFace = getFaceElement(dirTarget);
+            phys.primaryDeg = clamp((dx / (drag.stageWidth * 0.78)) * 180, -180, 180);
+            const damp = 1 - Math.min(1, Math.abs(phys.primaryDeg) / 150) * 0.75;
+            phys.offDeg = offTiltX * damp;
+          } else {
+            // Blocked horizontal side: hyperbolic elastic resistance (moves a little, cannot flip)
+            phys.backFace = null;
+            const sign = dx >= 0 ? 1 : -1;
+            phys.primaryDeg = sign * 22 * Math.tanh(Math.abs(dx) / 120);
+            phys.offDeg = offTiltX * 0.5;
+          }
+        } else {
+          // Vertical Drag (Above/Up <-> Below/Down) — shorter height gives natural 1:1 travel over stageHeight
+          const dirKey = dy >= 0 ? 'down' : 'up';
+          const dirTarget = getDirectionalTarget(state.view, dirKey);
+          const offTiltY = clamp((dx / drag.stageWidth) * 9, -6.5, 6.5);
+
+          if (dirTarget) {
+            phys.backFace = getFaceElement(dirTarget);
+            // Note CSS right-hand rule: dragging down (dy > 0) = negative rotateX; dragging up (dy < 0) = positive rotateX
+            phys.primaryDeg = clamp((-dy / (drag.stageHeight * 0.78)) * 180, -180, 180);
+            const damp = 1 - Math.min(1, Math.abs(phys.primaryDeg) / 150) * 0.75;
+            phys.offDeg = offTiltY * damp;
+          } else {
+            // Blocked vertical side (e.g. Above on BM, Below on EN): hyperbolic elastic resistance
+            phys.backFace = null;
+            const rotSign = dy >= 0 ? -1 : 1;
+            phys.primaryDeg = rotSign * 22 * Math.tanh(Math.abs(dy) / 92);
+            phys.offDeg = offTiltY * 0.5;
+          }
+        }
+
+        phys.primaryVel = 0;
+        phys.offVel = 0;
+        syncFaceTransforms();
+        ensurePhysicsLoop();
       });
 
       function finishPointerInteraction(e, wasCancelled) {
         if (!drag.active || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
 
         const dx = e ? (e.clientX - drag.startX) : 0;
-        const axis = drag.axis;
+        const dy = e ? (e.clientY - drag.startY) : 0;
+        const gestureAxis = drag.gestureAxis;
         const vx = drag.vx;
-        const isRightHalf = drag.isRightHalf;
-        const liveDeg = drag.liveDeg;
-        const baseDeg = drag.baseDeg;
-        const dragDeg = liveDeg - baseDeg;
-        const counterpartView = drag.counterpartView;
+        const vy = drag.vy;
+        const nx = drag.nx;
+        const ny = drag.ny;
 
         drag.active = false;
-        drag.axis = null;
+        drag.gestureAxis = null;
         cardStage.classList.remove('cursor-grabbing');
         if (e && cardStage.releasePointerCapture) {
           try {
@@ -1063,81 +1334,123 @@
           } catch (_) {}
         }
 
-        if (wasCancelled || axis === 'y') {
-          settleCardToRest(liveDeg);
+        if (wasCancelled) {
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.mode = 'rebound';
+          ensurePhysicsLoop();
           return;
         }
 
-        // Tap / Click without horizontal drag: left half flips right-to-left (-1), right half flips left-to-right (+1)
-        if (!axis) {
-          const tapDirection = isRightHalf ? 1 : -1;
-          const dur = computeFlipDuration(liveDeg, baseDeg + tapDirection * 180, 0);
-          setCardView(counterpartView, tapDirection, dur, liveDeg);
+        // Tap / Click (no drag beyond 8px): resolve 4-way diagonal quadrant (Left, Right, Above, Below)
+        if (!gestureAxis) {
+          const tapDirKey = Math.abs(nx) >= Math.abs(ny)
+            ? (nx >= 0 ? 'right' : 'left')
+            : (ny >= 0 ? 'down' : 'up');
+          const tapTarget = getDirectionalTarget(state.view, tapDirKey);
+
+          if (tapTarget) {
+            triggerFlipToView(tapTarget, tapDirKey);
+          } else {
+            triggerBlockedNudge(tapDirKey, nx, ny);
+          }
           return;
         }
 
-        // Horizontal 3D Drag release: evaluate flick velocity & angular displacement
-        const hasFlick = Math.abs(vx) > 0.32 && Math.abs(dx) > 20;
-        const oppositePastHalf = hasFlick && (Math.sign(vx) !== Math.sign(dragDeg)) && Math.abs(dragDeg) > 95 && Math.abs(vx) < 0.75;
+        // Drag Release (Horizontal or Vertical)
+        const dirKey = gestureAxis === 'y'
+          ? (phys.primaryDeg >= 0 ? 'right' : 'left')
+          : (phys.primaryDeg >= 0 ? 'up' : 'down');
+        const dirTarget = getDirectionalTarget(state.view, dirKey);
 
-        let shouldCompleteFlip = false;
-        let flipDir = 1;
-
-        if (hasFlick && !oppositePastHalf) {
-          shouldCompleteFlip = true;
-          flipDir = vx > 0 ? 1 : -1;
-        } else if (Math.abs(dragDeg) >= 52) {
-          shouldCompleteFlip = true;
-          flipDir = dragDeg > 0 ? 1 : -1;
+        if (!dirTarget) {
+          // Released from a blocked direction: spring elastically back to 0deg
+          phys.backFace = null;
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.mode = 'rebound';
+          syncFaceTransforms();
+          ensurePhysicsLoop();
+          return;
         }
 
-        if (shouldCompleteFlip) {
-          const targetAngle = baseDeg + flipDir * 180;
-          const dur = computeFlipDuration(liveDeg, targetAngle, vx);
-          setCardView(counterpartView, flipDir, dur, liveDeg);
+        // Convert pointer flick speed (px/ms) into angular velocity (deg/s)
+        const spanPx = gestureAxis === 'y' ? (drag.stageWidth * 0.78) : (drag.stageHeight * 0.78);
+        const signedLinearVel = gestureAxis === 'y' ? vx : -vy;
+        const angularVel = clamp((signedLinearVel * 1000 / spanPx) * 180, -1350, 1350);
+
+        const { sign } = getAxisAndSign(dirKey);
+        const forwardFlickSpeed = signedLinearVel * sign;
+        const dispPx = gestureAxis === 'y' ? Math.abs(dx) : Math.abs(dy);
+        const hasForwardFlick = forwardFlickSpeed > 0.28 && dispPx > 18;
+        const hasCancelFlick = forwardFlickSpeed < -0.28;
+
+        if (hasForwardFlick || (!hasCancelFlick && Math.abs(phys.primaryDeg) >= 48)) {
+          triggerFlipToView(dirTarget, dirKey, angularVel);
         } else {
-          settleCardToRest(liveDeg);
+          // Not pulled far enough: glide smoothly back to 0deg with current momentum
+          phys.primaryVel = angularVel;
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.mode = 'flip';
+          ensurePhysicsLoop();
         }
       }
 
       cardStage.addEventListener('pointerup', (e) => finishPointerInteraction(e, false));
       cardStage.addEventListener('pointercancel', (e) => finishPointerInteraction(e, true));
 
-      // Keyboard accessibility: ArrowRight (+1 left-to-right), ArrowLeft (-1 right-to-left), Enter/Space (contextual direction)
+      // 4-Way Keyboard Accessibility (ArrowLeft, ArrowRight, ArrowUp [Above], ArrowDown [Below], Enter/Space)
       cardStage.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') {
+        const keyMap = {
+          ArrowRight: 'right',
+          ArrowLeft: 'left',
+          ArrowUp: 'up',
+          ArrowDown: 'down'
+        };
+        if (keyMap[e.key]) {
           e.preventDefault();
-          setCardView(getCounterpartView(), 1);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setCardView(getCounterpartView(), -1);
+          const dirKey = keyMap[e.key];
+          const target = getDirectionalTarget(state.view, dirKey);
+          if (target) triggerFlipToView(target, dirKey);
+          else triggerBlockedNudge(dirKey, dirKey === 'right' ? 0.85 : (dirKey === 'left' ? -0.85 : 0), dirKey === 'down' ? 0.85 : (dirKey === 'up' ? -0.85 : 0));
         } else if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          const nextView = getCounterpartView();
-          // BM -> EN flips left-to-right (+1); EN -> BM or Photo -> BM/EN flips right-to-left (-1)
-          const dir = (state.view === 'bm' && nextView === 'en') ? 1 : -1;
-          setCardView(nextView, dir);
+          if (state.view === 'bm') {
+            triggerFlipToView('en', 'right');
+          } else if (state.view === 'en') {
+            triggerFlipToView('bm', 'left');
+          } else {
+            triggerFlipToView(state.lang, state.lang === 'en' ? 'right' : 'left');
+          }
         }
       });
 
-      // View Toggle Buttons with spatial pill physics: [BM (0)] <-> [EN (1)] <-> [Gambar/Photo (2)]
-      // - EN -> BM or Photo -> BM: right-to-left (-1)
+      // View Toggle Buttons matching the spatial rules:
       btnBM.addEventListener('click', () => {
-        setCardView('bm', -1);
+        if (state.view === 'bm') {
+          triggerBlockedNudge('left', -0.7, 0);
+          return;
+        }
+        triggerFlipToView('bm', 'left');
       });
 
-      // - BM -> EN: left-to-right (+1); Photo -> EN: right-to-left (-1)
       btnEN.addEventListener('click', () => {
-        const dir = state.view === 'photo' ? -1 : 1;
-        setCardView('en', dir);
+        if (state.view === 'en') {
+          triggerBlockedNudge('right', 0.7, 0);
+          return;
+        }
+        triggerFlipToView('en', 'right');
       });
 
-      // - BM/EN -> Photo: left-to-right (+1); Photo -> BM/EN (toggle off): right-to-left (-1)
       btnPhoto.addEventListener('click', () => {
         if (state.view === 'photo') {
-          setCardView(state.lang, -1);
+          triggerFlipToView(state.lang, state.lang === 'en' ? 'right' : 'left');
         } else {
-          setCardView('photo', 1);
+          triggerFlipToView('photo', state.view === 'bm' ? 'right' : 'left');
         }
       });
 
@@ -1205,7 +1518,7 @@
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan dimuat turun');
+        showToast(isEnglish ? 'Contact file downloaded.' : 'Fail kenalan telah dimuat turun.');
       });
 
       // Download currently visible business card (BM or EN only; disabled on Gambar/Photo view)
@@ -1225,12 +1538,12 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast(isEnglish ? 'Downloading English card...' : 'Memuat turun kad BM...');
+            showToast(isEnglish ? 'Downloading English card...' : 'Memuat turun kad bahasa Melayu...');
           } else {
             showToast(
               isEnglish
-                ? 'Upload front.png & back.png to GitHub to enable card download'
-                : 'Muat naik front.png & back.png ke GitHub untuk muat turun kad'
+                ? 'Please upload front.png and back.png to GitHub to enable card download.'
+                : 'Sila muat naik front.png dan back.png ke GitHub untuk memuat turun kad.'
             );
           }
         });
@@ -1264,7 +1577,9 @@
       bindLocalUpload(uploadBackInput, backImg, backFallback, 'back');
       bindLocalUpload(uploadPhotoInput, photoImg, photoFallback, 'photo');
 
-      // Initialize 90% responsive viewport scaling (including mobile portrait <-> landscape rotation), UI labels & GitHub image probes
+      // Initialize 3D face transforms, 90% responsive viewport scaling, UI labels & GitHub image probes
+      syncFaceTransforms();
+      applyCardTransform();
       updateLabelsAndStyles();
       scheduleScaleUpdate();
       window.addEventListener('resize', scheduleScaleUpdate, { passive: true });
