@@ -1232,6 +1232,7 @@
       const scatterFrontFallback = document.getElementById('scatterFrontFallback');
       const scatterBackFallback = document.getElementById('scatterBackFallback');
       const scatterPhotoFallback = document.getElementById('scatterPhotoFallback');
+      const scatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card'));
       const frontFallback = document.getElementById('frontFallback');
       const backFallback = document.getElementById('backFallback');
       const photoFallback = document.getElementById('photoFallback');
@@ -1257,7 +1258,7 @@
         return Math.max(min, Math.min(max, val));
       }
 
-      // Application State
+      // Application State (declared before helpers so toCardLocalDelta and physics always have safe access)
       const state = {
         frontLoaded: false,
         backLoaded: false,
@@ -1266,33 +1267,24 @@
         frontSrc: '',
         backSrc: '',
         photoSrc: '',
-        view: 'bm',           // 'bm' | 'en' | 'photo'
-        lang: 'bm',           // active language ('bm' or 'en'), remembered while viewing 'photo'
+        view: 'bm',
+        lang: 'bm',
         isScanMode: false,
-        isScanRotated: false, // true when Mod Imbas auto-rotates 90deg into landscape on portrait mobile/tablet
-        landscapeRatio: 1064 / 638,
-        pendingResize: false
+        isScanRotated: false,
+        pendingResize: false,
+        landscapeRatio: 1064 / 638
       };
 
-      // Detect smartphones & tablets (including iPadOS & portrait touch/mobile viewports)
-      function isMobileOrTabletDevice(vw, vh) {
-        const hasCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-        const shortSide = Math.min(vw, vh);
-        const longSide = Math.max(vw, vh);
-        return ((hasCoarsePointer || hasTouch) && shortSide <= 1024 && longSide <= 1400) || vw <= 900;
-      }
-
-      // Convert screen pointer deltas into card-local coordinates (accounts for 90deg landscape rotation in Mod Imbas)
-      function toCardLocalDelta(dx, dy) {
-        if (state.isScanRotated) {
-          return { x: dy, y: -dx };
-        }
-        return { x: dx, y: dy };
-      }
-
-      let toastTimer = null;
       let modeTransitionTimer = null;
+      let toastTimer = null;
+
+      function triggerHaptic(durationMs = 5) {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(durationMs);
+          }
+        } catch (_) {}
+      }
 
       function showToast(message) {
         if (!toastBanner) return;
@@ -1303,27 +1295,90 @@
         toastTimer = setTimeout(() => {
           toastBanner.classList.remove('opacity-100');
           toastBanner.classList.add('opacity-0');
-        }, 2500);
+        }, 2400);
       }
 
-      // Default warm backface when idle so GPU textures stay permanently resident in VRAM (zero first-swipe decode hitch)
-      function getWarmBackFace(frontFace) {
-        if (frontFace === faceBM) return faceEN;
-        return faceBM;
+      function isMobileOrTabletDevice(vw, vh) {
+        const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        const minSide = Math.min(vw, vh);
+        return hasTouch && minSide <= 1024;
       }
 
-      function getFaceElement(view) {
-        if (view === 'en') return faceEN;
-        if (view === 'photo') return facePhoto;
-        return faceBM;
-      }
-
-      // Subtle tactile haptic micro-detent on supported mobile hardware (silently no-ops on desktop / unsupported browsers)
-      function triggerHaptic(durationMs = 7) {
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          try { navigator.vibrate(durationMs); } catch (_) {}
+      // Convert viewport/screen deltas into card-local coordinates, accounting for 90-deg rotated Scan Mode
+      function toCardLocalDelta(dx, dy) {
+        if (typeof state === 'undefined' || !state.isScanRotated) {
+          return { x: dx, y: dy };
         }
+        return { x: dy, y: -dx };
       }
+
+      // Generate non-repeating random perimeter/corner scatter coordinates on every refresh (infinite probability)
+      function randomizeAmbientScatter() {
+        if (!scatterCards.length) return;
+        const storageKey = 'uitm_card_scatter_prev_v1';
+        let prevSlots = [];
+        try {
+          prevSlots = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+        } catch (_) {}
+
+        const slots = [
+          { top: '6%', left: '-4%', right: 'auto', bottom: 'auto' },
+          { top: '8%', left: 'auto', right: '-4.5%', bottom: 'auto' },
+          { top: '44%', left: '-5.5%', right: 'auto', bottom: 'auto' },
+          { top: '48%', left: 'auto', right: '-5%', bottom: 'auto' },
+          { top: 'auto', left: '-4%', right: 'auto', bottom: '7%' },
+          { top: 'auto', left: 'auto', right: '-4%', bottom: '8%' }
+        ];
+
+        const chosenIndices = [];
+        const nextSlots = [];
+
+        scatterCards.forEach((card, idx) => {
+          const pool = slots.map((_, i) => i).filter((i) => !chosenIndices.includes(i));
+          const prevIdx = prevSlots[idx];
+          const filtered = pool.length > 1 && prevIdx !== undefined ? pool.filter((i) => i !== prevIdx) : pool;
+          const slotIdx = filtered[Math.floor(Math.random() * filtered.length)];
+          chosenIndices.push(slotIdx);
+          nextSlots.push(slotIdx);
+
+          const slot = slots[slotIdx];
+          const jitterTop = slot.top !== 'auto' ? `${clamp(parseFloat(slot.top) + (Math.random() * 10 - 5), 2, 74).toFixed(1)}%` : 'auto';
+          const jitterBottom = slot.bottom !== 'auto' ? `${clamp(parseFloat(slot.bottom) + (Math.random() * 10 - 5), 3, 72).toFixed(1)}%` : 'auto';
+          const jitterLeft = slot.left !== 'auto' ? `${(parseFloat(slot.left) + (Math.random() * 4 - 2)).toFixed(1)}%` : 'auto';
+          const jitterRight = slot.right !== 'auto' ? `${(parseFloat(slot.right) + (Math.random() * 4 - 2)).toFixed(1)}%` : 'auto';
+
+          const baseAngle = (Math.random() * 44 - 22);
+          const deltaAngle = (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 3.5);
+          const driftX = (Math.random() * 26 - 13).toFixed(1);
+          const driftY = (Math.random() * 26 - 13).toFixed(1);
+          const duration = (12 + Math.random() * 9).toFixed(1);
+          const delay = (-Math.random() * 12).toFixed(1);
+
+          card.style.top = jitterTop;
+          card.style.bottom = jitterBottom;
+          card.style.left = jitterLeft;
+          card.style.right = jitterRight;
+          card.style.setProperty('--scatter-rot-a', `${baseAngle.toFixed(1)}deg`);
+          card.style.setProperty('--scatter-rot-b', `${(baseAngle + deltaAngle).toFixed(1)}deg`);
+          card.style.setProperty('--scatter-drift-x', `${driftX}px`);
+          card.style.setProperty('--scatter-drift-y', `${driftY}px`);
+          card.style.animation = `scatterDriftDynamic ${duration}s ease-in-out ${delay}s infinite alternate`;
+        });
+
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify(nextSlots));
+        } catch (_) {}
+      }
+
+      const scatterStyleEl = document.createElement('style');
+      scatterStyleEl.textContent = `
+        @keyframes scatterDriftDynamic {
+          0% { transform: translate3d(0, 0, 0) rotate(var(--scatter-rot-a, -12deg)); }
+          100% { transform: translate3d(var(--scatter-drift-x, 10px), var(--scatter-drift-y, -10px), 0) rotate(var(--scatter-rot-b, -8deg)); }
+        }
+      `;
+      document.head.appendChild(scatterStyleEl);
+      randomizeAmbientScatter();
 
       // Real-World Gyroscope, Accelerometer Wrist-Inertia & Desktop Parallax State (tilts & shifts shadow smoothly — NEVER flips card)
       const gyro = {
@@ -1645,6 +1700,20 @@
         return { axis: 'x', sign: -1 }; // 'down'
       }
 
+      function getFaceElement(view) {
+        if (view === 'en') return faceEN;
+        if (view === 'photo') return facePhoto;
+        return faceBM;
+      }
+
+      // Pick a GPU-resident counterpart face so backplanes stay warm during rebounds & blocked drags
+      function getWarmBackFace(currentFrontFace) {
+        if (currentFrontFace === faceBM) return faceEN || facePhoto || faceBM;
+        if (currentFrontFace === faceEN) return faceBM || facePhoto || faceEN;
+        const preferred = state.lang === 'en' ? faceEN : faceBM;
+        return preferred || faceBM || faceEN || facePhoto;
+      }
+
       // Locked 4-Way Spatial Logic (identical in Normal Mode & Mod Imbas / Scan Mode):
       // - BM (Top-Left): flips RIGHT or DOWN to EN; LEFT and UP are locked (nudge & rebound only)
       // - EN (Bottom-Right): flips LEFT or UP to BM; RIGHT and DOWN are locked (nudge & rebound only)
@@ -1908,12 +1977,14 @@
             phys.targetDeg = 0;
             phys.mode = 'idle';
             phys.crossedHalfwayHaptic = false;
-            syncFaceTransforms();
+            syncFaceTransforms(true);
+            applyCardTransform();
           } else if (phys.targetDeg === 0 && (phys.mode === 'flip' || phys.mode === 'rebound')) {
             phys.backFace = getWarmBackFace(phys.frontFace);
             phys.mode = 'idle';
             phys.crossedHalfwayHaptic = false;
-            syncFaceTransforms();
+            syncFaceTransforms(true);
+            applyCardTransform();
           }
 
           if (state.pendingResize) {
@@ -2000,7 +2071,9 @@
         phys.crossedHalfwayHaptic = Math.abs(phys.primaryDeg) >= 90;
         phys.mode = 'flip';
 
-        syncFaceTransforms();
+        // Force-mount outgoing + incoming faces immediately so the first frame of the flip never lags
+        syncFaceTransforms(true);
+        applyCardTransform();
         updateLabelsAndStyles();
         ensurePhysicsLoop();
       }
