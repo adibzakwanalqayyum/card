@@ -214,13 +214,13 @@
       max-width: var(--scan-max-width);
     }
 
-    /* Dedicated Pure-GPU Dynamic Floating Ground Shadow (Moves with Gyro & 3D Tilt) */
+    /* Dynamic Floating Ground Shadow (Moves with Gyro & 3D Tilt) */
     .card-shadow {
       position: absolute;
       inset: 3.5% 2.5% -3.5% 2.5%;
       border-radius: var(--card-radius);
       background: rgba(15, 23, 42, 0.34);
-      filter: blur(22px);
+      filter: blur(18px);
       transform: translate3d(0, 12px, 0) scale(0.96);
       opacity: 0.42;
       pointer-events: none;
@@ -230,7 +230,7 @@
 
     body.scan-bg .card-shadow {
       background: rgba(2, 6, 23, 0.72);
-      filter: blur(26px);
+      filter: blur(22px);
     }
 
     /* 3D Inner Rigid-Body Container */
@@ -313,7 +313,6 @@
       box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.72),
         0 1px 3px rgba(15, 23, 42, 0.10);
-      will-change: transform, opacity;
     }
 
     .card-face img.card-artwork {
@@ -357,7 +356,7 @@
     /* Interactive Specular Sheen (Moves strictly with Gyroscope, Tilt & Pointer — Zero Auto-Flash) */
     .card-sheen {
       position: absolute;
-      inset: -40%;
+      inset: -16%;
       pointer-events: none;
       background: linear-gradient(
         118deg,
@@ -368,7 +367,6 @@
       );
       transform: translate3d(0%, 0%, 0);
       opacity: 0.45;
-      will-change: transform, opacity;
       z-index: 3;
     }
 
@@ -379,7 +377,6 @@
       pointer-events: none;
       background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 32%, rgba(15, 23, 42, 0.30) 100%);
       opacity: 0;
-      will-change: opacity, transform;
       z-index: 2;
     }
 
@@ -430,8 +427,8 @@
     .crystal-capsule,
     .crystal-dock {
       background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(248, 250, 252, 0.44) 100%);
-      backdrop-filter: blur(18px) saturate(185%);
-      -webkit-backdrop-filter: blur(18px) saturate(185%);
+      backdrop-filter: blur(14px) saturate(175%);
+      -webkit-backdrop-filter: blur(14px) saturate(175%);
       box-shadow:
         inset 0 1px 0.8px rgba(255, 255, 255, 0.92),
         inset 0 -1px 0.8px rgba(15, 23, 42, 0.06),
@@ -442,9 +439,16 @@
     .crystal-btn {
       position: relative;
       overflow: hidden;
-      backdrop-filter: blur(14px) saturate(175%);
-      -webkit-backdrop-filter: blur(14px) saturate(175%);
+      backdrop-filter: blur(10px) saturate(160%);
+      -webkit-backdrop-filter: blur(10px) saturate(160%);
       transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    /* Avoid nested backdrop-filter compositor overload inside already-frosted containers */
+    .crystal-capsule .crystal-btn,
+    .crystal-dock .crystal-btn {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .crystal-btn::before {
@@ -1475,9 +1479,12 @@
         }
         state.pendingResize = false;
 
-        const vv = window.visualViewport;
-        const rawW = Math.round(vv ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
-        const rawH = Math.round(vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
+        let vv = null;
+        try {
+          vv = window.visualViewport || null;
+        } catch (_) {}
+        const rawW = Math.round((vv && vv.width > 0) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
+        const rawH = Math.round((vv && vv.height > 0) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
 
         // Keep rotated Scan Mode shell synced to exact visualViewport dimensions (avoids iOS toolbar clipping)
         document.documentElement.style.setProperty('--app-vw', `${rawW}px`);
@@ -1538,12 +1545,6 @@
         return faceBM;
       }
 
-      function getViewFromFace(faceEl) {
-        if (faceEl === faceEN) return 'en';
-        if (faceEl === facePhoto) return 'photo';
-        return 'bm';
-      }
-
       function getWarmBackFace(frontFaceEl) {
         if (frontFaceEl === faceBM) return faceEN;
         if (frontFaceEl === faceEN) return faceBM;
@@ -1590,7 +1591,6 @@
         const cx = rect.left + rect.width * 0.5;
         const cy = rect.top + rect.height * 0.5;
         if (state.isScanRotated) {
-          // Visual width is rect.height, visual height is rect.width (rotated 90° CW)
           const halfW = Math.max(1, rect.height * 0.5);
           const halfH = Math.max(1, rect.width * 0.5);
           return {
@@ -1618,12 +1618,10 @@
           ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Business Card'
           : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM';
 
-        // Status Dot colour
         statusDot.style.backgroundColor = isPhoto
           ? '#0D9488'
           : (isEnglish ? '#90257F' : '#20346A');
 
-        // Locked Status Pill text
         const activeStatusKey = isPhoto ? (isEnglish ? 'photo-en' : 'photo-bm') : (isEnglish ? 'en' : 'bm');
         statusNodes.forEach((node) => {
           const active = node.getAttribute('data-status') === activeStatusKey;
@@ -1631,21 +1629,18 @@
           node.setAttribute('aria-hidden', String(!active));
         });
 
-        // Locked Wrapped Description text
         hintNodes.forEach((node) => {
           const active = node.getAttribute('data-hint') === activeStatusKey;
           node.classList.toggle('is-ghost', !active);
           node.setAttribute('aria-hidden', String(!active));
         });
 
-        // Bilingual locked button labels
         langNodes.forEach((node) => {
           const active = node.getAttribute('data-lang') === (isEnglish ? 'en' : 'bm');
           node.classList.toggle('is-ghost', !active);
           node.setAttribute('aria-hidden', String(!active));
         });
 
-        // Locked Scan Mode 4-state label
         const activeScanKey = (state.isScanMode ? 'active-' : 'normal-') + (isEnglish ? 'en' : 'bm');
         scanNodes.forEach((node) => {
           const active = node.getAttribute('data-scan') === activeScanKey;
@@ -1653,7 +1648,6 @@
           node.setAttribute('aria-hidden', String(!active));
         });
 
-        // ARIA states & Active Crystal Tab Styling
         btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
         btnPhoto.setAttribute('aria-pressed', String(isPhoto));
         btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
@@ -1667,11 +1661,9 @@
         btnEN.classList.toggle('crystal-purple-active', state.view === 'en');
         btnEN.classList.toggle('crystal-purple-tint', state.view !== 'en');
 
-        // Pair Save Contact colour with active language (BM = Navy, EN = Purple)
         saveContactBtn.classList.toggle('crystal-purple-active', isEnglish);
         saveContactBtn.classList.toggle('crystal-navy-active', !isEnglish);
 
-        // Keep 3-column Utility Row locked in position; gently disable Download Card while viewing Photo
         if (downloadCardBtn) {
           downloadCardBtn.disabled = isPhoto;
           downloadCardBtn.setAttribute('aria-disabled', String(isPhoto));
@@ -1680,7 +1672,6 @@
           downloadCardBtn.classList.toggle('cursor-pointer', !isPhoto);
         }
 
-        // High-contrast Scan Mode button toggle
         scanModeBtn.classList.toggle('crystal-clear-dark', state.isScanMode);
         scanModeBtn.classList.toggle('crystal-clear', !state.isScanMode);
 
@@ -1708,7 +1699,6 @@
             face.style.pointerEvents = 'none';
             face.style.zIndex = '1';
           } else {
-            // Keep unused 3rd face GPU-resident (never visibility:hidden) tucked behind at opacity 0
             face.style.transform = `translateZ(0px)`;
             face.style.opacity = '0';
             face.style.pointerEvents = 'none';
@@ -1716,7 +1706,6 @@
           }
         });
         if (forceImmediate) {
-          // Ensure style mutation is committed before next paint
           void cardInner.offsetWidth;
         }
       }
@@ -1739,7 +1728,6 @@
           rotY += phys.offDeg;
         }
 
-        // Physical table-clearance lift peaks smoothly at 90° edge-on
         const rad = (Math.abs(phys.primaryDeg) * Math.PI) / 180;
         const flipClearanceZ = Math.sin(rad) * 28;
         const totalZ = phys.liftZ + flipClearanceZ + tilt.inertiaZ * gyroFactor;
@@ -1751,7 +1739,6 @@
           `rotateX(${rotX.toFixed(2)}deg) ` +
           `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
 
-        // Gyro & Tilt-driven Floating Ground Shadow
         const shadowX = clamp(-rotY * 1.45, -24, 24);
         const shadowY = clamp(12 + rotX * 1.25 + totalZ * 0.32, 2, 34);
         const edgeThin = Math.abs(Math.cos(rad));
@@ -1764,7 +1751,6 @@
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        // Update Interactive Specular Sheen & Directional Shading on Active Faces (No Auto-Flash)
         const sheenShiftX = clamp(rotY * 2.1, -42, 42);
         const sheenShiftY = clamp(-rotX * 1.8, -32, 32);
         const tiltMagnitude = Math.min(1, (Math.abs(rotX) + Math.abs(rotY)) / 24);
@@ -1798,20 +1784,16 @@
         const dt = clamp((now - phys.lastTime) / 1000, 0.001, 0.032);
         phys.lastTime = now;
 
-        // Smoothly interpolate gyroscope / desktop parallax
         const tiltLerp = 1 - Math.exp(-11 * dt);
         tilt.curRx += (tilt.targetRx - tilt.curRx) * tiltLerp;
         tilt.curRy += (tilt.targetRy - tilt.curRy) * tiltLerp;
 
-        // Exponentially decay accelerometer wrist-inertia impulse
         const inertiaDecay = Math.exp(-8.5 * dt);
         tilt.inertiaRx *= inertiaDecay;
         tilt.inertiaRy *= inertiaDecay;
         tilt.inertiaZ *= inertiaDecay;
 
-        // Step primary flip / rebound spring
         if (phys.mode === 'flip' || phys.mode === 'rebound') {
-          // Aspect-ratio inertia: flipping over shorter height (X) is slightly snappier than wider width (Y)
           const stiffness = phys.mode === 'flip'
             ? (phys.axis === 'X' ? 235 : 195)
             : 260;
@@ -1821,18 +1803,15 @@
 
           const displacement = phys.primaryDeg - phys.targetDeg;
           const springAcc = -stiffness * displacement - damping * phys.primaryVel;
-          // Subtle quadratic air drag at high flick velocities
           const airDrag = -0.00045 * phys.primaryVel * Math.abs(phys.primaryVel);
           phys.primaryVel += (springAcc + airDrag) * dt;
           phys.primaryDeg += phys.primaryVel * dt;
 
-          // Subtle haptic tick when crossing 90° edge-on during flip
           if (phys.mode === 'flip' && !phys.crossedHalfwayHaptic && Math.abs(phys.primaryDeg) >= 90) {
             phys.crossedHalfwayHaptic = true;
             triggerHaptic(5);
           }
 
-          // Atomic rebase upon landing so there is zero stuck pause or visual pop
           const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.35 && Math.abs(phys.primaryVel) < 2.2;
           if (closeEnough) {
             if (phys.mode === 'flip' && Math.abs(phys.targetDeg) >= 179) {
@@ -1857,12 +1836,10 @@
           }
         }
 
-        // Step secondary off-axis spring (corner flex / lever-arm torque)
         const offDisp = phys.offDeg - phys.targetOffDeg;
         phys.offVel += (-260 * offDisp - 22 * phys.offVel) * dt;
         phys.offDeg += phys.offVel * dt;
 
-        // Step Z-lift & cushion press-scale springs
         const liftDisp = phys.liftZ - phys.targetLiftZ;
         phys.liftVel += (-280 * liftDisp - 24 * phys.liftVel) * dt;
         phys.liftZ += phys.liftVel * dt;
@@ -1873,7 +1850,6 @@
 
         applyCardTransform();
 
-        // Keep RAF alive while physics or gyro/parallax is still moving
         const isSettled =
           phys.mode === 'idle' &&
           !drag.active &&
@@ -1900,7 +1876,6 @@
         }
       }
 
-      // If rapid user clicks occur while a previous flip already passed 90°, cleanly promote back face first
       function promoteBackFaceIfPastHalfway() {
         if (phys.mode === 'flip' && Math.abs(phys.primaryDeg) > 90 && phys.backFace) {
           phys.frontFace = phys.backFace;
@@ -1922,7 +1897,6 @@
         syncFaceTransforms(false);
       }
 
-      // Trigger a 180° 3D flip to targetView along dirKey ('left' | 'right' | 'up' | 'down')
       function triggerFlipToView(targetView, dirKey, injectedAngularVel = 0, fromDragRelease = false) {
         if (!fromDragRelease) {
           promoteBackFaceIfPastHalfway();
@@ -1934,7 +1908,6 @@
         const nextFace = getFaceElement(targetView);
         if (!nextFace) return;
 
-        // Gentle crossfade when visitor has system Reduce Motion enabled
         if (prefersReducedMotion()) {
           if (targetView === 'bm' || targetView === 'en') {
             state.lang = targetView;
@@ -1979,7 +1952,6 @@
         phys.targetPressScale = 1;
         phys.crossedHalfwayHaptic = Math.abs(phys.primaryDeg) >= 90;
 
-        // Forward-only velocity boost for crisp, decisive momentum
         const baseKick = sign * 165;
         const sameDirVel = (injectedAngularVel * sign > 0) ? clamp(injectedAngularVel, -680, 680) : 0;
         phys.primaryVel = fromDragRelease
@@ -1991,7 +1963,6 @@
         startPhysicsLoop();
       }
 
-      // Blocked-direction nudge animation (moves slightly & springs back without flipping)
       function triggerBlockedNudge(dirKey, leverStrength = 1) {
         if (phys.mode === 'flip') return;
         const { axis, sign } = getAxisAndSign(dirKey);
@@ -2007,7 +1978,6 @@
         startPhysicsLoop();
       }
 
-      // Expanded Centre Cushion Press-In & Elastic Rebound (BM, EN & Photo)
       function triggerCentrePress() {
         if (phys.mode === 'flip') return;
         phys.mode = 'rebound';
@@ -2023,7 +1993,6 @@
         startPhysicsLoop();
       }
 
-      // Expanded 4-Corner Diagonal Flex & Rebound (BM, EN & Photo)
       function triggerCornerFlex(nx, ny) {
         if (phys.mode === 'flip') return;
         phys.mode = 'rebound';
@@ -2085,7 +2054,6 @@
         drag.normX = pt.nx;
         drag.normY = pt.ny;
 
-        // Immediate tactile press-dip according to touch leverage
         phys.mode = 'drag';
         phys.axis = 'Y';
         phys.primaryVel = 0;
@@ -2109,7 +2077,6 @@
         const rawDy = e.clientY - drag.startY;
         const local = toCardLocalDelta(rawDx, rawDy);
 
-        // Lock swipe axis after clean 8px deadzone
         if (!drag.lockedAxis) {
           if (Math.abs(local.x) < 8 && Math.abs(local.y) < 8) return;
           if (Math.abs(local.x) >= Math.abs(local.y)) {
@@ -2151,7 +2118,6 @@
           }
           phys.primaryDeg = sign * clamp(rawDeg, 0, 174);
         } else {
-          // Blocked direction: realistic rubber-band resistance that cannot flip
           const resisted = 26 * (1 - Math.exp(-rawDeg / 58));
           phys.primaryDeg = sign * resisted;
         }
@@ -2178,7 +2144,6 @@
           return;
         }
 
-        // Case 1: User swiped / dragged past deadzone
         if (drag.lockedAxis && drag.lockedDir) {
           const allowedTarget = getAllowedTarget(state.view, drag.lockedDir);
           const { sign } = getAxisAndSign(drag.lockedDir);
@@ -2202,26 +2167,22 @@
           return;
         }
 
-        // Case 2: Clean Tap / Click — Evaluate Expanded Centre, Expanded 4 Corners, or 4-Way Edge Flip
         const nx = drag.normX;
         const ny = drag.normY;
         const absX = Math.abs(nx);
         const absY = Math.abs(ny);
         const dist = Math.hypot(nx, ny);
 
-        // 1) Expanded Centre Cushion Press-In
         if (dist <= CENTER_RADIUS) {
           triggerCentrePress();
           return;
         }
 
-        // 2) Expanded 4-Corner Diagonal Flex Zone
         if (absX >= CORNER_RADIUS && absY >= CORNER_RADIUS) {
           triggerCornerFlex(nx, ny);
           return;
         }
 
-        // 3) 4-Way Directional Side Tap (Left / Right / Up / Down)
         let tapDir;
         if (absX >= absY) {
           tapDir = nx >= 0 ? 'right' : 'left';
@@ -2241,12 +2202,10 @@
       cardStage.addEventListener('pointerup', (e) => finishPointerInteraction(e, false));
       cardStage.addEventListener('pointercancel', (e) => finishPointerInteraction(e, true));
 
-      // Prevent mobile browsers from hijacking vertical card swipes
       cardStage.addEventListener('touchmove', (e) => {
         if (drag.active) e.preventDefault();
       }, { passive: false });
 
-      // Keyboard 4-Way Navigation
       cardStage.addEventListener('keydown', (e) => {
         const keyMap = {
           ArrowRight: 'right',
@@ -2280,7 +2239,6 @@
 
         tilt.hasGyro = true;
 
-        // Gimbal-lock-free 3D gravity vector projection
         const b = (e.beta * Math.PI) / 180;
         const g = (e.gamma * Math.PI) / 180;
         const gx = Math.sin(g) * Math.cos(b);
@@ -2293,7 +2251,6 @@
           tilt.baseGz = gz;
         }
 
-        // Slow posture auto-calibration so any grip angle feels centred
         tilt.baseGx += (gx - tilt.baseGx) * 0.015;
         tilt.baseGy += (gy - tilt.baseGy) * 0.015;
         tilt.baseGz += (gz - tilt.baseGz) * 0.015;
@@ -2301,10 +2258,12 @@
         let dRoll = gx - tilt.baseGx;
         let dPitch = gy - tilt.baseGy;
 
-        // Re-map axes if device is in landscape or auto-rotated Scan Mode
-        const screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
-          ? window.screen.orientation.angle
-          : (typeof window.orientation === 'number' ? window.orientation : 0);
+        let screenAngle = 0;
+        try {
+          screenAngle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+            ? window.screen.orientation.angle
+            : (typeof window.orientation === 'number' ? window.orientation : 0);
+        } catch (_) {}
 
         if (screenAngle === 90 || state.isScanRotated) {
           const tmp = dRoll;
@@ -2360,12 +2319,12 @@
         } catch (_) {}
       }
 
-      // Auto-bind sensors on Android / Desktop browsers that don't gate behind iOS requestPermission
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-        bindSensorListeners();
-      }
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+          bindSensorListeners();
+        }
+      } catch (_) {}
 
-      // Smooth Desktop Pointer Parallax Fallback (yields automatically if real hardware gyro is present)
       window.addEventListener('pointermove', (e) => {
         if (tilt.hasGyro || drag.active || e.pointerType !== 'mouse' || prefersReducedMotion()) return;
         const w = Math.max(1, window.innerWidth);
@@ -2393,9 +2352,7 @@
       function switchToViewViaButton(targetView) {
         requestGyroPermissionOnce();
         if (targetView === state.view) {
-          // If a flip into this view is still in progress, let it finish cleanly instead of aborting
           if (phys.mode === 'flip') return;
-          // Clicking Gambar/Photo while already viewing it flips back to active BM/EN side
           if (targetView === 'photo') {
             const backDir = state.lang === 'en' ? 'right' : 'left';
             triggerFlipToView(state.lang, backDir, 0, false);
@@ -2430,7 +2387,6 @@
         controlsBar.classList.toggle('scan-mode', state.isScanMode);
         document.body.classList.toggle('scan-bg', state.isScanMode);
 
-        // Hide top header, bottom action dock & share icon; keep [BM | Gambar/Photo | EN] + [Keluar Mod Imbas] visible
         cardHeader.classList.toggle('hidden', state.isScanMode);
         actionsNav.classList.toggle('hidden', state.isScanMode);
         if (shareCardBtn) {
@@ -2447,7 +2403,6 @@
           }
         }
 
-        // Re-baseline gyro posture when rotating into/out of landscape Scan Mode
         tilt.baseGx = null;
         tilt.baseGy = null;
         tilt.baseGz = null;
@@ -2473,7 +2428,6 @@
       // =========================================================================
       saveContactBtn.addEventListener('click', () => {
         const isEnglish = state.lang === 'en';
-        // Labeled item1/item2/item3 URLs ensure iPhone & Android Contacts keep ALL 3 links (not just the first)
         const vcfLines = [
           'BEGIN:VCARD',
           'VERSION:3.0',
@@ -2511,21 +2465,39 @@
         showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
       });
 
-      // External Link Handler: Native opening on GitHub Pages + Safe Fallback inside Preview Iframes
+      // External Link Handler:
+      // 1) iOS Home Screen Standalone PWA -> use top-level window.location.assign(href) to bypass Apple's blank-white target="_blank" + rel="noopener" bug
+      //    (iOS automatically opens external origins in native SFSafariViewController with a Done button + Open in Safari button!)
+      // 2) Preview Iframe Sandbox -> try window.open with automatic copy-link fallback
+      // 3) Regular Safari / Chrome / Android / Desktop -> native <a target="_blank">
       function bindExternalLink(el, labelBM, labelEN) {
         if (!el) return;
         el.addEventListener('click', (e) => {
+          const href = el.getAttribute('href');
+          if (!href) return;
+
+          const ua = navigator.userAgent || '';
+          const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const isStandalone = Boolean(
+            window.navigator.standalone === true ||
+            (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+          );
+
+          if (isIOS && isStandalone) {
+            e.preventDefault();
+            window.location.assign(href);
+            return;
+          }
+
           let isInIframe = false;
           try {
             isInIframe = window.self !== window.top;
           } catch (_) {
             isInIframe = true;
           }
-          // On live GitHub Pages, let the browser handle <a target="_blank"> natively
           if (!isInIframe) return;
 
           e.preventDefault();
-          const href = el.getAttribute('href');
           const win = window.open(href, '_blank', 'noopener,noreferrer');
           if (!win) {
             copyTextToClipboard(href);
@@ -2662,7 +2634,6 @@
 
           const blob = await fetchCardImageBlob(activeSrc, activeImgEl);
 
-          // 1. iOS / iPadOS & Mobile In-App WebViews: Use native OS Share/Save Image sheet so user never leaves the GitHub page
           if (blob && (isIOS || isInAppBrowser)) {
             try {
               const file = new File([blob], downloadName, { type: blob.type || 'image/png' });
@@ -2679,12 +2650,10 @@
               if (err && err.name === 'AbortError') return;
             }
 
-            // If inside a restricted WebView (e.g. WhatsApp/Telegram) that blocks file share, show clean in-page Save Sheet instead of navigating away
             openSaveCardModal(activeSrc, isEnglish);
             return;
           }
 
-          // 2. Android Chrome/Firefox & Desktop: Silent same-origin Blob download (never opens an inline document viewer)
           if (blob) {
             const blobUrl = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -2700,7 +2669,6 @@
             return;
           }
 
-          // Final fallback if Blob could not be created
           openSaveCardModal(activeSrc, isEnglish);
         });
       }
@@ -2750,6 +2718,8 @@
       bindQuickCopy(emailBtn, 'adibzakwanalqayyum@uitm.edu.my', 'Alamat e-mel telah disalin', 'Email address copied');
       bindQuickCopy(linktreeBtn, 'https://linktr.ee/adibzakwanalqayyum', 'Pautan Linktree telah disalin', 'Linktree link copied');
       bindQuickCopy(cvBtn, 'https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full', 'Pautan CV/Resume telah disalin', 'CV/Resume link copied');
+
+      // =========================================================================
       // GITHUB PAGES IMAGE LOADERS & LOCAL PREVIEW UPLOADERS
       // =========================================================================
       function syncImageRatio(imgEl, kind) {
@@ -2891,11 +2861,15 @@
         } catch (_) {}
       }
 
-      applyInitialUrlParams();
-      syncFaceTransforms(true);
-      applyCardTransform();
-      updateLabelsAndStyles();
-      scheduleScaleUpdate(true);
+      try {
+        applyInitialUrlParams();
+        syncFaceTransforms(true);
+        applyCardTransform();
+        updateLabelsAndStyles();
+        scheduleScaleUpdate(true);
+      } catch (err) {
+        console.error('Card init error:', err);
+      }
 
       window.addEventListener('load', () => scheduleScaleUpdate(true), { passive: true });
       window.addEventListener('resize', () => scheduleScaleUpdate(false), { passive: true });
@@ -2906,9 +2880,11 @@
         scheduleScaleUpdate(true);
         setTimeout(() => scheduleScaleUpdate(true), 180);
       }, { passive: true });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => scheduleScaleUpdate(false), { passive: true });
-      }
+      try {
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', () => scheduleScaleUpdate(false), { passive: true });
+        }
+      } catch (_) {}
 
       loadHostedImage(frontImg, frontFallback, ['front.png', 'front.jpg', 'front.jpeg'], 'front');
       loadHostedImage(backImg, backFallback, ['back.png', 'back.jpg', 'back.jpeg'], 'back');
