@@ -661,168 +661,9 @@
       background: linear-gradient(180deg, rgba(51, 65, 85, 0.90) 0%, rgba(30, 41, 59, 0.94) 100%);
       color: #FFFFFF;
     }
-
-    /* Scattered Ambient Card Previews:
-       - 3 border cards (BM, EN, Photo) randomly positioned along screen borders on every refresh
-       - 3 inner cards (BM, EN, Photo) randomly scattered across empty space & peeking near the main card / buttons */
-    .ambient-scatter {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-      transition: opacity 0.25s ease;
-    }
-
-    body.scan-bg .ambient-scatter {
-      opacity: 0;
-    }
-
-    .scatter-card {
-      position: absolute;
-      width: clamp(132px, 16vw, 224px);
-      aspect-ratio: var(--landscape-ratio);
-      border-radius: 0.425rem;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.62);
-      box-shadow:
-        0 16px 30px -12px rgba(15, 23, 42, 0.18),
-        0 4px 10px -4px rgba(15, 23, 42, 0.08),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.72);
-      opacity: 0.36;
-      will-change: transform;
-    }
-
-    .scatter-card.scatter-inner {
-      width: clamp(118px, 14vw, 194px);
-      opacity: 0.29;
-      box-shadow:
-        0 14px 26px -12px rgba(15, 23, 42, 0.15),
-        0 2px 8px -3px rgba(15, 23, 42, 0.07),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.66);
-    }
-
-    .scatter-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.88;
-      display: block;
-    }
-
-    .scatter-card img.scatter-fit-card {
-      object-fit: fill;
-    }
-
-    @keyframes scatterDriftDynamic {
-      0% {
-        transform: translate3d(-50%, -50%, 0) rotate(var(--scatter-rot-a, -12deg)) scale(var(--scatter-scale, 1));
-      }
-      100% {
-        transform: translate3d(calc(-50% + var(--scatter-drift-x, 10px)), calc(-50% + var(--scatter-drift-y, -10px)), 0) rotate(var(--scatter-rot-b, -8deg)) scale(var(--scatter-scale, 1));
-      }
-    }
-
-    @media (max-width: 639px) {
-      .scatter-card {
-        opacity: 0.25;
-        width: clamp(94px, 25vw, 132px);
-      }
-      .scatter-card.scatter-inner {
-        opacity: 0.19;
-        width: clamp(84px, 22vw, 118px);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .scatter-card {
-        animation: none !important;
-      }
-    }
   </style>
 </head>
 <body class="flex flex-col items-center px-2 py-2.5 sm:px-4 sm:py-5 text-slate-900 antialiased">
-
-  <!-- Scattered Ambient Card Previews: 3 random border cards (BM, EN, Photo) + 3 random inner empty-area cards (BM, EN, Photo) -->
-  <div class="ambient-scatter" aria-hidden="true">
-    <!-- BORDER GROUP (Always 3 types: BM, EN, Photo randomly placed along screen borders) -->
-    <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="front">
-      <img data-scatter-img="front" decoding="async" alt="" class="scatter-fit-card hidden" />
-      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/88">
-        <div class="h-[18%] w-full flex">
-          <div class="w-[69%] bg-[#20346A]"></div>
-          <div class="w-[31%] bg-[#90257F]"></div>
-        </div>
-        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
-          <div class="h-2 w-3/4 rounded-xs bg-[#20346A]/35"></div>
-          <div class="h-1.5 w-1/2 rounded-xs bg-[#90257F]/30"></div>
-          <div class="h-1.5 w-2/3 rounded-xs bg-slate-400/30"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="back">
-      <img data-scatter-img="back" decoding="async" alt="" class="scatter-fit-card hidden" />
-      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/88">
-        <div class="h-[18%] w-full flex">
-          <div class="w-[69%] bg-slate-800"></div>
-          <div class="w-[31%] bg-slate-500"></div>
-        </div>
-        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
-          <div class="h-2 w-2/3 rounded-xs bg-slate-700/35"></div>
-          <div class="h-1.5 w-1/2 rounded-xs bg-slate-500/30"></div>
-          <div class="h-1.5 w-3/4 rounded-xs bg-slate-400/30"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="scatter-card scatter-border" data-scatter-zone="border" data-scatter-type="photo">
-      <img data-scatter-img="photo" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/80 to-[#20346A]/80 p-2.5 flex flex-col justify-end">
-        <div class="h-2 w-2/3 rounded-xs bg-white/40 mb-1"></div>
-        <div class="h-1.5 w-1/2 rounded-xs bg-teal-100/40"></div>
-      </div>
-    </div>
-
-    <!-- INNER / EMPTY-AREA GROUP (Always 3 types: BM, EN, Photo randomly scattered around empty space & near the card/buttons) -->
-    <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="front">
-      <img data-scatter-img="front" decoding="async" alt="" class="scatter-fit-card hidden" />
-      <div data-scatter-fallback="front" class="w-full h-full flex flex-col bg-white/88">
-        <div class="h-[18%] w-full flex">
-          <div class="w-[69%] bg-[#20346A]"></div>
-          <div class="w-[31%] bg-[#90257F]"></div>
-        </div>
-        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
-          <div class="h-2 w-3/4 rounded-xs bg-[#20346A]/35"></div>
-          <div class="h-1.5 w-1/2 rounded-xs bg-[#90257F]/30"></div>
-          <div class="h-1.5 w-2/3 rounded-xs bg-slate-400/30"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="back">
-      <img data-scatter-img="back" decoding="async" alt="" class="scatter-fit-card hidden" />
-      <div data-scatter-fallback="back" class="w-full h-full flex flex-col bg-white/88">
-        <div class="h-[18%] w-full flex">
-          <div class="w-[69%] bg-slate-800"></div>
-          <div class="w-[31%] bg-slate-500"></div>
-        </div>
-        <div class="flex-1 p-2.5 flex flex-col justify-center gap-1">
-          <div class="h-2 w-2/3 rounded-xs bg-slate-700/35"></div>
-          <div class="h-1.5 w-1/2 rounded-xs bg-slate-500/30"></div>
-          <div class="h-1.5 w-3/4 rounded-xs bg-slate-400/30"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="scatter-card scatter-inner" data-scatter-zone="inner" data-scatter-type="photo">
-      <img data-scatter-img="photo" decoding="async" alt="" class="hidden" />
-      <div data-scatter-fallback="photo" class="w-full h-full bg-gradient-to-br from-[#0F766E]/80 to-[#20346A]/80 p-2.5 flex flex-col justify-end">
-        <div class="h-2 w-2/3 rounded-xs bg-white/40 mb-1"></div>
-        <div class="h-1.5 w-1/2 rounded-xs bg-teal-100/40"></div>
-      </div>
-    </div>
-  </div>
 
   <main id="appMain" class="w-full my-auto flex flex-col items-center">
     <!-- Top Header Row (Strictly bounded to card width):
@@ -1320,9 +1161,6 @@
       const backFallback = document.getElementById('backFallback');
       const photoFallback = document.getElementById('photoFallback');
 
-      const borderScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="border"]'));
-      const innerScatterCards = Array.from(document.querySelectorAll('.ambient-scatter .scatter-card[data-scatter-zone="inner"]'));
-
       const btnBM = document.getElementById('btnBM');
       const btnPhoto = document.getElementById('btnPhoto');
       const btnEN = document.getElementById('btnEN');
@@ -1418,117 +1256,6 @@
         }
         return 0;
       }
-
-      // =========================================================================
-      // Continuous Non-Repeating Ambient Card Scatter (3 Border + 3 Empty-Area Cards: BM, EN & Photo)
-      // =========================================================================
-      function syncScatterArtwork(side, src) {
-        if (!src) return;
-        document.querySelectorAll(`.ambient-scatter [data-scatter-img="${side}"]`).forEach((el) => {
-          el.src = src;
-          el.classList.remove('hidden');
-        });
-        document.querySelectorAll(`.ambient-scatter [data-scatter-fallback="${side}"]`).forEach((el) => {
-          el.classList.add('hidden');
-        });
-      }
-
-      function applyRandomScatterMotion(card, xPct, yPct, scaleVal) {
-        const baseAngle = Math.random() * 64 - 32; // continuous [-32deg, +32deg]
-        const deltaAngle = (Math.random() < 0.5 ? -1 : 1) * (2.0 + Math.random() * 3.6);
-        const driftX = (Math.random() * 20 - 10).toFixed(1);
-        const driftY = (Math.random() * 20 - 10).toFixed(1);
-        const duration = (13 + Math.random() * 11).toFixed(1);
-        const delay = (-Math.random() * 14).toFixed(1);
-
-        card.style.left = `${xPct.toFixed(2)}%`;
-        card.style.top = `${yPct.toFixed(2)}%`;
-        card.style.right = 'auto';
-        card.style.bottom = 'auto';
-        card.style.setProperty('--scatter-scale', scaleVal.toFixed(3));
-        card.style.setProperty('--scatter-rot-a', `${baseAngle.toFixed(1)}deg`);
-        card.style.setProperty('--scatter-rot-b', `${(baseAngle + deltaAngle).toFixed(1)}deg`);
-        card.style.setProperty('--scatter-drift-x', `${driftX}px`);
-        card.style.setProperty('--scatter-drift-y', `${driftY}px`);
-        card.style.animation = `scatterDriftDynamic ${duration}s ease-in-out ${delay}s infinite alternate`;
-      }
-
-      function randomizeAmbientScatter() {
-        const allCards = [...borderScatterCards, ...innerScatterCards];
-        if (!allCards.length) return;
-
-        const placedCenters = [];
-        const randRange = (min, max) => min + Math.random() * (max - min);
-        const shuffle = (arr) => {
-          const copy = arr.slice();
-          for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
-          }
-          return copy;
-        };
-        const isWellSpaced = (x, y, minDist) =>
-          placedCenters.every((pt) => Math.hypot(pt.x - x, pt.y - y) >= minDist);
-
-        // 1) BORDER GROUP: Always 3 types (BM, EN, Photo) randomly distributed along 3 of the 4 screen borders
-        const chosenEdges = shuffle(['top', 'right', 'bottom', 'left']).slice(0, borderScatterCards.length);
-        shuffle(borderScatterCards).forEach((card, idx) => {
-          const edge = chosenEdges[idx] || 'left';
-          let xPct = 50;
-          let yPct = 5;
-
-          for (let attempt = 0; attempt < 30; attempt++) {
-            if (edge === 'top') {
-              xPct = randRange(7, 93);
-              yPct = randRange(2.0, 8.5);
-            } else if (edge === 'bottom') {
-              xPct = randRange(7, 93);
-              yPct = randRange(91.5, 98.0);
-            } else if (edge === 'left') {
-              xPct = randRange(2.0, 8.5);
-              yPct = randRange(11, 89);
-            } else {
-              xPct = randRange(91.5, 98.0);
-              yPct = randRange(11, 89);
-            }
-            if (isWellSpaced(xPct, yPct, 26)) break;
-          }
-
-          placedCenters.push({ x: xPct, y: yPct });
-          applyRandomScatterMotion(card, xPct, yPct, randRange(0.92, 1.09));
-        });
-
-        // 2) INNER / EMPTY-AREA GROUP: Always 3 types (BM, EN, Photo) randomly scattered across open space & peeking near the card and buttons
-        const innerZones = shuffle([
-          { xMin: 14, xMax: 34, yMin: 14, yMax: 30 }, // upper-left open area
-          { xMin: 66, xMax: 86, yMin: 14, yMax: 30 }, // upper-right open area
-          { xMin: 12, xMax: 29, yMin: 36, yMax: 62 }, // left side peeking near main card
-          { xMin: 71, xMax: 88, yMin: 36, yMax: 62 }, // right side peeking near main card
-          { xMin: 16, xMax: 38, yMin: 68, yMax: 85 }, // lower-left peeking near buttons
-          { xMin: 62, xMax: 84, yMin: 68, yMax: 85 }  // lower-right peeking near buttons
-        ]);
-
-        shuffle(innerScatterCards).forEach((card, idx) => {
-          const zone = innerZones[idx];
-          let xPct = (zone.xMin + zone.xMax) * 0.5;
-          let yPct = (zone.yMin + zone.yMax) * 0.5;
-
-          for (let attempt = 0; attempt < 32; attempt++) {
-            const candidateX = randRange(zone.xMin, zone.xMax);
-            const candidateY = randRange(zone.yMin, zone.yMax);
-            if (isWellSpaced(candidateX, candidateY, 22)) {
-              xPct = candidateX;
-              yPct = candidateY;
-              break;
-            }
-          }
-
-          placedCenters.push({ x: xPct, y: yPct });
-          applyRandomScatterMotion(card, xPct, yPct, randRange(0.88, 1.06));
-        });
-      }
-
-      randomizeAmbientScatter();
 
       // =========================================================================
       // Gyroscope, Accelerometer Wrist-Inertia & Desktop Parallax State (never flips card)
@@ -1683,9 +1410,6 @@
         if (kind === 'photo') {
           if (r >= 1.45 && r <= 1.85) {
             photoImg.classList.add('fit-card');
-            document.querySelectorAll('.ambient-scatter [data-scatter-img="photo"]').forEach((el) => {
-              el.classList.add('scatter-fit-card');
-            });
             if (!state.frontLoaded && !state.backLoaded) {
               state.landscapeRatio = r;
               document.documentElement.style.setProperty('--landscape-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
@@ -1729,17 +1453,14 @@
               if (side === 'front') {
                 state.frontLoaded = true;
                 state.frontSrc = candidate;
-                syncScatterArtwork('front', candidate);
                 syncImageRatio(probe, 'landscape');
               } else if (side === 'back') {
                 state.backLoaded = true;
                 state.backSrc = candidate;
-                syncScatterArtwork('back', candidate);
                 if (!state.frontLoaded) syncImageRatio(probe, 'landscape');
               } else {
                 state.photoLoaded = true;
                 state.photoSrc = candidate;
-                syncScatterArtwork('photo', candidate);
                 syncImageRatio(probe, 'photo');
               }
               if (localPreviewBar) localPreviewBar.classList.add('hidden');
@@ -2869,15 +2590,12 @@
           if (side === 'front') {
             state.frontLoaded = true;
             state.frontSrc = objectUrl;
-            syncScatterArtwork('front', objectUrl);
           } else if (side === 'back') {
             state.backLoaded = true;
             state.backSrc = objectUrl;
-            syncScatterArtwork('back', objectUrl);
           } else {
             state.photoLoaded = true;
             state.photoSrc = objectUrl;
-            syncScatterArtwork('photo', objectUrl);
           }
         });
       }
