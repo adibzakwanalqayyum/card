@@ -38,14 +38,20 @@
       min-height: 100vh;
       min-height: 100dvh;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 15% 15%, rgba(32, 52, 106, 0.08), transparent 45%),
-                  radial-gradient(circle at 85% 80%, rgba(144, 37, 127, 0.08), transparent 45%),
-                  #F8FAFC;
+      background:
+        radial-gradient(circle at 14% 16%, rgba(32, 52, 106, 0.14), transparent 42%),
+        radial-gradient(circle at 86% 20%, rgba(13, 148, 136, 0.12), transparent 40%),
+        radial-gradient(circle at 82% 84%, rgba(144, 37, 127, 0.14), transparent 44%),
+        radial-gradient(circle at 20% 82%, rgba(245, 158, 11, 0.09), transparent 40%),
+        linear-gradient(180deg, #F8FAFC 0%, #EEF2F9 100%);
       transition: background-color 0.35s ease;
     }
 
     body.scan-bg {
-      background: #0F172A;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(48, 78, 158, 0.24), transparent 46%),
+        radial-gradient(circle at 82% 78%, rgba(144, 37, 127, 0.20), transparent 46%),
+        #090F1E;
     }
 
     .font-serif-card {
@@ -67,6 +73,8 @@
     }
 
     .card-stage.mode-transition,
+    .header-container.mode-transition,
+    .controls-bar.mode-transition,
     .actions-container.mode-transition {
       transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -80,7 +88,8 @@
       position: absolute;
       inset: 5% 4% 1% 4%;
       border-radius: 1.25rem;
-      background: rgba(15, 23, 42, 0.24);
+      background: rgba(15, 23, 42, 0.27);
+      opacity: 0.86;
       filter: blur(18px);
       pointer-events: none;
       will-change: transform, opacity;
@@ -110,9 +119,8 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform, opacity;
-      box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.10),
-                  0 0 0 1px rgba(15, 23, 42, 0.08),
-                  inset 0 0 0 1px rgba(255, 255, 255, 0.38);
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.14),
+                  0 0 0 1px rgba(255, 255, 255, 0.55);
     }
 
     .card-face img.card-artwork {
@@ -148,14 +156,51 @@
       pointer-events: none;
       will-change: transform, opacity;
       background: linear-gradient(
-        125deg,
-        rgba(255, 255, 255, 0) 35%,
-        rgba(255, 255, 255, 0.06) 44%,
-        rgba(255, 255, 255, 0.25) 50%,
-        rgba(255, 255, 255, 0.05) 56%,
-        rgba(255, 255, 255, 0) 65%
+        122deg,
+        rgba(255, 255, 255, 0) 34%,
+        rgba(255, 255, 255, 0.08) 44%,
+        rgba(255, 255, 255, 0.34) 49.5%,
+        rgba(255, 255, 255, 0.46) 50.5%,
+        rgba(255, 255, 255, 0.08) 56%,
+        rgba(255, 255, 255, 0) 66%
       );
       transform: translate3d(-12%, -8%, 0);
+    }
+
+    /* Autonomous Pure-GPU iOS Apple-Wallet Crystal Shimmer Sweep across Card Surface */
+    .card-glint {
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      will-change: transform;
+      background: linear-gradient(
+        112deg,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(255, 255, 255, 0.10) 46%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(255, 255, 255, 0.10) 54%,
+        rgba(255, 255, 255, 0) 62%
+      );
+      transform: translate3d(-130%, 0, 0);
+      animation: cardCrystalGlint 6.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* Tone down autonomous card shimmer during QR Scan Mode so camera scanners stay distraction-free */
+    .card-stage.scan-mode .card-glint {
+      opacity: 0.24;
+    }
+
+    /* iOS Crystal Bevel Glass Edge Rim around all 4 rounded card corners */
+    .card-crystal-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+        inset 1px 0 1px rgba(255, 255, 255, 0.58),
+        inset 0 -1.5px 1.5px rgba(15, 23, 42, 0.14),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.48);
     }
 
     /* Pure-GPU Lambertian Cosine Shading (dims gently via opacity as the card turns edge-on near 90 deg) */
@@ -178,17 +223,343 @@
       max-width: var(--scan-max-width);
     }
 
+    /* Header & Single-Row Controls Bar match the exact card edges */
+    .header-container {
+      width: 100%;
+      max-width: var(--card-max-width);
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 0.55rem;
+    }
+
+    .controls-bar {
+      width: 100%;
+      max-width: var(--card-max-width);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .controls-bar.scan-mode {
+      max-width: var(--scan-max-width);
+    }
+
+    /* When the card is wide enough (>= 540px), keep [BM | Gambar/Photo | EN] dead-centre under the card
+       while pinning [Mod Imbas / Scan Mode] flush to the right edge of the card */
+    .controls-bar.is-wide-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .controls-bar.is-wide-bar #viewToggleGroup {
+      grid-column: 2;
+      justify-self: center;
+    }
+
+    .controls-bar.is-wide-bar #scanModeBtn {
+      grid-column: 3;
+      justify-self: end;
+    }
+
+    /* Locked-Size Bilingual Button Stack:
+       Overlays BM, EN & Mode layers in the same 1x1 CSS Grid cell so every button permanently locks
+       to the width & height of whichever label is longest — only the visible text changes */
+    .btn-stack {
+      display: inline-grid;
+      align-items: center;
+      justify-items: center;
+      min-width: 0;
+    }
+
+    .btn-layer {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .btn-layer.is-ghost {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Locked-Size Bilingual Description Stack:
+       Strictly bounded inside Column 2 (after the left-pinned status button) so wording NEVER exceeds the card edge,
+       while keeping total height & button position 100% identical across 1-line and multi-line languages */
+    .desc-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+    }
+
+    .desc-layer {
+      grid-area: 1 / 1;
+      display: block;
+      text-align: left;
+      width: 100%;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .desc-layer.is-ghost {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       iOS Liquid Glass / Crystal-Clear Buttons & Specular Shimmer Animations
+       ========================================================================== */
+    @keyframes iosCrystalShimmer {
+      0% {
+        transform: translate3d(-165%, 0, 0);
+      }
+      34%, 100% {
+        transform: translate3d(165%, 0, 0);
+      }
+    }
+
+    @keyframes cardCrystalGlint {
+      0%, 14% {
+        transform: translate3d(-135%, -15%, 0);
+      }
+      48%, 100% {
+        transform: translate3d(135%, 15%, 0);
+      }
+    }
+
+    .crystal-capsule {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.38) 55%, rgba(255, 255, 255, 0.54) 100%);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.55),
+        0 8px 22px -6px rgba(15, 23, 42, 0.12),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(255, 255, 255, 0.72);
+    }
+
+    .crystal-capsule-dark {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+        0 10px 26px -6px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.26);
+    }
+
+    .crystal-dock {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.48) 100%);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.52),
+        0 14px 32px -10px rgba(15, 23, 42, 0.13),
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        0 0 0 1px rgba(255, 255, 255, 0.72);
+    }
+
+    .crystal-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.22s ease,
+                  background 0.22s ease,
+                  box-shadow 0.22s ease,
+                  color 0.2s ease;
+    }
+
+    /* Convex Top Glass Meniscus Lens Highlight */
+    .crystal-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.46) 0%,
+        rgba(255, 255, 255, 0.12) 45%,
+        rgba(255, 255, 255, 0) 54%
+      );
+    }
+
+    /* Animated iOS Specular Shimmer Ribbon */
+    .crystal-btn::after {
+      content: '';
+      position: absolute;
+      inset: -15% -20%;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform;
+      background: linear-gradient(
+        106deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 255, 255, 0.16) 42%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(255, 255, 255, 0.16) 58%,
+        rgba(255, 255, 255, 0) 72%
+      );
+      transform: translate3d(-165%, 0, 0);
+      animation: iosCrystalShimmer 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      animation-delay: var(--shine-delay, 0s);
+    }
+
+    .crystal-btn:hover {
+      filter: brightness(1.04) saturate(1.06);
+    }
+
+    .crystal-btn:active {
+      filter: brightness(0.98);
+    }
+
+    .crystal-btn > * {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Pure Clear Ice Crystal (Status Pill, Mod Imbas, Panggilan, E-mel, Muat Turun Kad) */
+    .crystal-clear {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.44) 100%);
+      backdrop-filter: blur(16px) saturate(185%);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      color: #1E293B;
+      box-shadow:
+        inset 0 1.5px 0.8px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1.2px rgba(255, 255, 255, 0.62),
+        0 3px 10px -2px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.78);
+    }
+
+    .crystal-clear:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.56) 100%);
+      color: #0F172A;
+    }
+
+    /* Dark Mode Clear Crystal (Keluar Mod Imbas in Scan Mode) */
+    .crystal-clear-dark {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+        inset 0 -1px 1.5px rgba(255, 255, 255, 0.20),
+        0 8px 20px -4px rgba(0, 0, 0, 0.40),
+        0 0 0 1px rgba(255, 255, 255, 0.32);
+    }
+
+    /* Translucent Jewel Sapphire Navy (BM & Simpan Kenalan) */
+    .crystal-navy-active {
+      background: linear-gradient(180deg, rgba(50, 82, 166, 0.88) 0%, rgba(25, 42, 92, 0.93) 100%);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
+        inset 0 -1.5px 3px rgba(147, 197, 253, 0.32),
+        0 5px 14px -3px rgba(32, 52, 106, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .crystal-navy-tint {
+      background: linear-gradient(180deg, rgba(32, 52, 106, 0.12) 0%, rgba(32, 52, 106, 0.06) 100%);
+      color: #1E3166;
+      box-shadow:
+        inset 0 1px 0.8px rgba(255, 255, 255, 0.78),
+        inset 0 0 0 1px rgba(32, 52, 106, 0.12);
+    }
+
+    /* Translucent Jewel Deep Teal (Gambar / Photo) */
+    .crystal-teal-active {
+      background: linear-gradient(180deg, rgba(22, 182, 166, 0.88) 0%, rgba(11, 118, 109, 0.93) 100%);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.66),
+        inset 0 -1.5px 3px rgba(153, 246, 228, 0.35),
+        0 5px 14px -3px rgba(13, 148, 136, 0.40),
+        0 0 0 1px rgba(255, 255, 255, 0.26);
+    }
+
+    .crystal-teal-tint {
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.14) 0%, rgba(13, 148, 136, 0.07) 100%);
+      color: #0F766E;
+      box-shadow:
+        inset 0 1px 0.8px rgba(255, 255, 255, 0.78),
+        inset 0 0 0 1px rgba(13, 148, 136, 0.15);
+    }
+
+    /* Translucent Jewel Amethyst Purple (EN & Save Contact) */
+    .crystal-purple-active {
+      background: linear-gradient(180deg, rgba(176, 54, 156, 0.88) 0%, rgba(118, 25, 104, 0.93) 100%);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.64),
+        inset 0 -1.5px 3px rgba(245, 208, 254, 0.34),
+        0 5px 14px -3px rgba(144, 37, 127, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .crystal-purple-tint {
+      background: linear-gradient(180deg, rgba(144, 37, 127, 0.13) 0%, rgba(144, 37, 127, 0.06) 100%);
+      color: #861F76;
+      box-shadow:
+        inset 0 1px 0.8px rgba(255, 255, 255, 0.78),
+        inset 0 0 0 1px rgba(144, 37, 127, 0.14);
+    }
+
+    /* Translucent Crystal Linktree Emerald-Lime */
+    .crystal-lime {
+      background: linear-gradient(180deg, rgba(94, 240, 120, 0.86) 0%, rgba(48, 208, 78, 0.91) 100%);
+      color: #07190C;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.82),
+        inset 0 -1.5px 3px rgba(220, 252, 231, 0.48),
+        0 5px 14px -3px rgba(54, 209, 82, 0.34),
+        0 0 0 1px rgba(255, 255, 255, 0.42);
+    }
+
+    /* Translucent Crystal Topaz-Amber Gold (CV/Resume) */
+    .crystal-amber {
+      background: linear-gradient(180deg, rgba(253, 190, 52, 0.87) 0%, rgba(232, 138, 6, 0.92) 100%);
+      color: #1C1002;
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.80),
+        inset 0 -1.5px 3px rgba(254, 243, 199, 0.48),
+        0 5px 14px -3px rgba(245, 158, 11, 0.34),
+        0 0 0 1px rgba(255, 255, 255, 0.40);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crystal-btn::after,
+      .card-glint {
+        animation: none;
+      }
+    }
+
     /* Compact vertical spacing on mobile landscape so the full card + controls never clip */
     @media (max-height: 540px) and (orientation: landscape) {
       #cardHeader {
-        margin-bottom: 0.35rem;
-        min-height: 2rem;
+        margin-bottom: 0.25rem;
       }
-      #controlsRow {
-        margin-top: 0.5rem;
+      #controlsBar {
+        margin-top: 0.4rem;
       }
       #actionsNav {
-        margin-top: 0.5rem;
+        margin-top: 0.4rem;
       }
     }
   </style>
@@ -196,14 +567,51 @@
 <body class="flex flex-col items-center px-2 py-2.5 sm:px-4 sm:py-5 text-slate-900 antialiased">
 
   <main class="w-full my-auto flex flex-col items-center">
-    <!-- Top Status Indicator & Flip Hint (Fixed min-height prevents vertical card shift when hint text changes length) -->
-    <header id="cardHeader" class="mb-3 sm:mb-3.5 min-h-[2.85rem] sm:min-h-[2.35rem] max-w-[90vw] flex flex-wrap items-center justify-center content-center gap-x-2 gap-y-1 text-center text-[11px] sm:text-xs md:text-sm transition-opacity duration-300">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-slate-200/90 shadow-xs">
-        <span id="statusDot" class="w-2 h-2 rounded-full bg-[#20346A] transition-colors duration-300"></span>
-        <span id="sideStatusText" class="font-semibold text-slate-800">Bahasa Melayu</span>
+    <!-- Top Header Row (Strictly bounded to card width):
+         Left: Locked Crystal Status Pill pinned above-left of the card (invariant X & Y position across 1-line & multi-line text)
+         Right: Wrapped bilingual description immediately after the pill (never exceeds the card's right edge) -->
+    <header id="cardHeader" class="header-container mb-2 sm:mb-2.5 transition-opacity duration-300">
+      <!-- Above-Left Locked Crystal Status Pill (permanently sized to 'Bahasa Melayu') -->
+      <div
+        id="statusPill"
+        style="--shine-delay: 0.1s;"
+        class="crystal-btn crystal-clear shrink-0 h-7 sm:h-[30px] px-2.5 sm:px-3.5 rounded-full inline-flex items-center justify-center text-[11px] sm:text-xs"
+      >
+        <span class="btn-stack">
+          <span data-status="bm" class="btn-layer">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#20346A] shadow-[0_0_6px_rgba(32,52,106,0.55)] shrink-0"></span>
+            <span class="font-semibold text-slate-800 tracking-tight">Bahasa Melayu</span>
+          </span>
+          <span data-status="en" class="btn-layer is-ghost" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#90257F] shadow-[0_0_6px_rgba(144,37,127,0.55)] shrink-0"></span>
+            <span class="font-semibold text-slate-800 tracking-tight">English</span>
+          </span>
+          <span data-status="photo-bm" class="btn-layer is-ghost" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] shadow-[0_0_6px_rgba(13,148,136,0.55)] shrink-0"></span>
+            <span class="font-semibold text-slate-800 tracking-tight">Gambar</span>
+          </span>
+          <span data-status="photo-en" class="btn-layer is-ghost" aria-hidden="true">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#0D9488] shadow-[0_0_6px_rgba(13,148,136,0.55)] shrink-0"></span>
+            <span class="font-semibold text-slate-800 tracking-tight">Photo</span>
+          </span>
+        </span>
       </div>
-      <span class="text-slate-400 hidden sm:inline">•</span>
-      <span id="flipHintText" class="text-slate-500 font-medium leading-snug">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
+
+      <!-- Locked 4-State Description Stack right after the pill (wraps cleanly inside card width) -->
+      <div id="flipHintStack" class="desc-stack text-[10.5px] sm:text-xs text-slate-600 font-medium leading-[1.32]">
+        <span data-hint="bm" class="desc-layer">
+          Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)
+        </span>
+        <span data-hint="en" class="desc-layer is-ghost" aria-hidden="true">
+          Flip or swipe to the left or upwards for Malay (Bahasa Melayu)
+        </span>
+        <span data-hint="photo-bm" class="desc-layer is-ghost" aria-hidden="true">
+          Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay); ke kanan atau ke bawah untuk bahasa Inggeris (English)
+        </span>
+        <span data-hint="photo-en" class="desc-layer is-ghost" aria-hidden="true">
+          Flip or swipe to the left or upwards for Malay (Bahasa Melayu); to the right or downwards for English (Bahasa Inggeris)
+        </span>
+      </div>
     </header>
 
     <!-- 3D Interactive Card Stage -->
@@ -272,6 +680,8 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-glint"></div>
+          <div class="card-crystal-rim"></div>
           <div class="card-shade"></div>
         </div>
 
@@ -330,6 +740,8 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-glint"></div>
+          <div class="card-crystal-rim"></div>
           <div class="card-shade"></div>
         </div>
 
@@ -378,137 +790,234 @@
             </div>
           </div>
           <div class="card-sheen"></div>
+          <div class="card-glint"></div>
+          <div class="card-crystal-rim"></div>
           <div class="card-shade"></div>
         </div>
 
       </div>
     </div>
 
-    <!-- Card View Controls: Coloured BM, EN & Distinct Teal Gambar/Photo + Scan Mode (All stay visible in Scan Mode) -->
-    <div id="controlsRow" class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-      <div id="viewToggleGroup" class="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/95 border border-slate-200/90 shadow-xs" role="group" aria-label="Select card view">
-        <!-- BM Button: Signature UiTM Navy (#20346A) -->
+    <!-- Single-Level Controls Row (Matched to card width; [BM | Gambar/Photo | EN] + [Mod Imbas / Scan Mode] at the right edge of the card) -->
+    <div id="controlsBar" class="controls-bar mt-2.5 sm:mt-3">
+      <!-- [ BM | Gambar / Photo | EN ] Crystal Segmented Capsule (Locked widths & heights) -->
+      <div id="viewToggleGroup" class="crystal-capsule h-9 sm:h-10 p-1 rounded-full inline-flex items-center flex-nowrap gap-1 shrink-0" role="group" aria-label="Pilih paparan kad">
+        <!-- BM Button (Left — locked equal width with EN): Crystal Sapphire Navy -->
         <button
           id="btnBM"
           type="button"
           aria-pressed="true"
-          class="px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#20346A] text-white shadow-sm ring-2 ring-[#20346A]/25"
+          style="--shine-delay: 0.4s;"
+          class="crystal-btn crystal-navy-active h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
-          BM
+          <span class="btn-stack">
+            <span class="btn-layer">BM</span>
+            <span class="btn-layer is-ghost" aria-hidden="true">EN</span>
+          </span>
         </button>
 
-        <!-- EN Button: Signature UiTM Purple (#90257F) -->
-        <button
-          id="btnEN"
-          type="button"
-          aria-pressed="false"
-          class="px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#F6DFF2] text-[#90257F] border border-[#90257F]/30 hover:bg-[#EFCBE9]"
-        >
-          EN
-        </button>
-
-        <!-- Gambar / Photo Button: Distinct Deep Teal (#0D9488 — separate from Navy, Purple, Linktree Lime & CV Amber) -->
+        <!-- Gambar / Photo Button (Centre — locked to longer 'Gambar' width): Crystal Deep Teal -->
         <button
           id="btnPhoto"
           type="button"
           aria-pressed="false"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#CCFBF1] text-[#0F766E] border border-[#0D9488]/35 hover:bg-[#99F6E4]"
+          style="--shine-delay: 0.75s;"
+          class="crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span id="btnPhotoLabel">Gambar</span>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">
+              <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Gambar</span>
+            </span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
+              <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Photo</span>
+            </span>
+          </span>
+        </button>
+
+        <!-- EN Button (Right — locked equal width with BM): Crystal Amethyst Purple -->
+        <button
+          id="btnEN"
+          type="button"
+          aria-pressed="false"
+          style="--shine-delay: 1.1s;"
+          class="crystal-btn crystal-purple-tint h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+        >
+          <span class="btn-stack">
+            <span class="btn-layer">EN</span>
+            <span class="btn-layer is-ghost" aria-hidden="true">BM</span>
+          </span>
         </button>
       </div>
 
-      <!-- Scan Mode Toggle -->
+      <!-- Right-Edge Crystal Scan Mode Button (All 4 BM/EN & Normal/Exit labels locked in 1 stack so width & height never change) -->
       <button
         id="scanModeBtn"
         type="button"
         aria-pressed="false"
-        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all cursor-pointer"
+        style="--shine-delay: 1.45s;"
+        class="crystal-btn crystal-clear h-9 sm:h-10 px-3 sm:px-4 rounded-full inline-flex items-center justify-center shrink-0 text-[clamp(10.5px,2.5vw,12.5px)] font-semibold cursor-pointer"
       >
-        <svg class="w-3.5 h-3.5 md:w-4 md:h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-        </svg>
-        <span id="scanModeLabel">Mod Imbas</span>
+        <span class="btn-stack">
+          <span data-scan="normal-bm" class="btn-layer">
+            <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            </svg>
+            <span>Mod Imbas</span>
+          </span>
+          <span data-scan="normal-en" class="btn-layer is-ghost" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            </svg>
+            <span>Scan Mode</span>
+          </span>
+          <span data-scan="active-bm" class="btn-layer is-ghost" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            </svg>
+            <span>Keluar Mod Imbas</span>
+          </span>
+          <span data-scan="active-en" class="btn-layer is-ghost" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 max-[350px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+            </svg>
+            <span>Exit Scan Mode</span>
+          </span>
+        </span>
       </button>
     </div>
 
-    <!-- Action Buttons Container -->
-    <nav id="actionsNav" class="actions-container mt-4 flex flex-col items-center gap-2.5" aria-label="Business card actions">
-      <!-- Primary Row: Save Contact (Matches BM/EN colour) + Linktree (#43E660) + CV/Resume (#F59E0B) -->
-      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <!-- Unified iOS Liquid-Glass Action Dock (Locks all 6 crystal buttons in 2 fixed 3-column levels):
+         Level 3: [ Simpan Kenalan / Save Contact | Linktree | CV/Resume ]
+         Level 4: [ Panggilan / Call | E-mel / Email | Muat Turun Kad / Download Card ] -->
+    <nav id="actionsNav" class="actions-container crystal-dock mt-2.5 sm:mt-3 p-1.5 sm:p-2 rounded-2xl flex flex-col gap-1.5" aria-label="Tindakan kad nama">
+      <!-- Level 3: Primary Branded Crystal Actions (Locked 3 equal columns & fixed height) -->
+      <div class="w-full grid grid-cols-3 gap-1.5">
         <!-- Save Contact / Simpan Kenalan (.vcf) -->
         <button
           id="saveContactBtn"
           type="button"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 rounded-full bg-[#20346A] hover:bg-[#172650] active:scale-[0.98] text-white text-xs md:text-sm font-semibold shadow-sm transition-all cursor-pointer"
+          style="--shine-delay: 1.8s;"
+          class="crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-          </svg>
-          <span id="saveContactLabel">Simpan Kenalan</span>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+              <span>Simpan Kenalan</span>
+            </span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+              </svg>
+              <span>Save Contact</span>
+            </span>
+          </span>
         </button>
 
-        <!-- Linktree (Official Linktree Lime Green #43E660) -->
+        <!-- Linktree (Crystal Linktree Emerald-Lime) -->
         <a
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 rounded-full bg-[#43E660] hover:bg-[#36D152] active:scale-[0.98] text-[#0B120E] text-xs md:text-sm font-semibold shadow-sm transition-all"
+          style="--shine-delay: 2.15s;"
+          class="crystal-btn crystal-lime min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
         >
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
-          </svg>
-          <span id="linktreeLabel">Linktree</span>
+          <span class="btn-layer">
+            <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
+            </svg>
+            <span>Linktree</span>
+          </span>
         </a>
 
-        <!-- CV / Resume (Warm Amber Gold #F59E0B) -->
+        <!-- CV / Resume (Crystal Topaz-Amber Gold) -->
         <a
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
           rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 rounded-full bg-[#F59E0B] hover:bg-[#D97706] active:scale-[0.98] text-slate-950 text-xs md:text-sm font-semibold shadow-sm transition-all"
+          style="--shine-delay: 2.5s;"
+          class="crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center"
         >
-          <svg class="w-4 h-4 shrink-0 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span id="cvLabel">CV/Resume</span>
+          <span class="btn-layer">
+            <svg class="w-3.5 h-3.5 max-[365px]:hidden shrink-0 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>CV/Resume</span>
+          </span>
         </a>
       </div>
 
-      <!-- Secondary Row: Call + Email + Download Card (Download hides automatically on Gambar/Photo view) -->
-      <div id="secondaryActionsRow" class="w-full grid grid-cols-3 gap-2">
+      <!-- Level 4: Pure Clear Crystal Utility Actions (Locked 3 equal columns & fixed height) -->
+      <div id="secondaryActionsRow" class="w-full grid grid-cols-3 gap-1.5">
         <a
           href="tel:+60105651694"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 md:py-2.5 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all"
+          style="--shine-delay: 2.85s;"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
         >
-          <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-          </svg>
-          <span id="callLabel" class="truncate">Panggilan</span>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              <span>Panggilan</span>
+            </span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+              <span>Call</span>
+            </span>
+          </span>
         </a>
 
         <a
           href="mailto:adibzakwanalqayyum@uitm.edu.my"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 md:py-2.5 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all"
+          style="--shine-delay: 3.2s;"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center"
         >
-          <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-          <span id="emailLabel" class="truncate">E-mel</span>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>E-mel</span>
+            </span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>Email</span>
+            </span>
+          </span>
         </a>
 
         <button
           id="downloadCardBtn"
           type="button"
-          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 md:py-2.5 rounded-full bg-white hover:bg-slate-50 active:scale-[0.98] border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all cursor-pointer"
+          style="--shine-delay: 3.55s;"
+          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,12.5px)] font-medium inline-flex items-center justify-center cursor-pointer"
         >
-          <svg class="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span id="downloadCardLabel" class="truncate">Muat Turun Kad</span>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Muat Turun Kad</span>
+            </span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
+              <svg class="w-3.5 h-3.5 max-[365px]:hidden text-slate-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Download Card</span>
+            </span>
+          </span>
         </button>
       </div>
     </nav>
@@ -574,29 +1083,23 @@
       const uploadBackInput = document.getElementById('uploadBackInput');
       const uploadPhotoInput = document.getElementById('uploadPhotoInput');
 
-      const statusDot = document.getElementById('statusDot');
-      const sideStatusText = document.getElementById('sideStatusText');
-      const flipHintText = document.getElementById('flipHintText');
-
       const btnBM = document.getElementById('btnBM');
       const btnEN = document.getElementById('btnEN');
       const btnPhoto = document.getElementById('btnPhoto');
-      const btnPhotoLabel = document.getElementById('btnPhotoLabel');
-      const controlsRow = document.getElementById('controlsRow');
+      const controlsBar = document.getElementById('controlsBar');
       const viewToggleGroup = document.getElementById('viewToggleGroup');
       const scanModeBtn = document.getElementById('scanModeBtn');
-      const scanModeLabel = document.getElementById('scanModeLabel');
 
       const saveContactBtn = document.getElementById('saveContactBtn');
-      const saveContactLabel = document.getElementById('saveContactLabel');
-      const linktreeLabel = document.getElementById('linktreeLabel');
-      const cvLabel = document.getElementById('cvLabel');
-      const callLabel = document.getElementById('callLabel');
-      const emailLabel = document.getElementById('emailLabel');
-      const secondaryActionsRow = document.getElementById('secondaryActionsRow');
       const downloadCardBtn = document.getElementById('downloadCardBtn');
-      const downloadCardLabel = document.getElementById('downloadCardLabel');
       const toastBanner = document.getElementById('toastBanner');
+
+      // Pre-cache all ghost-locked stacks so switching language/view/mode only flips visibility (0.00px size change)
+      const statusLayers = document.querySelectorAll('[data-status]');
+      const hintLayers = document.querySelectorAll('[data-hint]');
+      const scanLayers = document.querySelectorAll('[data-scan]');
+      const bmLayers = document.querySelectorAll('.btn-layer[data-lang="bm"]');
+      const enLayers = document.querySelectorAll('.btn-layer[data-lang="en"]');
 
       // Application State
       const state = {
@@ -653,30 +1156,39 @@
         const maxH90 = Math.floor(vh * 0.90);
         const isMobileLandscape = vw > vh && vh < 540;
 
-        // Use constant, language-invariant UI height budgets + 3D vertical rotation clearance
-        // so upward/downward rotateX projection never spawns a temporary vertical scrollbar
-        const scanControlsBudget = vw < 430 ? 96 : 64;
+        // Constant height budgets for the single-row controls bar ([BM Gambar EN] + right-edge [Mod Imbas])
+        // plus 3D vertical rotation clearance so rotateX projection never spawns a scrollbar
+        const scanControlsBudget = 62;
         const scanClearance = 34;
-        const scanAvailCardH = Math.max(135, maxH90 - scanControlsBudget - scanClearance);
+        const scanAvailCardH = Math.max(145, maxH90 - scanControlsBudget - scanClearance);
         const scanMaxWByHeight = Math.floor(scanAvailCardH * lRatio);
-        const scanWidth = Math.max(210, Math.min(1020, maxW90, scanMaxWByHeight));
+        const minBarFloor = Math.min(maxW90, 296);
+        const scanWidth = Math.max(minBarFloor, Math.min(1020, maxW90, scanMaxWByHeight));
 
         let normalAvailCardH;
         if (isMobileLandscape) {
-          normalAvailCardH = Math.max(135, maxH90 - 44 - 50);
+          normalAvailCardH = Math.max(140, maxH90 - 44 - 48);
         } else if (vw < 640) {
-          normalAvailCardH = Math.max(150, maxH90 - 62 - 58);
+          normalAvailCardH = Math.max(155, maxH90 - 80 - 52 - 96);
         } else {
-          // Tablet & Desktop: constant budget for header + controls + 2 action rows + 3D vertical flip clearance
-          normalAvailCardH = Math.max(190, maxH90 - 54 - 64 - 118 - 28);
+          // Tablet & Desktop: constant budget for locked header + 1 control row + 2 action rows + 3D clearance
+          normalAvailCardH = Math.max(195, maxH90 - 68 - 56 - 108 - 26);
         }
 
         const normalMaxWByHeight = Math.floor(normalAvailCardH * lRatio);
-        const desktopCap = vw < 640 ? maxW90 : 840;
-        const normalWidth = Math.max(210, Math.min(desktopCap, maxW90, normalMaxWByHeight));
+        const desktopCap = vw < 640 ? maxW90 : 820;
+        const normalWidth = Math.max(minBarFloor, Math.min(desktopCap, maxW90, normalMaxWByHeight));
+        const actionsWidth = normalWidth;
+
+        // Center [BM | Gambar | EN] while pinning [Mod Imbas] at the right card edge whenever card width >= 540px;
+        // on narrower phone cards, justify-between aligns [BM | Gambar | EN] left and [Mod Imbas] flush right with zero overlap
+        const activeBarWidth = state.isScanMode ? scanWidth : normalWidth;
+        if (controlsBar) {
+          controlsBar.classList.toggle('is-wide-bar', activeBarWidth >= 540);
+        }
 
         document.documentElement.style.setProperty('--card-max-width', `${normalWidth}px`);
-        document.documentElement.style.setProperty('--actions-max-width', `${normalWidth}px`);
+        document.documentElement.style.setProperty('--actions-max-width', `${actionsWidth}px`);
         document.documentElement.style.setProperty('--scan-max-width', `${scanWidth}px`);
       }
 
@@ -762,7 +1274,7 @@
       }
 
       // Update bilingual labels (Tatabahasa Dewan Edisi Ketiga / Kamus Dewan Perdana & British English en-GB)
-      // Note: never triggers card resizing so 3D animations stay 100% locked in size
+      // Note: every pill, button, and description uses CSS Grid ghost-layer locking so size changes by 0.00px
       function updateLabelsAndStyles() {
         const isPhoto = state.view === 'photo';
         const isEnglish = state.lang === 'en';
@@ -770,22 +1282,24 @@
         // Sync document language tag ('ms' for Bahasa Melayu, 'en-GB' for British English)
         document.documentElement.lang = isEnglish ? 'en-GB' : 'ms';
 
-        // Top status pill & grammatical 4-way directional hints
-        if (isPhoto) {
-          sideStatusText.textContent = isEnglish ? 'Photo' : 'Gambar';
-          statusDot.style.backgroundColor = '#0D9488'; // Distinct Teal
-          flipHintText.textContent = isEnglish
-            ? 'Flip or swipe to the left or upwards for Malay (Bahasa Melayu); to the right or downwards for English (Bahasa Inggeris)'
-            : 'Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay); ke kanan atau ke bawah untuk bahasa Inggeris (English)';
-        } else if (state.view === 'en') {
-          sideStatusText.textContent = 'English';
-          statusDot.style.backgroundColor = '#90257F';
-          flipHintText.textContent = 'Flip or swipe to the left or upwards for Malay (Bahasa Melayu)';
-        } else {
-          sideStatusText.textContent = 'Bahasa Melayu';
-          statusDot.style.backgroundColor = '#20346A';
-          flipHintText.textContent = 'Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)';
-        }
+        // Toggle locked 4-state top status pill ('Bahasa Melayu' / 'English' / 'Gambar' / 'Photo') & locked description stack
+        const activeStatusKey = isPhoto
+          ? (isEnglish ? 'photo-en' : 'photo-bm')
+          : (state.view === 'en' ? 'en' : 'bm');
+
+        statusLayers.forEach((layer) => {
+          const active = layer.getAttribute('data-status') === activeStatusKey;
+          layer.classList.toggle('is-ghost', !active);
+          if (!active) layer.setAttribute('aria-hidden', 'true');
+          else layer.removeAttribute('aria-hidden');
+        });
+
+        hintLayers.forEach((layer) => {
+          const active = layer.getAttribute('data-hint') === activeStatusKey;
+          layer.classList.toggle('is-ghost', !active);
+          if (!active) layer.setAttribute('aria-hidden', 'true');
+          else layer.removeAttribute('aria-hidden');
+        });
 
         // Bilingual ARIA accessibility labels
         cardStage.setAttribute(
@@ -802,58 +1316,58 @@
         btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
         btnPhoto.setAttribute('aria-pressed', String(isPhoto));
 
-        // Base inactive styles (each button has its own distinct colour identity)
-        btnBM.className = 'px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#DCE5F7] text-[#20346A] border border-[#20346A]/30 hover:bg-[#CBD9F4]';
-        btnEN.className = 'px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#F6DFF2] text-[#90257F] border border-[#90257F]/30 hover:bg-[#EFCBE9]';
-        btnPhoto.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#CCFBF1] text-[#0F766E] border border-[#0D9488]/35 hover:bg-[#99F6E4]';
+        // Base inactive iOS crystal glass styles (identical height, padding & zero border thickness change so active toggle never shifts 1px)
+        btnBM.className = 'crystal-btn crystal-navy-tint h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
+        btnPhoto.className = 'crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
+        btnEN.className = 'crystal-btn crystal-purple-tint h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
 
-        // Highlight active view pill
+        // Highlight active view pill with jewel crystal glass (colour & specular shadow only — zero dimension change)
         if (isPhoto) {
-          btnPhoto.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#0D9488] text-white shadow-sm ring-2 ring-[#0D9488]/30';
+          btnPhoto.className = 'crystal-btn crystal-teal-active h-7 sm:h-8 px-2.5 sm:px-3.5 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
         } else if (state.view === 'en') {
-          btnEN.className = 'px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#90257F] text-white shadow-sm ring-2 ring-[#90257F]/25';
+          btnEN.className = 'crystal-btn crystal-purple-active h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
         } else {
-          btnBM.className = 'px-4 py-1.5 md:px-5 md:py-2 rounded-full text-xs md:text-sm font-semibold transition-all cursor-pointer bg-[#20346A] text-white shadow-sm ring-2 ring-[#20346A]/25';
+          btnBM.className = 'crystal-btn crystal-navy-active h-7 sm:h-8 px-3 sm:px-4 rounded-full text-[clamp(10.5px,2.5vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
         }
 
-        // Pair Save Contact / Simpan Kenalan button colour with active language (BM = Navy, EN = Purple)
+        // Pair Save Contact / Simpan Kenalan crystal jewel colour with active language (BM = Navy, EN = Purple) with locked dimensions
         if (isEnglish) {
-          saveContactBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 rounded-full bg-[#90257F] hover:bg-[#731C65] active:scale-[0.98] text-white text-xs md:text-sm font-semibold shadow-sm transition-all cursor-pointer';
+          saveContactBtn.className = 'crystal-btn crystal-purple-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
         } else {
-          saveContactBtn.className = 'w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 md:py-3 rounded-full bg-[#20346A] hover:bg-[#172650] active:scale-[0.98] text-white text-xs md:text-sm font-semibold shadow-sm transition-all cursor-pointer';
+          saveContactBtn.className = 'crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-xl active:scale-[0.98] text-[clamp(10px,2.45vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer';
         }
 
-        // Bilingual button text
-        btnPhotoLabel.textContent = isEnglish ? 'Photo' : 'Gambar';
-        saveContactLabel.textContent = isEnglish ? 'Save Contact' : 'Simpan Kenalan';
-        linktreeLabel.textContent = 'Linktree';
-        cvLabel.textContent = 'CV/Resume';
-        callLabel.textContent = isEnglish ? 'Call' : 'Panggilan';
-        emailLabel.textContent = isEnglish ? 'Email' : 'E-mel';
+        // Toggle bilingual layers inside every locked-size button stack
+        bmLayers.forEach((layer) => {
+          layer.classList.toggle('is-ghost', isEnglish);
+          if (isEnglish) layer.setAttribute('aria-hidden', 'true');
+          else layer.removeAttribute('aria-hidden');
+        });
+        enLayers.forEach((layer) => {
+          layer.classList.toggle('is-ghost', !isEnglish);
+          if (!isEnglish) layer.setAttribute('aria-hidden', 'true');
+          else layer.removeAttribute('aria-hidden');
+        });
 
-        // Hide Download button on Gambar/Photo view & expand Call + Email evenly into 2 columns
-        if (downloadCardLabel) {
-          downloadCardLabel.textContent = isEnglish ? 'Download Card' : 'Muat Turun Kad';
-        }
-        if (downloadCardBtn) {
-          downloadCardBtn.classList.toggle('hidden', isPhoto);
-          if (secondaryActionsRow) {
-            secondaryActionsRow.classList.toggle('grid-cols-3', !isPhoto);
-            secondaryActionsRow.classList.toggle('grid-cols-2', isPhoto);
-          }
-        }
+        // Toggle locked 4-state Scan Mode button ('Mod Imbas' / 'Scan Mode' / 'Keluar Mod Imbas' / 'Exit Scan Mode')
+        const activeScanKey = state.isScanMode
+          ? (isEnglish ? 'active-en' : 'active-bm')
+          : (isEnglish ? 'normal-en' : 'normal-bm');
 
-        scanModeLabel.textContent = state.isScanMode
-          ? (isEnglish ? 'Exit Scan Mode' : 'Keluar Mod Imbas')
-          : (isEnglish ? 'Scan Mode' : 'Mod Imbas');
+        scanLayers.forEach((layer) => {
+          const active = layer.getAttribute('data-scan') === activeScanKey;
+          layer.classList.toggle('is-ghost', !active);
+          if (!active) layer.setAttribute('aria-hidden', 'true');
+          else layer.removeAttribute('aria-hidden');
+        });
 
         viewToggleGroup.className = state.isScanMode
-          ? 'inline-flex items-center gap-1.5 p-1 rounded-full bg-white/95 border border-white/40 shadow-md'
-          : 'inline-flex items-center gap-1.5 p-1 rounded-full bg-white/95 border border-slate-200/90 shadow-xs';
+          ? 'crystal-capsule-dark h-9 sm:h-10 p-1 rounded-full inline-flex items-center flex-nowrap gap-1 shrink-0'
+          : 'crystal-capsule h-9 sm:h-10 p-1 rounded-full inline-flex items-center flex-nowrap gap-1 shrink-0';
 
         scanModeBtn.className = state.isScanMode
-          ? 'inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs md:text-sm font-semibold shadow-md backdrop-blur-xs transition-all cursor-pointer'
-          : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 md:px-4 md:py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs md:text-sm font-medium shadow-xs transition-all cursor-pointer';
+          ? 'crystal-btn crystal-clear-dark h-9 sm:h-10 px-3 sm:px-4 rounded-full inline-flex items-center justify-center shrink-0 text-[clamp(10.5px,2.5vw,12.5px)] font-semibold cursor-pointer'
+          : 'crystal-btn crystal-clear h-9 sm:h-10 px-3 sm:px-4 rounded-full inline-flex items-center justify-center shrink-0 text-[clamp(10.5px,2.5vw,12.5px)] font-semibold cursor-pointer';
       }
 
       // Map view key to face DOM element and reverse
@@ -900,6 +1414,29 @@
         if (dirKey === 'left') return { axis: 'y', sign: -1 };
         if (dirKey === 'up') return { axis: 'x', sign: 1 };
         return { axis: 'x', sign: -1 }; // 'down'
+      }
+
+      // Expanded Tactile Non-Flipping Hit Zones (active on BM, Gambar/Photo, AND EN in both Normal & Scan Mode):
+      // - CENTER_RADIUS = 0.42 (generous middle 42% of card width & height -> tactile center press & spring-back)
+      // - CORNER_RADIUS = 0.58 + DIAGONAL_SEAM = 0.18 (generous 4-corner zones so corners never feel tiny or overly precise)
+      const CENTER_RADIUS = 0.42;
+      const CORNER_RADIUS = 0.58;
+      const DIAGONAL_SEAM = 0.18;
+
+      function resolveTapZone(nx, ny) {
+        const absX = Math.abs(nx);
+        const absY = Math.abs(ny);
+
+        if (Math.hypot(nx, ny) <= CENTER_RADIUS) {
+          return 'center';
+        }
+        if (Math.hypot(1 - absX, 1 - absY) <= CORNER_RADIUS || Math.abs(absX - absY) <= DIAGONAL_SEAM) {
+          return 'corner';
+        }
+        if (absX > absY) {
+          return nx >= 0 ? 'right' : 'left';
+        }
+        return ny >= 0 ? 'down' : 'up';
       }
 
       // Default warm backface when idle so GPU textures stay permanently resident in VRAM (zero first-swipe decode hitch)
@@ -1031,9 +1568,11 @@
         const visibleFace = showingBack ? (phys.backFace || getWarmBackFace(phys.frontFace)) : phys.frontFace;
         const layers = faceLayers.get(visibleFace);
         if (layers) {
-          const sheenX = clamp(-12 - visRotY * 0.42, -38, 18);
-          const sheenY = clamp(-8 + visRotX * 0.42, -34, 22);
-          const sheenOpacity = clamp(0.82 + (tiltMag / 55) * 0.35, 0.82, 1.0);
+          const zShimmer = totalZ * 0.24;
+          const sheenX = clamp(-12 - visRotY * 0.42 + zShimmer, -38, 18);
+          const sheenY = clamp(-8 + visRotX * 0.42 + zShimmer * 0.8, -34, 22);
+          const pressBoost = Math.max(0, -totalZ) * 0.008;
+          const sheenOpacity = clamp(0.82 + (tiltMag / 55) * 0.35 + pressBoost, 0.82, 1.0);
           const shadeAlpha = (1 - Math.abs(Math.cos((Math.min(89, tiltMag) * Math.PI) / 180))) * 0.19;
 
           if (layers.sheen) {
@@ -1045,15 +1584,14 @@
           }
         }
 
-        // Pure-GPU Ground Shadow projection underneath card
+        // Pure-GPU Ground Shadow projection underneath card (responds to both upward arc lift AND inward center/corner press)
         if (cardShadow) {
-          const liftPos = Math.max(0, totalZ);
           const shadowX = clamp(-visRotY * 0.28, -16, 16);
-          const shadowY = clamp(12 + liftPos * 0.45 + visRotX * 0.22, 6, 30);
+          const shadowY = clamp(12 + totalZ * 0.38 + visRotX * 0.22, 4, 30);
           const scaleX = phys.axis === 'y' ? (0.35 + 0.65 * Math.abs(Math.cos((absDeg * Math.PI) / 180))) : 1;
           const scaleY = phys.axis === 'x' ? (0.35 + 0.65 * Math.abs(Math.cos((absDeg * Math.PI) / 180))) : 1;
-          const shadowScale = 1 + liftPos * 0.0025;
-          const shadowAlpha = clamp(1 - liftPos * 0.011, 0.55, 1);
+          const shadowScale = clamp(1 + totalZ * 0.0026, 0.91, 1.12);
+          const shadowAlpha = clamp(0.86 - totalZ * 0.011, 0.54, 1.0);
 
           cardShadow.style.transform = `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) scale(${(scaleX * shadowScale).toFixed(3)}, ${(scaleY * shadowScale).toFixed(3)})`;
           cardShadow.style.opacity = shadowAlpha.toFixed(2);
@@ -1099,11 +1637,13 @@
           pOmega = phys.axis === 'x' ? 13.0 : 12.2;
           pZeta = 0.97;
         } else if (phys.mode === 'rebound') {
-          // Elastic PVC rebound when a blocked direction is tapped or released
-          pOmega = 21.0;
+          // Matched X/Y/Z elastic PVC rebound for center press, 4-corner diagonal dip, and blocked edges
+          pOmega = 20.5;
           pZeta = 0.56;
-          oOmega = 19.0;
-          oZeta = 0.62;
+          oOmega = 20.5;
+          oZeta = 0.56;
+          zOmega = 19.5;
+          zZeta = 0.54;
         } else if (phys.mode === 'press') {
           pOmega = 24.0;
           pZeta = 0.88;
@@ -1237,7 +1777,63 @@
 
         const offCoord = axis === 'y' ? -ny : nx;
         phys.offVel = offCoord * 95;
-        phys.liftVel = -30;
+        phys.liftVel = -75;
+        phys.mode = 'rebound';
+
+        syncFaceTransforms();
+        ensurePhysicsLoop();
+      }
+
+      // Tactile Center Radius Cushion Press & Elastic Rebound (active on BM, Gambar/Photo, and EN)
+      function triggerCenterBounce(nx = 0, ny = 0) {
+        promoteBackFaceIfPastHalfway();
+
+        phys.backFace = getWarmBackFace(phys.frontFace);
+        phys.targetDeg = 0;
+        phys.targetOffDeg = 0;
+        phys.targetLiftZ = 0;
+
+        // Radial micro-ripple proportional to tap offset inside the center radius + deep Z-cushion sink & rebound
+        const tiltVelY = nx * 240;
+        const tiltVelX = -ny * 240;
+        if (phys.axis === 'y') {
+          phys.primaryVel = tiltVelY;
+          phys.offVel = tiltVelX;
+        } else {
+          phys.primaryVel = tiltVelX;
+          phys.offVel = tiltVelY;
+        }
+        phys.liftVel = -470;
+        phys.mode = 'rebound';
+
+        syncFaceTransforms();
+        ensurePhysicsLoop();
+      }
+
+      // Tactile 4-Corner Diagonal Flex & Elastic Rebound (active on BM, Gambar/Photo, and EN)
+      function triggerCornerBounce(nx, ny) {
+        promoteBackFaceIfPastHalfway();
+
+        const signX = nx >= 0 ? 1 : -1;
+        const signY = ny >= 0 ? 1 : -1;
+        const cornerLever = clamp(Math.hypot(nx, ny) / 1.414, 0.62, 1.0);
+
+        phys.backFace = getWarmBackFace(phys.frontFace);
+        phys.targetDeg = 0;
+        phys.targetOffDeg = 0;
+        phys.targetLiftZ = 0;
+
+        // Coupled 2-axis diagonal torque pitches BOTH rotateY and rotateX straight into the tapped corner
+        const velY = signX * 365 * cornerLever;
+        const velX = -signY * 365 * cornerLever;
+        if (phys.axis === 'y') {
+          phys.primaryVel = velY;
+          phys.offVel = velX;
+        } else {
+          phys.primaryVel = velX;
+          phys.offVel = velY;
+        }
+        phys.liftVel = -260 * cornerLever;
         phys.mode = 'rebound';
 
         syncFaceTransforms();
@@ -1365,22 +1961,39 @@
           try { cardStage.setPointerCapture(e.pointerId); } catch (_) {}
         }
 
-        const tapDirKey = Math.abs(nx) >= Math.abs(ny)
-          ? (nx >= 0 ? 'right' : 'left')
-          : (ny >= 0 ? 'down' : 'up');
-        const isAllowed = Boolean(getDirectionalTarget(state.view, tapDirKey));
-        const dipScale = isAllowed ? 5.0 : 3.5;
+        const tapZone = resolveTapZone(nx, ny);
+        let dipY = 0;
+        let dipX = 0;
+        let dipZ = -5.5;
 
-        // Apply press dip along whichever axis is ALREADY active (no unnecessary axis swap on pointerdown!)
-        if (phys.axis === 'y') {
-          phys.targetDeg = nx * dipScale;
-          phys.targetOffDeg = -ny * dipScale;
+        if (tapZone === 'center') {
+          // Generous center cushion sink across BM, Gambar/Photo & EN
+          dipY = nx * 5.0;
+          dipX = -ny * 5.0;
+          dipZ = -10.5;
+        } else if (tapZone === 'corner') {
+          // Generous 4-corner diagonal flex across BM, Gambar/Photo & EN
+          dipY = nx * 7.8;
+          dipX = -ny * 7.8;
+          dipZ = -7.5;
         } else {
-          phys.targetDeg = -ny * dipScale;
-          phys.targetOffDeg = nx * dipScale;
+          const isAllowed = Boolean(getDirectionalTarget(state.view, tapZone));
+          const dipScale = isAllowed ? 5.5 : 4.0;
+          dipY = nx * dipScale;
+          dipX = -ny * dipScale;
+          dipZ = -5.5;
+        }
+
+        // Apply press dip along whichever axis is ALREADY active (no unnecessary axis swap on pointerdown)
+        if (phys.axis === 'y') {
+          phys.targetDeg = dipY;
+          phys.targetOffDeg = dipX;
+        } else {
+          phys.targetDeg = dipX;
+          phys.targetOffDeg = dipY;
         }
         phys.backFace = getWarmBackFace(phys.frontFace);
-        phys.targetLiftZ = -5.0;
+        phys.targetLiftZ = dipZ;
         phys.mode = 'press';
         syncFaceTransforms();
         ensurePhysicsLoop();
@@ -1394,10 +2007,11 @@
 
         const rawDx = e.clientX - drag.startX;
         const rawDy = e.clientY - drag.startY;
+        const dragThreshold = e.pointerType === 'touch' ? 11 : 7;
 
         if (!drag.gestureAxis) {
-          if (Math.abs(rawDx) <= 7 && Math.abs(rawDy) <= 7) return;
-          // Lock primary drag axis & subtract the 7px threshold so drag movement starts at exactly 0deg delta (zero snap!)
+          if (Math.abs(rawDx) <= dragThreshold && Math.abs(rawDy) <= dragThreshold) return;
+          // Lock primary drag axis & subtract threshold so drag movement starts at 0deg delta (zero snap)
           drag.gestureAxis = Math.abs(rawDx) >= Math.abs(rawDy) ? 'y' : 'x';
           switchPrimaryAxis(drag.gestureAxis);
           drag.originX = e.clientX;
@@ -1496,17 +2110,24 @@
           return;
         }
 
-        // Tap / Click (no drag beyond 7px): resolve 4-way diagonal quadrant (Left, Right, Above, Below)
+        // Tap / Click (no drag beyond threshold): check Center Radius, 4-Corner Radii, then 4 Cardinal Sides
         if (!gestureAxis) {
-          const tapDirKey = Math.abs(nx) >= Math.abs(ny)
-            ? (nx >= 0 ? 'right' : 'left')
-            : (ny >= 0 ? 'down' : 'up');
-          const tapTarget = getDirectionalTarget(state.view, tapDirKey);
+          const tapZone = resolveTapZone(nx, ny);
 
+          if (tapZone === 'center') {
+            triggerCenterBounce(nx, ny);
+            return;
+          }
+          if (tapZone === 'corner') {
+            triggerCornerBounce(nx, ny);
+            return;
+          }
+
+          const tapTarget = getDirectionalTarget(state.view, tapZone);
           if (tapTarget) {
-            triggerFlipToView(tapTarget, tapDirKey);
+            triggerFlipToView(tapTarget, tapZone);
           } else {
-            triggerBlockedNudge(tapDirKey, nx, ny);
+            triggerBlockedNudge(tapZone, nx, ny);
           }
           return;
         }
@@ -1585,29 +2206,29 @@
         }
       });
 
-      // View Toggle Buttons matching the spatial rules:
+      // View Toggle Buttons matching fixed [ BM | Gambar/Photo | EN ] spatial order:
       btnBM.addEventListener('click', () => {
         if (state.view === 'bm') {
-          triggerBlockedNudge('left', -0.7, 0);
+          triggerBlockedNudge('left', -0.75, 0);
           return;
         }
         triggerFlipToView('bm', 'left');
       });
 
+      btnPhoto.addEventListener('click', () => {
+        if (state.view === 'photo') {
+          triggerCenterBounce(0, 0);
+          return;
+        }
+        triggerFlipToView('photo', state.view === 'bm' ? 'right' : 'left');
+      });
+
       btnEN.addEventListener('click', () => {
         if (state.view === 'en') {
-          triggerBlockedNudge('right', 0.7, 0);
+          triggerBlockedNudge('right', 0.75, 0);
           return;
         }
         triggerFlipToView('en', 'right');
-      });
-
-      btnPhoto.addEventListener('click', () => {
-        if (state.view === 'photo') {
-          triggerFlipToView(state.lang, state.lang === 'en' ? 'right' : 'left');
-        } else {
-          triggerFlipToView('photo', state.view === 'bm' ? 'right' : 'left');
-        }
       });
 
       // Scan Mode Toggle: temporarily enables smooth max-width transition ONLY for mode changes (never during swipes/flips)
@@ -1615,20 +2236,25 @@
         state.isScanMode = Boolean(enable);
 
         cardStage.classList.add('mode-transition');
+        cardHeader.classList.add('mode-transition');
+        controlsBar.classList.add('mode-transition');
         actionsNav.classList.add('mode-transition');
         if (modeTransitionTimer) clearTimeout(modeTransitionTimer);
         modeTransitionTimer = setTimeout(() => {
           cardStage.classList.remove('mode-transition');
+          cardHeader.classList.remove('mode-transition');
+          controlsBar.classList.remove('mode-transition');
           actionsNav.classList.remove('mode-transition');
         }, 380);
 
         cardStage.classList.toggle('scan-mode', state.isScanMode);
+        controlsBar.classList.toggle('scan-mode', state.isScanMode);
         document.body.classList.toggle('scan-bg', state.isScanMode);
 
-        // Hide only top status header and bottom action rows; ALWAYS keep BM, EN, Photo & Scan Mode toggle visible
+        // Hide only top status header and bottom action rows; ALWAYS keep [BM | Gambar/Photo | EN] + right-edge [Keluar Mod Imbas]
         cardHeader.classList.toggle('hidden', state.isScanMode);
         actionsNav.classList.toggle('hidden', state.isScanMode);
-        controlsRow.classList.remove('hidden');
+        controlsBar.classList.remove('hidden');
         viewToggleGroup.classList.remove('hidden');
         scanModeBtn.classList.remove('hidden');
 
@@ -1686,12 +2312,12 @@
       });
 
       // Download currently visible business card (BM or EN only; disabled on Gambar/Photo view)
+      // Download business card matching active language (works from fixed slot across BM, Gambar/Photo & EN)
       if (downloadCardBtn) {
         downloadCardBtn.addEventListener('click', () => {
-          if (state.view === 'photo') return;
           const isEnglish = state.lang === 'en';
-          const activeSrc = state.view === 'en' ? state.backSrc : state.frontSrc;
-          const downloadName = state.view === 'en'
+          const activeSrc = isEnglish ? state.backSrc : state.frontSrc;
+          const downloadName = isEnglish
             ? 'Adib_Zakwan_UiTM_Card_EN.png'
             : 'Adib_Zakwan_UiTM_Card_BM.png';
 
