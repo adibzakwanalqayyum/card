@@ -81,8 +81,8 @@
       --actions-max-width: min(90vw, 560px);
       --landscape-ratio: 1064 / 638;
       --card-radius: 0.425rem;
-      --card-thickness: 4px;
-      --card-half-thickness: 2px;
+      --card-thickness: 5px;
+      --card-half-thickness: 2.5px;
       --app-vw: 100vw;
       --app-vh: 100dvh;
     }
@@ -202,7 +202,7 @@
       width: 100%;
       max-width: var(--card-max-width);
       aspect-ratio: var(--landscape-ratio);
-      perspective: 1450px;
+      perspective: 1050px;
       position: relative;
       touch-action: none;
       user-select: none;
@@ -367,14 +367,14 @@
     /* Interactive Specular Sheen (Moves strictly with Gyroscope, Tilt & Pointer — Zero Auto-Flash) */
     .card-sheen {
       position: absolute;
-      inset: -16%;
+      inset: -26%;
       pointer-events: none;
       background: linear-gradient(
         118deg,
-        rgba(255, 255, 255, 0) 32%,
-        rgba(255, 255, 255, 0.28) 48%,
-        rgba(255, 255, 255, 0.06) 56%,
-        rgba(255, 255, 255, 0) 68%
+        rgba(255, 255, 255, 0) 30%,
+        rgba(255, 255, 255, 0.36) 48%,
+        rgba(255, 255, 255, 0.08) 57%,
+        rgba(255, 255, 255, 0) 70%
       );
       transform: translate3d(0%, 0%, 0);
       opacity: 0.45;
@@ -1373,6 +1373,9 @@
       const tilt = {
         hasGyro: false,
         permissionRequested: false,
+        permissionInFlight: false,
+        baseMat: null,
+        lastGyroTime: 0,
         baseGx: null,
         baseGy: null,
         baseGz: null,
@@ -1403,7 +1406,7 @@
       // Expanded Centre & 4-Corner Animation Radii (Applies to BM, EN & Gambar/Photo)
       const CENTER_RADIUS = 0.42;
       const CORNER_RADIUS = 0.58;
-      const CARD_HALF_Z = 2.1; // Slight clearance above perimeter thickness walls (4px / 2)
+      const CARD_HALF_Z = 2.6; // Slight clearance above perimeter thickness walls (5px / 2)
 
       let toastTimer = null;
       let modeTransitionTimer = null;
@@ -1861,7 +1864,8 @@
 
         const rad = (Math.abs(phys.primaryDeg) * Math.PI) / 180;
         const flipClearanceZ = Math.sin(rad) * 28;
-        const totalZ = phys.liftZ + flipClearanceZ + tilt.inertiaZ * gyroFactor;
+        const gyroLiftZ = Math.min(14, Math.hypot(liveRx, liveRy) * 0.36);
+        const totalZ = phys.liftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
         const scale = phys.pressScale;
 
         cardInner.style.transform =
@@ -1870,8 +1874,8 @@
           `rotateX(${rotX.toFixed(2)}deg) ` +
           `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
 
-        const shadowX = clamp(-rotY * 1.45, -24, 24);
-        const shadowY = clamp(12 + rotX * 1.25 + totalZ * 0.32, 2, 34);
+        const shadowX = clamp(-rotY * 1.85, -42, 42);
+        const shadowY = clamp(12 + rotX * 1.65 + totalZ * 0.35, -8, 48);
         const edgeThin = Math.abs(Math.cos(rad));
         const shadowScaleX = (0.94 + totalZ * 0.0018) * (phys.axis === 'Y' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
         const shadowScaleY = (0.94 + totalZ * 0.0018) * (phys.axis === 'X' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
@@ -1882,11 +1886,11 @@
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        const sheenShiftX = clamp(rotY * 2.1, -42, 42);
-        const sheenShiftY = clamp(-rotX * 1.8, -32, 32);
-        const tiltMagnitude = Math.min(1, (Math.abs(rotX) + Math.abs(rotY)) / 24);
-        const sheenOpacity = 0.20 + tiltMagnitude * 0.48;
-        const shadeOpacity = clamp((1 - edgeThin) * 0.55 + tiltMagnitude * 0.18, 0, 0.62);
+        const sheenShiftX = clamp(rotY * 1.85, -56, 56);
+        const sheenShiftY = clamp(-rotX * 1.65, -46, 46);
+        const tiltMagnitude = Math.min(1, Math.hypot(rotX, rotY) / 26);
+        const sheenOpacity = 0.22 + tiltMagnitude * 0.56;
+        const shadeOpacity = clamp((1 - edgeThin) * 0.55 + tiltMagnitude * 0.26, 0, 0.66);
 
         [phys.frontFace, phys.backFace].forEach((face) => {
           if (!face) return;
@@ -1915,11 +1919,11 @@
         const dt = clamp((now - phys.lastTime) / 1000, 0.001, 0.032);
         phys.lastTime = now;
 
-        const tiltLerp = 1 - Math.exp(-11 * dt);
+        const tiltLerp = 1 - Math.exp(-14.5 * dt);
         tilt.curRx += (tilt.targetRx - tilt.curRx) * tiltLerp;
         tilt.curRy += (tilt.targetRy - tilt.curRy) * tiltLerp;
 
-        const inertiaDecay = Math.exp(-8.5 * dt);
+        const inertiaDecay = Math.exp(-7.5 * dt);
         tilt.inertiaRx *= inertiaDecay;
         tilt.inertiaRy *= inertiaDecay;
         tilt.inertiaZ *= inertiaDecay;
@@ -2365,30 +2369,87 @@
       // =========================================================================
       // GYROSCOPE, ACCELEROMETER & DESKTOP CURSOR PARALLAX
       // =========================================================================
+      // Full 3D intrinsic Z-X'-Y'' rotation matrix so holding the phone upright (60°–85°)
+      // never loses left/right roll sensitivity to gimbal cos(beta) compression.
+      function buildOrientationMatrix(alphaDeg, betaDeg, gammaDeg) {
+        const a = ((alphaDeg || 0) * Math.PI) / 180;
+        const b = ((betaDeg || 0) * Math.PI) / 180;
+        const g = ((gammaDeg || 0) * Math.PI) / 180;
+
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const cb = Math.cos(b), sb = Math.sin(b);
+        const cg = Math.cos(g), sg = Math.sin(g);
+
+        return [
+          ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg,
+          sa * cg + ca * sb * sg,  ca * cb, sa * sg - ca * sb * cg,
+          -cb * sg,                sb,      cb * cg
+        ];
+      }
+
+      function orthonormalizeMatrix(m) {
+        // Normalize column 2 (screen Z normal)
+        let c2x = m[2], c2y = m[5], c2z = m[8];
+        const len2 = Math.hypot(c2x, c2y, c2z) || 1;
+        c2x /= len2; c2y /= len2; c2z /= len2;
+
+        // Orthogonalize column 0 against column 2
+        let c0x = m[0], c0y = m[3], c0z = m[6];
+        const dot02 = c0x * c2x + c0y * c2y + c0z * c2z;
+        c0x -= dot02 * c2x;
+        c0y -= dot02 * c2y;
+        c0z -= dot02 * c2z;
+        const len0 = Math.hypot(c0x, c0y, c0z) || 1;
+        c0x /= len0; c0y /= len0; c0z /= len0;
+
+        // Column 1 = Column 2 x Column 0 (right-handed basis)
+        const c1x = c2y * c0z - c2z * c0y;
+        const c1y = c2z * c0x - c2x * c0z;
+        const c1z = c2x * c0y - c2y * c0x;
+
+        m[0] = c0x; m[1] = c1x; m[2] = c2x;
+        m[3] = c0y; m[4] = c1y; m[5] = c2y;
+        m[6] = c0z; m[7] = c1z; m[8] = c2z;
+      }
+
       function handleDeviceOrientation(e) {
         if (prefersReducedMotion()) return;
         if (e.beta === null || e.gamma === null || Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return;
 
         tilt.hasGyro = true;
+        const now = performance.now();
+        const dtGyro = tilt.lastGyroTime > 0 ? clamp((now - tilt.lastGyroTime) / 1000, 0.004, 0.1) : 0.016;
+        tilt.lastGyroTime = now;
 
-        const b = (e.beta * Math.PI) / 180;
-        const g = (e.gamma * Math.PI) / 180;
-        const gx = Math.sin(g) * Math.cos(b);
-        const gy = Math.sin(b);
-        const gz = Math.cos(g) * Math.cos(b);
+        const curMat = buildOrientationMatrix(e.alpha, e.beta, e.gamma);
 
-        if (tilt.baseGx === null) {
-          tilt.baseGx = gx;
-          tilt.baseGy = gy;
-          tilt.baseGz = gz;
+        if (!tilt.baseMat || tilt.baseGx === null) {
+          tilt.baseMat = curMat.slice();
+          tilt.baseGx = 1;
+          tilt.baseGy = 0;
+          tilt.baseGz = 0;
         }
 
-        tilt.baseGx += (gx - tilt.baseGx) * 0.015;
-        tilt.baseGy += (gy - tilt.baseGy) * 0.015;
-        tilt.baseGz += (gz - tilt.baseGz) * 0.015;
+        // Compute current screen normal inside the reference holding frame: n = R_base^T * z_cur
+        const zx = curMat[2], zy = curMat[5], zz = curMat[8];
+        const rb = tilt.baseMat;
+        const nx = rb[0] * zx + rb[3] * zy + rb[6] * zz;
+        const ny = rb[1] * zx + rb[4] * zy + rb[7] * zz;
+        const nz = rb[2] * zx + rb[5] * zy + rb[8] * zz;
 
-        let dRoll = gx - tilt.baseGx;
-        let dPitch = gy - tilt.baseGy;
+        // Very slow posture adaptation (~12s) so steep tilts stay visibly tilted instead of flattening out,
+        // with smooth catch-up only if the user turns >72° away (e.g. walking/turning across a room).
+        const driftRate = nz < 0.30 ? 2.0 : 0.085;
+        const blend = 1 - Math.exp(-driftRate * dtGyro);
+        for (let i = 0; i < 9; i++) {
+          rb[i] += (curMat[i] - rb[i]) * blend;
+        }
+        orthonormalizeMatrix(rb);
+
+        // True physical tilt angles in degrees across full holding range
+        const safeNz = Math.max(0.22, nz);
+        let dRoll = (Math.atan2(nx, safeNz) * 180) / Math.PI;
+        let dPitch = (Math.atan2(-ny, safeNz) * 180) / Math.PI;
 
         let screenAngle = 0;
         try {
@@ -2405,10 +2466,16 @@
           const tmp = dRoll;
           dRoll = -dPitch;
           dPitch = tmp;
+        } else if (screenAngle === 180) {
+          dRoll = -dRoll;
+          dPitch = -dPitch;
         }
 
-        tilt.targetRy = clamp(dRoll * 28, -11.5, 11.5);
-        tilt.targetRx = clamp(-dPitch * 26, -10.5, 10.5);
+        // Rich, unmistakable 3D response curve: 1.3x crisp gain up to ±33° (Y) and ±30° (X)
+        const MAX_RY = 33;
+        const MAX_RX = 30;
+        tilt.targetRy = MAX_RY * Math.tanh((dRoll * 1.30) / MAX_RY);
+        tilt.targetRx = MAX_RX * Math.tanh((-dPitch * 1.30) / MAX_RX);
         startPhysicsLoop();
       }
 
@@ -2420,10 +2487,10 @@
         const ay = acc.y || 0;
         const az = acc.z || 0;
 
-        tilt.inertiaRy = clamp(tilt.inertiaRy - ax * 0.28, -5, 5);
-        tilt.inertiaRx = clamp(tilt.inertiaRx + ay * 0.26, -5, 5);
-        tilt.inertiaZ = clamp(tilt.inertiaZ + az * 0.45, -8, 8);
-        if (Math.abs(ax) > 0.35 || Math.abs(ay) > 0.35 || Math.abs(az) > 0.45) {
+        tilt.inertiaRy = clamp(tilt.inertiaRy - ax * 0.52, -9.5, 9.5);
+        tilt.inertiaRx = clamp(tilt.inertiaRx + ay * 0.48, -9.5, 9.5);
+        tilt.inertiaZ = clamp(tilt.inertiaZ + az * 0.75, -14, 14);
+        if (Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25 || Math.abs(az) > 0.35) {
           startPhysicsLoop();
         }
       }
@@ -2436,23 +2503,41 @@
       }
 
       function requestGyroPermissionOnce() {
-        if (tilt.permissionRequested || prefersReducedMotion()) return;
-        tilt.permissionRequested = true;
+        if (tilt.permissionRequested || tilt.permissionInFlight || prefersReducedMotion()) return;
         try {
           if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            tilt.permissionInFlight = true;
             DeviceOrientationEvent.requestPermission()
               .then((perm) => {
+                tilt.permissionInFlight = false;
+                tilt.permissionRequested = true;
                 if (perm === 'granted') bindSensorListeners();
               })
-              .catch(() => {});
+              .catch(() => {
+                // Allow retry on the next valid click/touchend gesture if iOS rejected pointerdown timing
+                tilt.permissionInFlight = false;
+              });
           } else {
+            tilt.permissionRequested = true;
             bindSensorListeners();
           }
-        } catch (_) {}
+        } catch (_) {
+          tilt.permissionInFlight = false;
+        }
       }
 
       try {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const unlockIOSGyro = () => {
+            requestGyroPermissionOnce();
+            if (tilt.permissionRequested) {
+              window.removeEventListener('click', unlockIOSGyro, true);
+              window.removeEventListener('touchend', unlockIOSGyro, true);
+            }
+          };
+          window.addEventListener('click', unlockIOSGyro, true);
+          window.addEventListener('touchend', unlockIOSGyro, true);
+        } else if (typeof DeviceOrientationEvent !== 'undefined') {
           bindSensorListeners();
         }
       } catch (_) {}
@@ -2463,8 +2548,8 @@
         const h = Math.max(1, window.innerHeight);
         const nx = (e.clientX / w - 0.5) * 2;
         const ny = (e.clientY / h - 0.5) * 2;
-        tilt.targetRy = clamp(nx * 6.2, -6.5, 6.5);
-        tilt.targetRx = clamp(-ny * 5.2, -5.5, 5.5);
+        tilt.targetRy = clamp(nx * 13.5, -14, 14);
+        tilt.targetRx = clamp(-ny * 11.5, -12, 12);
         startPhysicsLoop();
       }, { passive: true });
 
