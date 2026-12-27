@@ -202,7 +202,7 @@
       width: 100%;
       max-width: var(--card-max-width);
       aspect-ratio: var(--landscape-ratio);
-      perspective: 1050px;
+      perspective: 1220px;
       position: relative;
       touch-action: none;
       user-select: none;
@@ -367,17 +367,17 @@
     /* Interactive Specular Sheen (Moves strictly with Gyroscope, Tilt & Pointer — Zero Auto-Flash) */
     .card-sheen {
       position: absolute;
-      inset: -26%;
+      inset: -20%;
       pointer-events: none;
       background: linear-gradient(
         118deg,
-        rgba(255, 255, 255, 0) 30%,
-        rgba(255, 255, 255, 0.36) 48%,
-        rgba(255, 255, 255, 0.08) 57%,
-        rgba(255, 255, 255, 0) 70%
+        rgba(255, 255, 255, 0) 31%,
+        rgba(255, 255, 255, 0.32) 48%,
+        rgba(255, 255, 255, 0.07) 56%,
+        rgba(255, 255, 255, 0) 69%
       );
       transform: translate3d(0%, 0%, 0);
-      opacity: 0.45;
+      opacity: 0.42;
       z-index: 3;
     }
 
@@ -1369,16 +1369,27 @@
         lastTime: 0
       };
 
-      // Gyroscope / Accelerometer & Desktop Parallax State
+      // Gyroscope / Accelerometer & Full-Viewport Desktop Cursor Gimbal State
       const tilt = {
         hasGyro: false,
         permissionRequested: false,
         permissionInFlight: false,
         baseMat: null,
+        prevGyroMat: null,
+        lastCurMat: null,
         lastGyroTime: 0,
+        lastActiveGyroMoveTime: 0,
+        gyroSpeed: 0,
         baseGx: null,
         baseGy: null,
         baseGz: null,
+        usingCursor: false,
+        cursorPosRx: 0,
+        cursorPosRy: 0,
+        cursorEngage: 0,
+        lastCursorX: null,
+        lastCursorY: null,
+        lastCursorMoveTime: 0,
         targetRx: 0,
         targetRy: 0,
         curRx: 0,
@@ -1415,14 +1426,12 @@
       // =========================================================================
       // MOBILE & TABLET ZOOM LOCK + CARD IMAGE SAVE PROTECTION
       // =========================================================================
-      // Prevent iOS Safari pinch-to-zoom gestures so buttons & card proportions never go haywire
       ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
         document.addEventListener(evtName, (e) => {
           e.preventDefault();
         }, { passive: false });
       });
 
-      // Prevent multi-finger pinch zoom across mobile & tablet browsers
       document.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length > 1) {
           e.preventDefault();
@@ -1435,7 +1444,6 @@
         }
       }, { passive: false });
 
-      // Block hold-click context menus & drag-saving on all three card faces (BM, EN, Photo)
       cardStage.addEventListener('contextmenu', (e) => {
         e.preventDefault();
       });
@@ -1478,7 +1486,6 @@
         }, 2400);
       }
 
-      // Iframe-safe clipboard helper
       function copyTextToClipboard(text) {
         try {
           const textarea = document.createElement('textarea');
@@ -1504,7 +1511,6 @@
         return false;
       }
 
-      // Screen Wake Lock API for Mod Imbas / Scan Mode
       async function requestScreenWakeLock() {
         if (!state.isScanMode) return;
         try {
@@ -1533,7 +1539,6 @@
         }
       });
 
-      // Safe HTTPS Cache Storage warming on GitHub Pages
       function warmOfflineAssetCache(url) {
         try {
           if (
@@ -1549,7 +1554,6 @@
         } catch (_) {}
       }
 
-      // Encode lightweight Caller-ID portrait for vCard 3.0 PHOTO field (RFC 2426 line-folded for iOS/Android)
       function buildEmbeddedVCardPhotoField() {
         if (!state.photoLoaded || !photoImg || !photoImg.naturalWidth || !photoImg.naturalHeight) {
           return '';
@@ -1594,7 +1598,6 @@
       }
 
       function updateViewportScale(forceImmediate) {
-        // Defer micro-resizes while user is actively swiping/flipping to guarantee 0 jitter
         if (!forceImmediate && (drag.active || phys.mode === 'flip')) {
           state.pendingResize = true;
           return;
@@ -1606,12 +1609,10 @@
           vv = window.visualViewport || null;
         } catch (_) {}
 
-        // Guard against any OS-forced pinch zoom so button layout stays locked
         const isPinchZoomed = Boolean(vv && typeof vv.scale === 'number' && vv.scale > 1.02);
         const rawW = Math.round((!isPinchZoomed && vv && vv.width > 0) ? vv.width : (window.innerWidth || document.documentElement.clientWidth || 1024));
         const rawH = Math.round((!isPinchZoomed && vv && vv.height > 0) ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 768));
 
-        // Keep rotated Scan Mode shell synced to exact visualViewport dimensions (avoids iOS toolbar clipping)
         document.documentElement.style.setProperty('--app-vw', `${rawW}px`);
         document.documentElement.style.setProperty('--app-vh', `${rawH}px`);
 
@@ -1619,27 +1620,22 @@
         state.isScanRotated = rotateScan;
         document.body.classList.toggle('scan-rotated', rotateScan);
 
-        // Effective layout dimensions (swapped when portrait mobile/tablet rotates 90° into Scan Mode)
         const vw = rotateScan ? rawH : rawW;
         const vh = rotateScan ? rawW : rawH;
         const lRatio = state.landscapeRatio || (1064 / 638);
 
-        // Strictly cap within 90% width & 90% height (leaves comfortable breathing room on mobile landscape & desktop)
         const maxW90 = Math.floor(vw * 0.90);
         const maxH90 = Math.floor(vh * 0.90);
         const isShortLandscape = vw > vh && vh < 540;
 
-        // Language-invariant vertical reserves so flipping never causes height/width jitter
         const controlsReserve = isShortLandscape ? 50 : 60;
         const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 46 : (vw < 440 ? 64 : 52));
         const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 108);
         const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
-        // Scan Mode width (fits full card + [BM | Gambar/Photo | EN] + [Keluar Mod Imbas] cleanly inside 90% W & 90% H)
         const scanAvailH = Math.max(135, maxH90 - controlsReserve - verticalFlipClearance);
         const scanWidth = Math.max(220, Math.min(1040, maxW90, Math.floor(scanAvailH * lRatio)));
 
-        // Normal Mode width
         const normalAvailH = isShortLandscape
           ? Math.max(135, maxH90 - headerReserve - controlsReserve - verticalFlipClearance)
           : Math.max(165, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance);
@@ -1676,10 +1672,6 @@
         return state.lang === 'en' ? faceEN : faceBM;
       }
 
-      // 4-Way Spatial Logic (Normal Mode & Mod Imbas):
-      // - BM (Left & Above): right/down -> EN; left/up -> blocked
-      // - EN (Right & Below): left/up -> BM; right/down -> blocked
-      // - Photo (Middle): left/up -> BM; right/down -> EN
       function getAllowedTarget(currentView, dirKey) {
         if (currentView === 'bm') {
           return (dirKey === 'right' || dirKey === 'down') ? 'en' : null;
@@ -1687,22 +1679,18 @@
         if (currentView === 'en') {
           return (dirKey === 'left' || dirKey === 'up') ? 'bm' : null;
         }
-        // Photo / Gambar view
         if (dirKey === 'left' || dirKey === 'up') return 'bm';
         if (dirKey === 'right' || dirKey === 'down') return 'en';
         return null;
       }
 
-      // Maps directional intent to 3D rotation axis and sign:
-      // Right -> rotateY(+180), Left -> rotateY(-180), Down -> rotateX(-180), Up -> rotateX(+180)
       function getAxisAndSign(dirKey) {
         if (dirKey === 'right') return { axis: 'Y', sign: 1 };
         if (dirKey === 'left') return { axis: 'Y', sign: -1 };
         if (dirKey === 'down') return { axis: 'X', sign: -1 };
-        return { axis: 'X', sign: 1 }; // 'up'
+        return { axis: 'X', sign: 1 };
       }
 
-      // Maps viewport pointer/swipe deltas into the card's local frame (accounting for 90° rotated Scan Mode)
       function toCardLocalDelta(dx, dy) {
         if (state.isScanRotated) {
           return { x: dy, y: -dx };
@@ -1710,7 +1698,6 @@
         return { x: dx, y: dy };
       }
 
-      // Converts client coordinates to normalized [-1, 1] position on the card face
       function getNormalizedCardPoint(clientX, clientY) {
         const rect = cardStage.getBoundingClientRect();
         const cx = rect.left + rect.width * 0.5;
@@ -1743,7 +1730,6 @@
           ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Business Card'
           : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM';
 
-        // Vivid colour-matched top badge so it never blends (tenggelam) into the background
         if (statusPill) {
           statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
           statusPill.classList.toggle('crystal-teal-active', isPhoto);
@@ -1864,7 +1850,7 @@
 
         const rad = (Math.abs(phys.primaryDeg) * Math.PI) / 180;
         const flipClearanceZ = Math.sin(rad) * 28;
-        const gyroLiftZ = Math.min(14, Math.hypot(liveRx, liveRy) * 0.36);
+        const gyroLiftZ = Math.min(8, Math.hypot(liveRx, liveRy) * 0.24);
         const totalZ = phys.liftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
         const scale = phys.pressScale;
 
@@ -1874,23 +1860,23 @@
           `rotateX(${rotX.toFixed(2)}deg) ` +
           `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
 
-        const shadowX = clamp(-rotY * 1.85, -42, 42);
-        const shadowY = clamp(12 + rotX * 1.65 + totalZ * 0.35, -8, 48);
+        const shadowX = clamp(-rotY * 1.35, -28, 28);
+        const shadowY = clamp(12 + rotX * 1.20 + totalZ * 0.30, -4, 36);
         const edgeThin = Math.abs(Math.cos(rad));
         const shadowScaleX = (0.94 + totalZ * 0.0018) * (phys.axis === 'Y' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
         const shadowScaleY = (0.94 + totalZ * 0.0018) * (phys.axis === 'X' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
-        const shadowAlpha = clamp((0.36 + totalZ * 0.004) * (0.55 + 0.45 * edgeThin), 0.14, 0.58);
+        const shadowAlpha = clamp((0.36 + totalZ * 0.004) * (0.55 + 0.45 * edgeThin), 0.14, 0.56);
 
         cardShadow.style.transform =
           `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) ` +
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        const sheenShiftX = clamp(rotY * 1.85, -56, 56);
-        const sheenShiftY = clamp(-rotX * 1.65, -46, 46);
-        const tiltMagnitude = Math.min(1, Math.hypot(rotX, rotY) / 26);
-        const sheenOpacity = 0.22 + tiltMagnitude * 0.56;
-        const shadeOpacity = clamp((1 - edgeThin) * 0.55 + tiltMagnitude * 0.26, 0, 0.66);
+        const sheenShiftX = clamp(-rotY * 1.50, -40, 40);
+        const sheenShiftY = clamp(rotX * 1.35, -34, 34);
+        const tiltMagnitude = Math.min(1, Math.hypot(rotX, rotY) / 20);
+        const sheenOpacity = 0.20 + tiltMagnitude * 0.48;
+        const shadeOpacity = clamp((1 - edgeThin) * 0.52 + tiltMagnitude * 0.20, 0, 0.62);
 
         [phys.frontFace, phys.backFace].forEach((face) => {
           if (!face) return;
@@ -1907,7 +1893,7 @@
       }
 
       // =========================================================================
-      // CRITICALLY DAMPED 3D RIGID-BODY PHYSICS LOOP (ATOMIC REBASE — ZERO LAG)
+      // CRITICALLY DAMPED 3D RIGID-BODY PHYSICS LOOP + GIMBAL SELF-CENTERING
       // =========================================================================
       function startPhysicsLoop() {
         if (phys.rafId !== null) return;
@@ -1919,11 +1905,50 @@
         const dt = clamp((now - phys.lastTime) / 1000, 0.001, 0.032);
         phys.lastTime = now;
 
-        const tiltLerp = 1 - Math.exp(-14.5 * dt);
+        // 1) Mobile & Tablet Gyroscope Gimbal Self-Centering:
+        //    Low baseline drift while actively tilting for crisp response; engages smooth gimbal return
+        //    back to normal (0°, 0°) as soon as device rotation stops (ignoring stationary hand micro-tremor).
+        if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
+          if (now - tilt.lastGyroTime > 50) {
+            tilt.gyroSpeed *= Math.exp(-8.0 * dt);
+          }
+          const gyroIdleMs = now - tilt.lastActiveGyroMoveTime;
+          const rb = tilt.baseMat;
+          const cm = tilt.lastCurMat;
+          const trace =
+            rb[0] * cm[0] + rb[3] * cm[3] + rb[6] * cm[6] +
+            rb[1] * cm[1] + rb[4] * cm[4] + rb[7] * cm[7] +
+            rb[2] * cm[2] + rb[5] * cm[5] + rb[8] * cm[8];
+          const gimbalRate = trace < -0.2 ? 7.5 : (gyroIdleMs > 85 ? 3.0 : 0.55);
+          const matBlend = 1 - Math.exp(-gimbalRate * dt);
+          for (let i = 0; i < 9; i++) {
+            rb[i] += (cm[i] - rb[i]) * matBlend;
+          }
+          orthonormalizeMatrix(rb);
+          updateGyroTargetAngles();
+        } else if (!tilt.hasGyro && tilt.usingCursor) {
+          // 2) Desktop Full-Viewport Cursor Gimbal Self-Centering:
+          //    Activates automatically once cursor stops moving (>75ms) to glide smoothly back to normal (0°, 0°).
+          const cursorIdleMs = now - tilt.lastCursorMoveTime;
+          if (cursorIdleMs > 75) {
+            tilt.cursorEngage *= Math.exp(-3.0 * dt);
+            if (tilt.cursorEngage < 0.003) {
+              tilt.cursorEngage = 0;
+              tilt.targetRx = 0;
+              tilt.targetRy = 0;
+              tilt.usingCursor = false;
+            } else {
+              tilt.targetRx = tilt.cursorPosRx * tilt.cursorEngage;
+              tilt.targetRy = tilt.cursorPosRy * tilt.cursorEngage;
+            }
+          }
+        }
+
+        const tiltLerp = 1 - Math.exp(-13.5 * dt);
         tilt.curRx += (tilt.targetRx - tilt.curRx) * tiltLerp;
         tilt.curRy += (tilt.targetRy - tilt.curRy) * tiltLerp;
 
-        const inertiaDecay = Math.exp(-7.5 * dt);
+        const inertiaDecay = Math.exp(-8.0 * dt);
         tilt.inertiaRx *= inertiaDecay;
         tilt.inertiaRy *= inertiaDecay;
         tilt.inertiaZ *= inertiaDecay;
@@ -1985,6 +2010,19 @@
 
         applyCardTransform();
 
+        const gyroSettled = !tilt.hasGyro || (
+          (now - tilt.lastActiveGyroMoveTime) > 120 &&
+          Math.abs(tilt.targetRx) < 0.04 &&
+          Math.abs(tilt.targetRy) < 0.04 &&
+          Math.abs(tilt.curRx) < 0.04 &&
+          Math.abs(tilt.curRy) < 0.04
+        );
+        const cursorSettled = !tilt.usingCursor &&
+          Math.abs(tilt.targetRx - tilt.curRx) < 0.03 &&
+          Math.abs(tilt.targetRy - tilt.curRy) < 0.03 &&
+          Math.abs(tilt.curRx) < 0.03 &&
+          Math.abs(tilt.curRy) < 0.03;
+
         const isSettled =
           phys.mode === 'idle' &&
           !drag.active &&
@@ -1993,8 +2031,8 @@
           Math.abs(phys.offVel) < 0.1 &&
           Math.abs(phys.liftZ) < 0.05 &&
           Math.abs(phys.pressScale - 1) < 0.0005 &&
-          Math.abs(tilt.targetRx - tilt.curRx) < 0.03 &&
-          Math.abs(tilt.targetRy - tilt.curRy) < 0.03 &&
+          gyroSettled &&
+          (tilt.hasGyro || cursorSettled) &&
           Math.abs(tilt.inertiaRx) < 0.03 &&
           Math.abs(tilt.inertiaRy) < 0.03 &&
           Math.abs(tilt.inertiaZ) < 0.03;
@@ -2004,6 +2042,15 @@
           phys.offDeg = 0;
           phys.liftZ = 0;
           phys.pressScale = 1;
+          tilt.curRx = 0;
+          tilt.curRy = 0;
+          tilt.targetRx = 0;
+          tilt.targetRy = 0;
+          if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
+            for (let i = 0; i < 9; i++) {
+              tilt.baseMat[i] = tilt.lastCurMat[i];
+            }
+          }
           applyCardTransform();
           phys.rafId = null;
         } else {
@@ -2169,7 +2216,7 @@
 
       cardStage.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
-        if (e.isPrimary === false) return; // Ignore secondary pinch finger
+        if (e.isPrimary === false) return;
         requestGyroPermissionOnce();
         if (state.isScanMode && !wakeLockSentinel) {
           requestScreenWakeLock();
@@ -2190,14 +2237,21 @@
         drag.normX = pt.nx;
         drag.normY = pt.ny;
 
+        if (e.pointerType === 'mouse' && !tilt.hasGyro) {
+          tilt.cursorEngage = 0;
+          tilt.usingCursor = false;
+          tilt.targetRx = 0;
+          tilt.targetRy = 0;
+        }
+
         phys.mode = 'drag';
         phys.axis = 'Y';
         phys.primaryVel = 0;
         phys.offVel = 0;
         phys.targetOffDeg = -pt.ny * 4.5;
+        phys.primaryDeg = pt.nx * 4.5;
         phys.targetPressScale = 0.988;
         phys.targetLiftZ = -4;
-        phys.primaryDeg = pt.nx * 4.5;
 
         try {
           if (cardStage.setPointerCapture) cardStage.setPointerCapture(e.pointerId);
@@ -2269,6 +2323,11 @@
         if (!drag.active) return;
         drag.active = false;
         drag.pointerId = null;
+
+        if (e && e.pointerType === 'mouse') {
+          tilt.lastCursorX = e.clientX;
+          tilt.lastCursorY = e.clientY;
+        }
 
         if (wasCancelled) {
           phys.mode = 'rebound';
@@ -2367,10 +2426,8 @@
       });
 
       // =========================================================================
-      // GYROSCOPE, ACCELEROMETER & DESKTOP CURSOR PARALLAX
+      // GYROSCOPE, ACCELEROMETER & FULL-VIEWPORT DESKTOP CURSOR GIMBAL
       // =========================================================================
-      // Full 3D intrinsic Z-X'-Y'' rotation matrix so holding the phone upright (60°–85°)
-      // never loses left/right roll sensitivity to gimbal cos(beta) compression.
       function buildOrientationMatrix(alphaDeg, betaDeg, gammaDeg) {
         const a = ((alphaDeg || 0) * Math.PI) / 180;
         const b = ((betaDeg || 0) * Math.PI) / 180;
@@ -2388,21 +2445,30 @@
       }
 
       function orthonormalizeMatrix(m) {
-        // Normalize column 2 (screen Z normal)
         let c2x = m[2], c2y = m[5], c2z = m[8];
-        const len2 = Math.hypot(c2x, c2y, c2z) || 1;
+        const len2 = Math.hypot(c2x, c2y, c2z);
+        if (len2 < 1e-4) {
+          if (tilt.lastCurMat) {
+            for (let i = 0; i < 9; i++) m[i] = tilt.lastCurMat[i];
+          }
+          return;
+        }
         c2x /= len2; c2y /= len2; c2z /= len2;
 
-        // Orthogonalize column 0 against column 2
         let c0x = m[0], c0y = m[3], c0z = m[6];
         const dot02 = c0x * c2x + c0y * c2y + c0z * c2z;
         c0x -= dot02 * c2x;
         c0y -= dot02 * c2y;
         c0z -= dot02 * c2z;
-        const len0 = Math.hypot(c0x, c0y, c0z) || 1;
+        const len0 = Math.hypot(c0x, c0y, c0z);
+        if (len0 < 1e-4) {
+          if (tilt.lastCurMat) {
+            for (let i = 0; i < 9; i++) m[i] = tilt.lastCurMat[i];
+          }
+          return;
+        }
         c0x /= len0; c0y /= len0; c0z /= len0;
 
-        // Column 1 = Column 2 x Column 0 (right-handed basis)
         const c1x = c2y * c0z - c2z * c0y;
         const c1y = c2z * c0x - c2x * c0z;
         const c1z = c2x * c0y - c2y * c0x;
@@ -2412,42 +2478,17 @@
         m[6] = c0z; m[7] = c1z; m[8] = c2z;
       }
 
-      function handleDeviceOrientation(e) {
-        if (prefersReducedMotion()) return;
-        if (e.beta === null || e.gamma === null || Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return;
-
-        tilt.hasGyro = true;
-        const now = performance.now();
-        const dtGyro = tilt.lastGyroTime > 0 ? clamp((now - tilt.lastGyroTime) / 1000, 0.004, 0.1) : 0.016;
-        tilt.lastGyroTime = now;
-
-        const curMat = buildOrientationMatrix(e.alpha, e.beta, e.gamma);
-
-        if (!tilt.baseMat || tilt.baseGx === null) {
-          tilt.baseMat = curMat.slice();
-          tilt.baseGx = 1;
-          tilt.baseGy = 0;
-          tilt.baseGz = 0;
-        }
-
-        // Compute current screen normal inside the reference holding frame: n = R_base^T * z_cur
-        const zx = curMat[2], zy = curMat[5], zz = curMat[8];
+      function updateGyroTargetAngles() {
+        if (!tilt.baseMat || !tilt.lastCurMat) return;
         const rb = tilt.baseMat;
+        const curMat = tilt.lastCurMat;
+
+        const zx = curMat[2], zy = curMat[5], zz = curMat[8];
         const nx = rb[0] * zx + rb[3] * zy + rb[6] * zz;
         const ny = rb[1] * zx + rb[4] * zy + rb[7] * zz;
         const nz = rb[2] * zx + rb[5] * zy + rb[8] * zz;
 
-        // Very slow posture adaptation (~12s) so steep tilts stay visibly tilted instead of flattening out,
-        // with smooth catch-up only if the user turns >72° away (e.g. walking/turning across a room).
-        const driftRate = nz < 0.30 ? 2.0 : 0.085;
-        const blend = 1 - Math.exp(-driftRate * dtGyro);
-        for (let i = 0; i < 9; i++) {
-          rb[i] += (curMat[i] - rb[i]) * blend;
-        }
-        orthonormalizeMatrix(rb);
-
-        // True physical tilt angles in degrees across full holding range
-        const safeNz = Math.max(0.22, nz);
+        const safeNz = Math.max(0.28, nz);
         let dRoll = (Math.atan2(nx, safeNz) * 180) / Math.PI;
         let dPitch = (Math.atan2(-ny, safeNz) * 180) / Math.PI;
 
@@ -2471,11 +2512,51 @@
           dPitch = -dPitch;
         }
 
-        // Rich, unmistakable 3D response curve: 1.3x crisp gain up to ±33° (Y) and ±30° (X)
-        const MAX_RY = 33;
-        const MAX_RX = 30;
-        tilt.targetRy = MAX_RY * Math.tanh((dRoll * 1.30) / MAX_RY);
-        tilt.targetRx = MAX_RX * Math.tanh((-dPitch * 1.30) / MAX_RX);
+        const MAX_RY = 18.5;
+        const MAX_RX = 16.5;
+        tilt.targetRy = MAX_RY * Math.tanh((dRoll * 0.95) / MAX_RY);
+        tilt.targetRx = MAX_RX * Math.tanh((-dPitch * 0.95) / MAX_RX);
+      }
+
+      function handleDeviceOrientation(e) {
+        if (prefersReducedMotion()) return;
+        if (e.beta === null || e.gamma === null || Number.isNaN(e.beta) || Number.isNaN(e.gamma)) return;
+
+        tilt.hasGyro = true;
+        tilt.usingCursor = false;
+        const now = performance.now();
+        const dtGyro = tilt.lastGyroTime > 0 ? clamp((now - tilt.lastGyroTime) / 1000, 0.004, 0.25) : 0.016;
+        tilt.lastGyroTime = now;
+
+        const curMat = buildOrientationMatrix(e.alpha, e.beta, e.gamma);
+
+        if (!tilt.baseMat || !tilt.prevGyroMat || tilt.baseGx === null) {
+          tilt.baseMat = curMat.slice();
+          tilt.prevGyroMat = curMat.slice();
+          tilt.lastCurMat = curMat.slice();
+          tilt.lastActiveGyroMoveTime = now;
+          tilt.gyroSpeed = 0;
+          tilt.baseGx = 1;
+          tilt.baseGy = 0;
+          tilt.baseGz = 0;
+        } else {
+          // Measure true 3D angular speed (deg/s) to distinguish intentional tilt from stationary hand tremor
+          const pm = tilt.prevGyroMat;
+          const dotSum =
+            pm[0] * curMat[0] + pm[1] * curMat[1] + pm[2] * curMat[2] +
+            pm[3] * curMat[3] + pm[4] * curMat[4] + pm[5] * curMat[5] +
+            pm[6] * curMat[6] + pm[7] * curMat[7] + pm[8] * curMat[8];
+          const dThetaDeg = (Math.acos(clamp((dotSum - 1) * 0.5, -1, 1)) * 180) / Math.PI;
+          const instSpeed = dThetaDeg / dtGyro;
+          tilt.gyroSpeed = tilt.gyroSpeed * 0.55 + instSpeed * 0.45;
+          if (tilt.gyroSpeed > 6.5) {
+            tilt.lastActiveGyroMoveTime = now;
+          }
+          tilt.prevGyroMat = curMat;
+          tilt.lastCurMat = curMat;
+        }
+
+        updateGyroTargetAngles();
         startPhysicsLoop();
       }
 
@@ -2487,9 +2568,9 @@
         const ay = acc.y || 0;
         const az = acc.z || 0;
 
-        tilt.inertiaRy = clamp(tilt.inertiaRy - ax * 0.52, -9.5, 9.5);
-        tilt.inertiaRx = clamp(tilt.inertiaRx + ay * 0.48, -9.5, 9.5);
-        tilt.inertiaZ = clamp(tilt.inertiaZ + az * 0.75, -14, 14);
+        tilt.inertiaRy = clamp(tilt.inertiaRy - ax * 0.34, -5.5, 5.5);
+        tilt.inertiaRx = clamp(tilt.inertiaRx + ay * 0.32, -5.5, 5.5);
+        tilt.inertiaZ = clamp(tilt.inertiaZ + az * 0.48, -8, 8);
         if (Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25 || Math.abs(az) > 0.35) {
           startPhysicsLoop();
         }
@@ -2514,7 +2595,6 @@
                 if (perm === 'granted') bindSensorListeners();
               })
               .catch(() => {
-                // Allow retry on the next valid click/touchend gesture if iOS rejected pointerdown timing
                 tilt.permissionInFlight = false;
               });
           } else {
@@ -2527,7 +2607,9 @@
       }
 
       try {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+          bindSensorListeners();
+        } else if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
           const unlockIOSGyro = () => {
             requestGyroPermissionOnce();
             if (tilt.permissionRequested) {
@@ -2537,34 +2619,87 @@
           };
           window.addEventListener('click', unlockIOSGyro, true);
           window.addEventListener('touchend', unlockIOSGyro, true);
-        } else if (typeof DeviceOrientationEvent !== 'undefined') {
-          bindSensorListeners();
         }
       } catch (_) {}
 
-      window.addEventListener('pointermove', (e) => {
-        if (tilt.hasGyro || drag.active || e.pointerType !== 'mouse' || prefersReducedMotion()) return;
-        const w = Math.max(1, window.innerWidth);
-        const h = Math.max(1, window.innerHeight);
-        const nx = (e.clientX / w - 0.5) * 2;
-        const ny = (e.clientY / h - 0.5) * 2;
-        tilt.targetRy = clamp(nx * 13.5, -14, 14);
-        tilt.targetRx = clamp(-ny * 11.5, -12, 12);
+      // Full-Viewport Desktop Cursor Tilt + Gimbal Self-Centering Return:
+      // Moving near the card tilts gently toward the cursor; moving far from the card toward the screen
+      // borders produces the hardest balanced tilt (±18.5° Y / ±16.5° X). Whenever the cursor stops moving,
+      // stepPhysics() activates the gimbal to smoothly return the card back to flat normal (0°, 0°).
+      function updateDesktopViewportCursor(clientX, clientY) {
+        if (tilt.hasGyro || drag.active || prefersReducedMotion()) return;
+
+        let moveDist = 16;
+        if (tilt.lastCursorX !== null && tilt.lastCursorY !== null) {
+          moveDist = Math.hypot(clientX - tilt.lastCursorX, clientY - tilt.lastCursorY);
+          if (moveDist < 0.4) return;
+        }
+        tilt.lastCursorX = clientX;
+        tilt.lastCursorY = clientY;
+        tilt.lastCursorMoveTime = performance.now();
+
+        const rect = cardStage.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 768;
+
+        const maxReachX = Math.max(rect.width * 0.65, cx, vw - cx, 1);
+        const maxReachY = Math.max(rect.height * 0.65, cy, vh - cy, 1);
+
+        let vx, vy;
+        if (state.isScanRotated) {
+          vx = clamp((clientY - cy) / maxReachY, -1, 1);
+          vy = clamp(-(clientX - cx) / maxReachX, -1, 1);
+        } else {
+          vx = clamp((clientX - cx) / maxReachX, -1, 1);
+          vy = clamp((clientY - cy) / maxReachY, -1, 1);
+        }
+
+        const MAX_RY = 18.5;
+        const MAX_RX = 16.5;
+        tilt.cursorPosRy = vx * MAX_RY;
+        tilt.cursorPosRx = -vy * MAX_RX;
+        tilt.cursorEngage = clamp(tilt.cursorEngage + moveDist / 38, 0, 1);
+        tilt.usingCursor = true;
+
+        tilt.targetRy = tilt.cursorPosRy * tilt.cursorEngage;
+        tilt.targetRx = tilt.cursorPosRx * tilt.cursorEngage;
         startPhysicsLoop();
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || drag.active || tilt.hasGyro) return;
+        updateDesktopViewportCursor(e.clientX, e.clientY);
       }, { passive: true });
 
       document.addEventListener('mouseleave', () => {
-        if (!tilt.hasGyro) {
-          tilt.targetRx = 0;
-          tilt.targetRy = 0;
-          startPhysicsLoop();
-        }
-      });
+        if (tilt.hasGyro) return;
+        tilt.lastCursorMoveTime = 0;
+        startPhysicsLoop();
+      }, { passive: true });
+
+      window.addEventListener('blur', () => {
+        if (tilt.hasGyro) return;
+        tilt.lastCursorMoveTime = 0;
+        startPhysicsLoop();
+      }, { passive: true });
+
+      function resetGimbalBaseline() {
+        tilt.baseMat = null;
+        tilt.prevGyroMat = null;
+        tilt.lastCurMat = null;
+        tilt.baseGx = null;
+        tilt.baseGy = null;
+        tilt.baseGz = null;
+        tilt.cursorEngage = 0;
+        tilt.usingCursor = false;
+        tilt.targetRx = 0;
+        tilt.targetRy = 0;
+      }
 
       // =========================================================================
       // VIEW SWITCHER BUTTONS (DIRECTIONAL ORDER: [BM] <-> [Gambar/Photo] <-> [EN])
-      // Clicking the already-active tab (BM, Gambar/Photo, or EN) triggers only a
-      // subtle centre-press animation — flips happen strictly when choosing another tab.
       // =========================================================================
       const viewOrder = { bm: 0, photo: 1, en: 2 };
 
@@ -2617,9 +2752,7 @@
           }
         }
 
-        tilt.baseGx = null;
-        tilt.baseGy = null;
-        tilt.baseGz = null;
+        resetGimbalBaseline();
 
         scanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
         updateLabelsAndStyles();
@@ -2679,11 +2812,6 @@
         showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
       });
 
-      // External Link Handler:
-      // 1) iOS Home Screen Standalone PWA -> rewrite directly to native x-safari-https:// scheme (same OS app-handoff as tel:/mailto:)
-      //    so iPhone launches real Safari cleanly instead of getting stuck on the standalone loading bar.
-      // 2) Preview Iframe Sandbox -> try window.open with automatic copy-link fallback.
-      // 3) Regular Safari / Chrome / Android / Desktop -> native <a target="_blank">.
       function bindExternalLink(el, labelBM, labelEN) {
         if (!el) return;
         const originalHref = el.getAttribute('href');
@@ -2728,7 +2856,6 @@
       bindExternalLink(linktreeBtn, 'Linktree', 'Linktree');
       bindExternalLink(cvBtn, 'CV/Resume', 'CV/Resume');
 
-      // Native OS Share Sheet (AirDrop / WhatsApp / Telegram on Mobile, Copy Link fallback on Desktop)
       if (shareCardBtn) {
         shareCardBtn.addEventListener('click', async () => {
           const isEnglish = state.lang === 'en';
@@ -2761,7 +2888,6 @@
         });
       }
 
-      // In-Page Save-Card Sheet helpers (used only if a mobile in-app WebView blocks native file share/download)
       function openSaveCardModal(imgSrc, isEnglish) {
         if (!saveCardModal || !saveCardModalImg) return;
         saveCardModalImg.src = imgSrc;
@@ -2797,7 +2923,6 @@
         }
       });
 
-      // Fetch card artwork as a same-origin Blob (with offscreen Canvas fallback) so browsers never navigate to front.png/back.png
       async function fetchCardImageBlob(src, imgEl) {
         try {
           const response = await fetch(src, { cache: 'force-cache' });
@@ -2822,7 +2947,6 @@
         return null;
       }
 
-      // Zero-Navigation Card Download (BM or EN only; stays 100% on GitHub page on iOS, Android, In-App WebViews & Desktop)
       if (downloadCardBtn) {
         downloadCardBtn.addEventListener('click', async () => {
           if (state.view === 'photo') return;
@@ -2888,7 +3012,6 @@
         });
       }
 
-      // Smart Quick-Copy (Right-click on Desktop / Long-press on Mobile)
       function bindQuickCopy(el, copyValue, msgBM, msgEN) {
         if (!el) return;
         let holdTimer = null;
@@ -3089,9 +3212,7 @@
       window.addEventListener('load', () => scheduleScaleUpdate(true), { passive: true });
       window.addEventListener('resize', () => scheduleScaleUpdate(false), { passive: true });
       window.addEventListener('orientationchange', () => {
-        tilt.baseGx = null;
-        tilt.baseGy = null;
-        tilt.baseGz = null;
+        resetGimbalBaseline();
         scheduleScaleUpdate(true);
         setTimeout(() => scheduleScaleUpdate(true), 180);
       }, { passive: true });
