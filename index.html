@@ -1895,6 +1895,9 @@
       // =========================================================================
       // CRITICALLY DAMPED 3D RIGID-BODY PHYSICS LOOP + GIMBAL SELF-CENTERING
       // =========================================================================
+      const GIMBAL_IDLE_DELAY_MS = 50;
+      const GIMBAL_RETURN_RATE = 3.4;
+
       function startPhysicsLoop() {
         if (phys.rafId !== null) return;
         phys.lastTime = performance.now();
@@ -1906,11 +1909,10 @@
         phys.lastTime = now;
 
         // 1) Mobile & Tablet Gyroscope Gimbal Self-Centering:
-        //    Low baseline drift while actively tilting for crisp response; engages smooth gimbal return
-        //    back to normal (0°, 0°) as soon as device rotation stops (ignoring stationary hand micro-tremor).
+        //    Engages 50ms after device rotation stops and glides smoothly back to flat (0°, 0°).
         if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
-          if (now - tilt.lastGyroTime > 50) {
-            tilt.gyroSpeed *= Math.exp(-8.0 * dt);
+          if (now - tilt.lastGyroTime >= GIMBAL_IDLE_DELAY_MS) {
+            tilt.gyroSpeed *= Math.exp(-10.0 * dt);
           }
           const gyroIdleMs = now - tilt.lastActiveGyroMoveTime;
           const rb = tilt.baseMat;
@@ -1919,7 +1921,7 @@
             rb[0] * cm[0] + rb[3] * cm[3] + rb[6] * cm[6] +
             rb[1] * cm[1] + rb[4] * cm[4] + rb[7] * cm[7] +
             rb[2] * cm[2] + rb[5] * cm[5] + rb[8] * cm[8];
-          const gimbalRate = trace < -0.2 ? 7.5 : (gyroIdleMs > 85 ? 3.0 : 0.55);
+          const gimbalRate = trace < -0.2 ? 7.5 : (gyroIdleMs >= GIMBAL_IDLE_DELAY_MS ? GIMBAL_RETURN_RATE : 0.45);
           const matBlend = 1 - Math.exp(-gimbalRate * dt);
           for (let i = 0; i < 9; i++) {
             rb[i] += (cm[i] - rb[i]) * matBlend;
@@ -1928,10 +1930,10 @@
           updateGyroTargetAngles();
         } else if (!tilt.hasGyro && tilt.usingCursor) {
           // 2) Desktop Full-Viewport Cursor Gimbal Self-Centering:
-          //    Activates automatically once cursor stops moving (>75ms) to glide smoothly back to normal (0°, 0°).
+          //    Engages 50ms after cursor stops moving and glides smoothly back to flat (0°, 0°).
           const cursorIdleMs = now - tilt.lastCursorMoveTime;
-          if (cursorIdleMs > 75) {
-            tilt.cursorEngage *= Math.exp(-3.0 * dt);
+          if (cursorIdleMs >= GIMBAL_IDLE_DELAY_MS) {
+            tilt.cursorEngage *= Math.exp(-GIMBAL_RETURN_RATE * dt);
             if (tilt.cursorEngage < 0.003) {
               tilt.cursorEngage = 0;
               tilt.targetRx = 0;
@@ -2011,7 +2013,7 @@
         applyCardTransform();
 
         const gyroSettled = !tilt.hasGyro || (
-          (now - tilt.lastActiveGyroMoveTime) > 120 &&
+          (now - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS &&
           Math.abs(tilt.targetRx) < 0.04 &&
           Math.abs(tilt.targetRy) < 0.04 &&
           Math.abs(tilt.curRx) < 0.04 &&
@@ -2512,6 +2514,16 @@
           dPitch = -dPitch;
         }
 
+        // Smoothly taper sub-degree stationary hand micro-tremor during the 50ms return glide so it settles dead-flat
+        if ((performance.now() - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
+          const mag = Math.hypot(dRoll, dPitch);
+          if (mag < 1.2) {
+            const taper = (mag / 1.2) * (mag / 1.2);
+            dRoll *= taper;
+            dPitch *= taper;
+          }
+        }
+
         const MAX_RY = 18.5;
         const MAX_RX = 16.5;
         tilt.targetRy = MAX_RY * Math.tanh((dRoll * 0.95) / MAX_RY);
@@ -2540,7 +2552,7 @@
           tilt.baseGy = 0;
           tilt.baseGz = 0;
         } else {
-          // Measure true 3D angular speed (deg/s) to distinguish intentional tilt from stationary hand tremor
+          // Fast stop-detection filter so the 50ms gimbal timer starts immediately when device rotation halts
           const pm = tilt.prevGyroMat;
           const dotSum =
             pm[0] * curMat[0] + pm[1] * curMat[1] + pm[2] * curMat[2] +
@@ -2548,8 +2560,9 @@
             pm[6] * curMat[6] + pm[7] * curMat[7] + pm[8] * curMat[8];
           const dThetaDeg = (Math.acos(clamp((dotSum - 1) * 0.5, -1, 1)) * 180) / Math.PI;
           const instSpeed = dThetaDeg / dtGyro;
-          tilt.gyroSpeed = tilt.gyroSpeed * 0.55 + instSpeed * 0.45;
-          if (tilt.gyroSpeed > 6.5) {
+          const speedBlend = instSpeed < tilt.gyroSpeed ? 0.78 : 0.55;
+          tilt.gyroSpeed += (instSpeed - tilt.gyroSpeed) * speedBlend;
+          if (instSpeed > 6.5 && tilt.gyroSpeed > 6.0) {
             tilt.lastActiveGyroMoveTime = now;
           }
           tilt.prevGyroMat = curMat;
@@ -2564,14 +2577,17 @@
         if (prefersReducedMotion()) return;
         const acc = e.acceleration;
         if (!acc) return;
-        const ax = acc.x || 0;
-        const ay = acc.y || 0;
-        const az = acc.z || 0;
+        const rawAx = acc.x || 0;
+        const rawAy = acc.y || 0;
+        const rawAz = acc.z || 0;
+        const ax = Math.abs(rawAx) > 0.20 ? rawAx : 0;
+        const ay = Math.abs(rawAy) > 0.20 ? rawAy : 0;
+        const az = Math.abs(rawAz) > 0.25 ? rawAz : 0;
 
         tilt.inertiaRy = clamp(tilt.inertiaRy - ax * 0.34, -5.5, 5.5);
         tilt.inertiaRx = clamp(tilt.inertiaRx + ay * 0.32, -5.5, 5.5);
         tilt.inertiaZ = clamp(tilt.inertiaZ + az * 0.48, -8, 8);
-        if (Math.abs(ax) > 0.25 || Math.abs(ay) > 0.25 || Math.abs(az) > 0.35) {
+        if (ax !== 0 || ay !== 0 || az !== 0) {
           startPhysicsLoop();
         }
       }
