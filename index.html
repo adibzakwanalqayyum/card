@@ -1138,6 +1138,38 @@
     </div>
   </main>
 
+  <!-- In-Page Translucent Crystal Save-Card Sheet (Fallback for Mobile In-App WebViews so Users Never Leave GitHub) -->
+  <div
+    id="saveCardModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="saveCardModalTitle"
+  >
+    <div class="crystal-dock w-full max-w-md p-3.5 rounded-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="saveCardModalTitle" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+          Simpan Kad Nama
+        </h2>
+        <button
+          id="saveCardModalClose"
+          type="button"
+          class="crystal-btn crystal-clear px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer"
+        >
+          <span id="saveCardModalCloseLabel">Tutup</span>
+        </button>
+      </div>
+      <img
+        id="saveCardModalImg"
+        alt="Pratonton Kad Nama UiTM"
+        class="w-full h-auto rounded-[6px] shadow-md select-auto"
+      />
+      <p id="saveCardModalHint" class="text-[11px] sm:text-xs text-center text-slate-600 dark:text-slate-300 leading-relaxed">
+        Tekan lama pada gambar kad di atas untuk menyimpannya ke galeri telefon anda.
+      </p>
+    </div>
+  </div>
+
   <!-- Toast Notification Banner (No alert() used) -->
   <div
     id="toastBanner"
@@ -1189,6 +1221,13 @@
       const emailBtn = document.getElementById('emailBtn');
       const downloadCardBtn = document.getElementById('downloadCardBtn');
       const toastBanner = document.getElementById('toastBanner');
+
+      const saveCardModal = document.getElementById('saveCardModal');
+      const saveCardModalImg = document.getElementById('saveCardModalImg');
+      const saveCardModalTitle = document.getElementById('saveCardModalTitle');
+      const saveCardModalHint = document.getElementById('saveCardModalHint');
+      const saveCardModalClose = document.getElementById('saveCardModalClose');
+      const saveCardModalCloseLabel = document.getElementById('saveCardModalCloseLabel');
 
       const langNodes = Array.from(document.querySelectorAll('[data-lang]'));
       const statusNodes = Array.from(document.querySelectorAll('[data-status]'));
@@ -1377,6 +1416,13 @@
             !window.isSecureContext ||
             window.location.protocol !== 'https:' ||
             !('caches' in window)
+          ) {
+            return;
+          }
+          caches.open('uitm-card-v1').then((cache) => cache.add(url)).catch(() => {});
+        } catch (_) {}
+      }
+
       // Encode lightweight Caller-ID portrait for vCard 3.0 PHOTO field (RFC 2426 line-folded for iOS/Android)
       function buildEmbeddedVCardPhotoField() {
         if (!state.photoLoaded || !photoImg || !photoImg.naturalWidth || !photoImg.naturalHeight) {
@@ -2460,7 +2506,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
 
         showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
       });
@@ -2494,27 +2540,168 @@
 
       bindExternalLink(linktreeBtn, 'Linktree', 'Linktree');
       bindExternalLink(cvBtn, 'CV/Resume', 'CV/Resume');
+
+      // Native OS Share Sheet (AirDrop / WhatsApp / Telegram on Mobile, Copy Link fallback on Desktop)
+      if (shareCardBtn) {
+        shareCardBtn.addEventListener('click', async () => {
           const isEnglish = state.lang === 'en';
-          const activeSrc = state.view === 'en' ? state.backSrc : state.frontSrc;
-          const downloadName = state.view === 'en'
+          const baseUrl = 'https://adibzakwanalqayyum.github.io/card/';
+          const shareUrl = state.view === 'photo'
+            ? `${baseUrl}?view=photo${isEnglish ? '&lang=en' : ''}`
+            : (isEnglish ? `${baseUrl}?lang=en` : baseUrl);
+          const shareData = {
+            title: isEnglish
+              ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Card'
+              : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM',
+            text: isEnglish
+              ? 'Lecturer, Academy of Language Studies, Universiti Teknologi MARA (UiTM)'
+              : 'Pensyarah, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)',
+            url: shareUrl
+          };
+
+          if (navigator.share && typeof navigator.share === 'function') {
+            try {
+              await navigator.share(shareData);
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+
+          copyTextToClipboard(shareUrl);
+          triggerHaptic(6);
+          showToast(isEnglish ? 'Card link copied' : 'Pautan kad telah disalin');
+        });
+      }
+
+      // In-Page Save-Card Sheet helpers (used only if a mobile in-app WebView blocks native file share/download)
+      function openSaveCardModal(imgSrc, isEnglish) {
+        if (!saveCardModal || !saveCardModalImg) return;
+        saveCardModalImg.src = imgSrc;
+        if (saveCardModalTitle) {
+          saveCardModalTitle.textContent = isEnglish ? 'Save Business Card' : 'Simpan Kad Nama';
+        }
+        if (saveCardModalCloseLabel) {
+          saveCardModalCloseLabel.textContent = isEnglish ? 'Close' : 'Tutup';
+        }
+        if (saveCardModalHint) {
+          saveCardModalHint.textContent = isEnglish
+            ? 'Press and hold the card image above to save it to your phone gallery.'
+            : 'Tekan lama pada gambar kad di atas untuk menyimpannya ke galeri telefon anda.';
+        }
+        saveCardModal.classList.remove('hidden');
+      }
+
+      function closeSaveCardModal() {
+        if (saveCardModal) saveCardModal.classList.add('hidden');
+      }
+
+      if (saveCardModalClose) {
+        saveCardModalClose.addEventListener('click', closeSaveCardModal);
+      }
+      if (saveCardModal) {
+        saveCardModal.addEventListener('click', (e) => {
+          if (e.target === saveCardModal) closeSaveCardModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && saveCardModal && !saveCardModal.classList.contains('hidden')) {
+          closeSaveCardModal();
+        }
+      });
+
+      // Fetch card artwork as a same-origin Blob (with offscreen Canvas fallback) so browsers never navigate to front.png/back.png
+      async function fetchCardImageBlob(src, imgEl) {
+        try {
+          const response = await fetch(src, { cache: 'force-cache' });
+          if (response.ok) {
+            const blob = await response.blob();
+            if (blob && blob.size > 0) return blob;
+          }
+        } catch (_) {}
+
+        if (imgEl && imgEl.naturalWidth && imgEl.naturalHeight) {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = imgEl.naturalWidth;
+            canvas.height = imgEl.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(imgEl, 0, 0);
+              return await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      // Zero-Navigation Card Download (BM or EN only; stays 100% on GitHub page on iOS, Android, In-App WebViews & Desktop)
+      if (downloadCardBtn) {
+        downloadCardBtn.addEventListener('click', async () => {
+          if (state.view === 'photo') return;
+          const isEnglish = state.lang === 'en';
+          const isENCard = state.view === 'en';
+          const activeSrc = isENCard ? state.backSrc : state.frontSrc;
+          const activeImgEl = isENCard ? backImg : frontImg;
+          const downloadName = isENCard
             ? 'Adib_Zakwan_UiTM_Card_EN.png'
             : 'Adib_Zakwan_UiTM_Card_BM.png';
 
-          if (activeSrc) {
-            const link = document.createElement('a');
-            link.href = activeSrc;
-            link.download = downloadName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast(isEnglish ? 'Downloading English card...' : 'Memuat turun kad bahasa Melayu...');
-          } else {
+          if (!activeSrc) {
             showToast(
               isEnglish
                 ? 'Upload front.png & back.png to GitHub to enable card download'
                 : 'Muat naik front.png dan back.png ke GitHub untuk memuat turun kad'
             );
+            return;
           }
+
+          const ua = navigator.userAgent || '';
+          const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          const isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Telegram|LinkedInApp|Twitter|Snapchat|TikTok|\bwv\b/i.test(ua);
+
+          const blob = await fetchCardImageBlob(activeSrc, activeImgEl);
+
+          // 1. iOS / iPadOS & Mobile In-App WebViews: Use native OS Share/Save Image sheet so user never leaves the GitHub page
+          if (blob && (isIOS || isInAppBrowser)) {
+            try {
+              const file = new File([blob], downloadName, { type: blob.type || 'image/png' });
+              if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  files: [file],
+                  title: isENCard
+                    ? 'Adib Zakwan UiTM Business Card (English)'
+                    : 'Kad Nama UiTM Adib Zakwan (Bahasa Melayu)'
+                });
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+
+            // If inside a restricted WebView (e.g. WhatsApp/Telegram) that blocks file share, show clean in-page Save Sheet instead of navigating away
+            openSaveCardModal(activeSrc, isEnglish);
+            return;
+          }
+
+          // 2. Android Chrome/Firefox & Desktop: Silent same-origin Blob download (never opens an inline document viewer)
+          if (blob) {
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = downloadName;
+            link.rel = 'noopener';
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+            showToast(isEnglish ? 'English card downloaded' : 'Kad bahasa Melayu telah dimuat turun');
+            return;
+          }
+
+          // Final fallback if Blob could not be created
+          openSaveCardModal(activeSrc, isEnglish);
         });
       }
 
