@@ -312,9 +312,10 @@
       height: 100%;
       border-radius: var(--card-radius);
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.94);
+      background: #FFFFFF;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      will-change: transform;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -371,13 +372,13 @@
       pointer-events: none;
       background: linear-gradient(
         118deg,
-        rgba(255, 255, 255, 0) 31%,
-        rgba(255, 255, 255, 0.32) 48%,
-        rgba(255, 255, 255, 0.07) 56%,
-        rgba(255, 255, 255, 0) 69%
+        rgba(255, 255, 255, 0) 32%,
+        rgba(255, 255, 255, 0.26) 48%,
+        rgba(255, 255, 255, 0.06) 56%,
+        rgba(255, 255, 255, 0) 68%
       );
       transform: translate3d(0%, 0%, 0);
-      opacity: 0.42;
+      opacity: 0;
       z-index: 3;
     }
 
@@ -386,7 +387,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 32%, rgba(15, 23, 42, 0.30) 100%);
+      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 36%, rgba(15, 23, 42, 0.24) 100%);
       opacity: 0;
       z-index: 2;
     }
@@ -1285,6 +1286,15 @@
       const faceEN = document.getElementById('faceEN');
       const facePhoto = document.getElementById('facePhoto');
       const allFaces = [faceBM, faceEN, facePhoto];
+      const faceLayers = new Map(
+        allFaces.filter(Boolean).map((face) => [
+          face,
+          {
+            sheen: face.querySelector('.card-sheen'),
+            shade: face.querySelector('.card-shade')
+          }
+        ])
+      );
 
       const frontImg = document.getElementById('frontImg');
       const backImg = document.getElementById('backImg');
@@ -1379,11 +1389,13 @@
         lastCurMat: null,
         lastGyroTime: 0,
         lastActiveGyroMoveTime: 0,
+        isGyroMoving: false,
         gyroSpeed: 0,
         baseGx: null,
         baseGy: null,
         baseGz: null,
         usingCursor: false,
+        cursorMovedThisFrame: false,
         cursorPosRx: 0,
         cursorPosRy: 0,
         cursorEngage: 0,
@@ -1721,14 +1733,39 @@
       // =========================================================================
       // UI LABELS & TRANSLUCENT CRYSTAL STYLES
       // =========================================================================
+      let metaSyncTimer = null;
+
+      function scheduleDocumentMetaSync(isEnglish) {
+        if (metaSyncTimer) clearTimeout(metaSyncTimer);
+        const applyMeta = () => {
+          metaSyncTimer = null;
+          if (phys.mode === 'flip' || drag.active) {
+            metaSyncTimer = setTimeout(applyMeta, 120);
+            return;
+          }
+          const targetLang = isEnglish ? 'en-GB' : 'ms';
+          const targetTitle = isEnglish
+            ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Business Card'
+            : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM';
+          if (document.documentElement.lang !== targetLang) {
+            document.documentElement.lang = targetLang;
+          }
+          if (document.title !== targetTitle) {
+            document.title = targetTitle;
+          }
+        };
+        if (phys.mode === 'flip' || drag.active) {
+          metaSyncTimer = setTimeout(applyMeta, 160);
+        } else {
+          applyMeta();
+        }
+      }
+
       function updateLabelsAndStyles() {
         const isPhoto = state.view === 'photo';
         const isEnglish = state.lang === 'en';
 
-        document.documentElement.lang = isEnglish ? 'en-GB' : 'ms';
-        document.title = isEnglish
-          ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Business Card'
-          : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM';
+        scheduleDocumentMetaSync(isEnglish);
 
         if (statusPill) {
           statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -1804,90 +1841,97 @@
       // =========================================================================
       // PURE-GPU 3D FACE MOUNTING & TRANSFORM PIPELINE (ZERO MID-FLIP LAG)
       // =========================================================================
-      function syncFaceTransforms(forceImmediate) {
+      function syncFaceTransforms() {
         const backAxisTransform = phys.axis === 'X' ? 'rotateX(180deg)' : 'rotateY(180deg)';
         allFaces.forEach((face) => {
           if (!face) return;
           if (face === phys.frontFace) {
             face.style.transform = `translateZ(${CARD_HALF_Z}px)`;
-            face.style.opacity = '1';
+            face.style.visibility = 'visible';
             face.style.pointerEvents = 'auto';
-            face.style.zIndex = '2';
           } else if (face === phys.backFace) {
             face.style.transform = `${backAxisTransform} translateZ(${CARD_HALF_Z}px)`;
-            face.style.opacity = '1';
+            face.style.visibility = 'visible';
             face.style.pointerEvents = 'none';
-            face.style.zIndex = '1';
           } else {
             face.style.transform = `translateZ(0px)`;
-            face.style.opacity = '0';
+            face.style.visibility = 'hidden';
             face.style.pointerEvents = 'none';
-            face.style.zIndex = '0';
           }
         });
-        if (forceImmediate) {
-          void cardInner.offsetWidth;
-        }
       }
 
       function applyCardTransform() {
+        const rad = (phys.primaryDeg * Math.PI) / 180;
+        const absRad = Math.abs(rad);
+        const edgeThin = Math.abs(Math.cos(absRad));
+
+        // Smoothly attenuate tilt only at the razor-thin 90° midpoint and return seamlessly to 1.0 at both 0° and 180°
         const gyroFactor = (phys.mode === 'flip' || drag.active)
-          ? clamp(1 - Math.abs(phys.primaryDeg) / 70, 0, 1)
+          ? (0.35 + 0.65 * edgeThin * edgeThin)
           : 1;
 
         const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor;
         const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor;
 
-        let rotX = liveRx;
-        let rotY = liveRy;
-        if (phys.axis === 'Y') {
-          rotY += phys.primaryDeg;
-          rotX += phys.offDeg;
-        } else {
-          rotX += phys.primaryDeg;
-          rotY += phys.offDeg;
-        }
+        const flipRotY = phys.axis === 'Y' ? phys.primaryDeg : phys.offDeg;
+        const flipRotX = phys.axis === 'X' ? phys.primaryDeg : phys.offDeg;
 
-        const rad = (Math.abs(phys.primaryDeg) * Math.PI) / 180;
-        const flipClearanceZ = Math.sin(rad) * 28;
+        const flipArch = Math.sin(absRad);
+        const flipSweep = Math.sin(2 * rad);
+        const flipClearanceZ = flipArch * 26;
+
+        // Effective visual angle of whichever face is facing the viewer (0° at both 0° and ±180° — zero snap on settle)
+        const visualTiltX = liveRx + (phys.axis === 'X' ? flipSweep * 12 : phys.offDeg);
+        const visualTiltY = liveRy + (phys.axis === 'Y' ? flipSweep * 13 : phys.offDeg);
+
         const gyroLiftZ = Math.min(8, Math.hypot(liveRx, liveRy) * 0.24);
         const totalZ = phys.liftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
         const scale = phys.pressScale;
 
+        // Apply viewer-space tilt before local card flip so 180° backFace and 0° frontFace matrices match identically
         cardInner.style.transform =
           `translate3d(0px, 0px, ${totalZ.toFixed(2)}px) ` +
-          `rotateY(${rotY.toFixed(2)}deg) ` +
-          `rotateX(${rotX.toFixed(2)}deg) ` +
+          `rotateY(${liveRy.toFixed(2)}deg) ` +
+          `rotateX(${liveRx.toFixed(2)}deg) ` +
+          `rotateY(${flipRotY.toFixed(2)}deg) ` +
+          `rotateX(${flipRotX.toFixed(2)}deg) ` +
           `scale3d(${scale.toFixed(4)}, ${scale.toFixed(4)}, 1)`;
 
-        const shadowX = clamp(-rotY * 1.35, -28, 28);
-        const shadowY = clamp(12 + rotX * 1.20 + totalZ * 0.30, -4, 36);
-        const edgeThin = Math.abs(Math.cos(rad));
+        const shadowX = clamp(-visualTiltY * 1.35, -28, 28);
+        const shadowY = clamp(12 + visualTiltX * 1.20 + totalZ * 0.28, -4, 36);
         const shadowScaleX = (0.94 + totalZ * 0.0018) * (phys.axis === 'Y' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
         const shadowScaleY = (0.94 + totalZ * 0.0018) * (phys.axis === 'X' ? (0.42 + 0.58 * edgeThin) : 1) * scale;
-        const shadowAlpha = clamp((0.36 + totalZ * 0.004) * (0.55 + 0.45 * edgeThin), 0.14, 0.56);
+        const shadowAlpha = clamp((0.36 + totalZ * 0.0035) * (0.58 + 0.42 * edgeThin), 0.14, 0.54);
 
         cardShadow.style.transform =
           `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) ` +
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        const sheenShiftX = clamp(-rotY * 1.50, -40, 40);
-        const sheenShiftY = clamp(rotX * 1.35, -34, 34);
-        const tiltMagnitude = Math.min(1, Math.hypot(rotX, rotY) / 20);
-        const sheenOpacity = 0.20 + tiltMagnitude * 0.48;
-        const shadeOpacity = clamp((1 - edgeThin) * 0.52 + tiltMagnitude * 0.20, 0, 0.62);
+        const baseSheenX = clamp(-visualTiltY * 1.45, -36, 36);
+        const baseSheenY = clamp(visualTiltX * 1.30, -32, 32);
+        const tiltMagnitude = Math.min(1, Math.hypot(visualTiltX, visualTiltY) / 20);
+        const sheenOpacity = tiltMagnitude * 0.34;
+        const shadeOpacity = clamp((1 - edgeThin) * 0.14 + tiltMagnitude * 0.08, 0, 0.22);
 
-        [phys.frontFace, phys.backFace].forEach((face) => {
-          if (!face) return;
-          const sheen = face.querySelector('.card-sheen');
-          const shade = face.querySelector('.card-shade');
-          if (sheen) {
-            sheen.style.transform = `translate3d(${sheenShiftX.toFixed(1)}%, ${sheenShiftY.toFixed(1)}%, 0)`;
-            sheen.style.opacity = sheenOpacity.toFixed(3);
+        allFaces.forEach((face) => {
+          const layers = faceLayers.get(face);
+          if (!layers) return;
+          if (face !== phys.frontFace && face !== phys.backFace) {
+            if (layers.sheen) layers.sheen.style.opacity = '0';
+            if (layers.shade) layers.shade.style.opacity = '0';
+            return;
           }
-          if (shade) {
-            shade.style.opacity = shadeOpacity.toFixed(3);
+          const isBack = face === phys.backFace;
+          const faceSheenX = (isBack && phys.axis === 'Y') ? -baseSheenX : baseSheenX;
+          const faceSheenY = (isBack && phys.axis === 'X') ? -baseSheenY : baseSheenY;
+          if (layers.sheen) {
+            layers.sheen.style.transform = `translate3d(${faceSheenX.toFixed(1)}%, ${faceSheenY.toFixed(1)}%, 0)`;
+            layers.sheen.style.opacity = sheenOpacity.toFixed(3);
+          }
+          if (layers.shade) {
+            layers.shade.style.opacity = shadeOpacity.toFixed(3);
           }
         });
       }
@@ -1895,7 +1939,7 @@
       // =========================================================================
       // CRITICALLY DAMPED 3D RIGID-BODY PHYSICS LOOP + GIMBAL SELF-CENTERING
       // =========================================================================
-      const GIMBAL_IDLE_DELAY_MS = 50;
+      const GIMBAL_IDLE_DELAY_MS = 0;
       const GIMBAL_RETURN_RATE = 3.4;
 
       function startPhysicsLoop() {
@@ -1909,19 +1953,20 @@
         phys.lastTime = now;
 
         // 1) Mobile & Tablet Gyroscope Gimbal Self-Centering:
-        //    Engages 50ms after device rotation stops and glides smoothly back to flat (0°, 0°).
+        //    Engages immediately (0ms delay) as soon as device rotation stops and glides smoothly back to flat (0°, 0°).
         if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
-          if (now - tilt.lastGyroTime >= GIMBAL_IDLE_DELAY_MS) {
+          if ((now - tilt.lastGyroTime) > 24) {
             tilt.gyroSpeed *= Math.exp(-10.0 * dt);
+            tilt.isGyroMoving = false;
           }
-          const gyroIdleMs = now - tilt.lastActiveGyroMoveTime;
+          const gyroIdle = !tilt.isGyroMoving && (now - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS;
           const rb = tilt.baseMat;
           const cm = tilt.lastCurMat;
           const trace =
             rb[0] * cm[0] + rb[3] * cm[3] + rb[6] * cm[6] +
             rb[1] * cm[1] + rb[4] * cm[4] + rb[7] * cm[7] +
             rb[2] * cm[2] + rb[5] * cm[5] + rb[8] * cm[8];
-          const gimbalRate = trace < -0.2 ? 7.5 : (gyroIdleMs >= GIMBAL_IDLE_DELAY_MS ? GIMBAL_RETURN_RATE : 0.45);
+          const gimbalRate = trace < -0.2 ? 7.5 : (gyroIdle ? GIMBAL_RETURN_RATE : 0.45);
           const matBlend = 1 - Math.exp(-gimbalRate * dt);
           for (let i = 0; i < 9; i++) {
             rb[i] += (cm[i] - rb[i]) * matBlend;
@@ -1930,9 +1975,10 @@
           updateGyroTargetAngles();
         } else if (!tilt.hasGyro && tilt.usingCursor) {
           // 2) Desktop Full-Viewport Cursor Gimbal Self-Centering:
-          //    Engages 50ms after cursor stops moving and glides smoothly back to flat (0°, 0°).
-          const cursorIdleMs = now - tilt.lastCursorMoveTime;
-          if (cursorIdleMs >= GIMBAL_IDLE_DELAY_MS) {
+          //    Engages immediately (0ms delay) on the very first frame cursor movement stops and glides smoothly back to flat (0°, 0°).
+          if (tilt.cursorMovedThisFrame) {
+            tilt.cursorMovedThisFrame = false;
+          } else if ((now - tilt.lastCursorMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
             tilt.cursorEngage *= Math.exp(-GIMBAL_RETURN_RATE * dt);
             if (tilt.cursorEngage < 0.003) {
               tilt.cursorEngage = 0;
@@ -2013,6 +2059,7 @@
         applyCardTransform();
 
         const gyroSettled = !tilt.hasGyro || (
+          !tilt.isGyroMoving &&
           (now - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS &&
           Math.abs(tilt.targetRx) < 0.04 &&
           Math.abs(tilt.targetRy) < 0.04 &&
@@ -2509,13 +2556,10 @@
           const tmp = dRoll;
           dRoll = -dPitch;
           dPitch = tmp;
-        } else if (screenAngle === 180) {
-          dRoll = -dRoll;
-          dPitch = -dPitch;
         }
 
-        // Smoothly taper sub-degree stationary hand micro-tremor during the 50ms return glide so it settles dead-flat
-        if ((performance.now() - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
+        // Smoothly taper sub-degree stationary hand micro-tremor during the 0ms return glide so it settles dead-flat
+        if (!tilt.isGyroMoving && (performance.now() - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
           const mag = Math.hypot(dRoll, dPitch);
           if (mag < 1.2) {
             const taper = (mag / 1.2) * (mag / 1.2);
@@ -2547,12 +2591,13 @@
           tilt.prevGyroMat = curMat.slice();
           tilt.lastCurMat = curMat.slice();
           tilt.lastActiveGyroMoveTime = now;
+          tilt.isGyroMoving = false;
           tilt.gyroSpeed = 0;
           tilt.baseGx = 1;
           tilt.baseGy = 0;
           tilt.baseGz = 0;
         } else {
-          // Fast stop-detection filter so the 50ms gimbal timer starts immediately when device rotation halts
+          // Fast stop-detection filter so the 0ms gimbal return engages immediately when device rotation halts
           const pm = tilt.prevGyroMat;
           const dotSum =
             pm[0] * curMat[0] + pm[1] * curMat[1] + pm[2] * curMat[2] +
@@ -2563,7 +2608,10 @@
           const speedBlend = instSpeed < tilt.gyroSpeed ? 0.78 : 0.55;
           tilt.gyroSpeed += (instSpeed - tilt.gyroSpeed) * speedBlend;
           if (instSpeed > 6.5 && tilt.gyroSpeed > 6.0) {
+            tilt.isGyroMoving = true;
             tilt.lastActiveGyroMoveTime = now;
+          } else {
+            tilt.isGyroMoving = false;
           }
           tilt.prevGyroMat = curMat;
           tilt.lastCurMat = curMat;
@@ -2638,10 +2686,10 @@
         }
       } catch (_) {}
 
-      // Full-Viewport Desktop Cursor Tilt + Gimbal Self-Centering Return:
+      // Full-Viewport Desktop Cursor Tilt + 0ms Gimbal Self-Centering Return:
       // Moving near the card tilts gently toward the cursor; moving far from the card toward the screen
-      // borders produces the hardest balanced tilt (±18.5° Y / ±16.5° X). Whenever the cursor stops moving,
-      // stepPhysics() activates the gimbal to smoothly return the card back to flat normal (0°, 0°).
+      // borders produces the hardest balanced tilt (±18.5° Y / ±16.5° X). The exact frame the cursor stops,
+      // stepPhysics() engages the gimbal (0ms delay) to smoothly return the card back to flat normal (0°, 0°).
       function updateDesktopViewportCursor(clientX, clientY) {
         if (tilt.hasGyro || drag.active || prefersReducedMotion()) return;
 
@@ -2653,6 +2701,7 @@
         tilt.lastCursorX = clientX;
         tilt.lastCursorY = clientY;
         tilt.lastCursorMoveTime = performance.now();
+        tilt.cursorMovedThisFrame = true;
 
         const rect = cardStage.getBoundingClientRect();
         const cx = rect.left + rect.width * 0.5;
@@ -2676,7 +2725,7 @@
         const MAX_RX = 16.5;
         tilt.cursorPosRy = vx * MAX_RY;
         tilt.cursorPosRx = -vy * MAX_RX;
-        tilt.cursorEngage = clamp(tilt.cursorEngage + moveDist / 38, 0, 1);
+        tilt.cursorEngage = clamp(tilt.cursorEngage + moveDist / 34, 0, 1);
         tilt.usingCursor = true;
 
         tilt.targetRy = tilt.cursorPosRy * tilt.cursorEngage;
@@ -2691,12 +2740,14 @@
 
       document.addEventListener('mouseleave', () => {
         if (tilt.hasGyro) return;
+        tilt.cursorMovedThisFrame = false;
         tilt.lastCursorMoveTime = 0;
         startPhysicsLoop();
       }, { passive: true });
 
       window.addEventListener('blur', () => {
         if (tilt.hasGyro) return;
+        tilt.cursorMovedThisFrame = false;
         tilt.lastCursorMoveTime = 0;
         startPhysicsLoop();
       }, { passive: true });
@@ -2705,9 +2756,11 @@
         tilt.baseMat = null;
         tilt.prevGyroMat = null;
         tilt.lastCurMat = null;
+        tilt.isGyroMoving = false;
         tilt.baseGx = null;
         tilt.baseGy = null;
         tilt.baseGz = null;
+        tilt.cursorMovedThisFrame = false;
         tilt.cursorEngage = 0;
         tilt.usingCursor = false;
         tilt.targetRx = 0;
