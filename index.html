@@ -780,7 +780,9 @@
 
     #saveCardModal .crystal-dock,
     #contactChoiceModal .crystal-dock,
-    #chatChoiceModal .crystal-dock {
+    #chatChoiceModal .crystal-dock,
+    #emailChoiceModal .crystal-dock,
+    #officialBioModal .crystal-dock {
       background-color: #FAF9F6;
       box-shadow:
         inset 0 0 0 1px rgba(32, 52, 106, 0.18),
@@ -807,7 +809,9 @@
     .crystal-clear,
     .crystal-linktree,
     .crystal-amber,
-    .crystal-telegram {
+    .crystal-telegram,
+    .crystal-gmail,
+    .crystal-outlook {
       background-color: #FFFFFF;
       background-image: none;
       color: #1E293B;
@@ -819,7 +823,9 @@
     .crystal-clear svg,
     .crystal-linktree svg,
     .crystal-amber svg,
-    .crystal-telegram svg {
+    .crystal-telegram svg,
+    .crystal-gmail svg,
+    .crystal-outlook svg {
       color: #334155;
       transition: color 0.16s ease;
     }
@@ -873,10 +879,36 @@
       color: #0284C7;
     }
 
+    .crystal-gmail:hover {
+      background-color: #FEF7F7;
+      background-image: none;
+      color: #0F172A;
+      box-shadow:
+        inset 0 0 0 1px rgba(220, 38, 38, 0.36),
+        0 2px 5px -1px rgba(220, 38, 38, 0.12);
+    }
+    .crystal-gmail:hover svg {
+      color: #DC2626;
+    }
+
+    .crystal-outlook:hover {
+      background-color: #F4F9FE;
+      background-image: none;
+      color: #0F172A;
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 120, 212, 0.38),
+        0 2px 5px -1px rgba(0, 120, 212, 0.12);
+    }
+    .crystal-outlook:hover svg {
+      color: #0078D4;
+    }
+
     .crystal-clear:active,
     .crystal-linktree:active,
     .crystal-amber:active,
-    .crystal-telegram:active {
+    .crystal-telegram:active,
+    .crystal-gmail:active,
+    .crystal-outlook:active {
       background-color: #F1EFE9;
       box-shadow: inset 0 0 0 1px rgba(32, 52, 106, 0.44);
     }
@@ -1108,6 +1140,52 @@
       max-width: 100%;
       white-space: nowrap;
     }
+    .sheet-action-inner-wide {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.65rem;
+      width: 176px;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+
+    /* Discreet Official Info / Speaker Bio Footer & Sheet */
+    .official-footer-bar {
+      width: 100%;
+      max-width: var(--actions-max-width);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .official-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 3px;
+      font-size: clamp(10.5px, 2.3vw, 12px);
+      font-weight: 500;
+      color: #475569;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+    .official-footer-btn:hover {
+      color: #20346A;
+      background-color: rgba(32, 52, 106, 0.06);
+    }
+    .bio-sheet-panel {
+      width: 100%;
+      max-width: 400px;
+    }
+    .bio-card-box {
+      background-color: #FFFFFF;
+      border-radius: 4px;
+      padding: 0.75rem;
+      box-shadow: inset 0 0 0 1px rgba(32, 52, 106, 0.14);
+    }
 
     /* Automatic System Dark Mode (Option A + B + C Soft Executive Matte) */
     @media (prefers-color-scheme: dark) {
@@ -1137,7 +1215,9 @@
       }
       body:not(.scan-bg) #saveCardModal .crystal-dock,
       body:not(.scan-bg) #contactChoiceModal .crystal-dock,
-      body:not(.scan-bg) #chatChoiceModal .crystal-dock {
+      body:not(.scan-bg) #chatChoiceModal .crystal-dock,
+      body:not(.scan-bg) #emailChoiceModal .crystal-dock,
+      body:not(.scan-bg) #officialBioModal .crystal-dock {
         background-color: #131B2E;
         box-shadow:
           inset 0 0 0 1px rgba(148, 163, 184, 0.24),
@@ -1146,7 +1226,9 @@
       body:not(.scan-bg) .crystal-clear,
       body:not(.scan-bg) .crystal-linktree,
       body:not(.scan-bg) .crystal-amber,
-      body:not(.scan-bg) .crystal-telegram {
+      body:not(.scan-bg) .crystal-telegram,
+      body:not(.scan-bg) .crystal-gmail,
+      body:not(.scan-bg) .crystal-outlook {
         background-color: #182236;
         background-image: none;
         color: #E2E8F0;
@@ -1157,7 +1239,9 @@
       body:not(.scan-bg) .crystal-clear svg,
       body:not(.scan-bg) .crystal-linktree svg,
       body:not(.scan-bg) .crystal-amber svg,
-      body:not(.scan-bg) .crystal-telegram svg {
+      body:not(.scan-bg) .crystal-telegram svg,
+      body:not(.scan-bg) .crystal-gmail svg,
+      body:not(.scan-bg) .crystal-outlook svg {
         color: #CBD5E1;
       }
       body:not(.scan-bg) .crystal-clear:hover {
@@ -1204,10 +1288,34 @@
       body:not(.scan-bg) .crystal-telegram:hover svg {
         color: #38BDF8;
       }
+      body:not(.scan-bg) .crystal-gmail:hover {
+        background-color: #2B1A24;
+        background-image: none;
+        color: #FFFFFF;
+        box-shadow:
+          inset 0 0 0 1px rgba(248, 113, 113, 0.42),
+          0 2px 6px -1px rgba(2, 6, 23, 0.45);
+      }
+      body:not(.scan-bg) .crystal-gmail:hover svg {
+        color: #F87171;
+      }
+      body:not(.scan-bg) .crystal-outlook:hover {
+        background-color: #15283F;
+        background-image: none;
+        color: #FFFFFF;
+        box-shadow:
+          inset 0 0 0 1px rgba(56, 189, 248, 0.42),
+          0 2px 6px -1px rgba(2, 6, 23, 0.45);
+      }
+      body:not(.scan-bg) .crystal-outlook:hover svg {
+        color: #38BDF8;
+      }
       body:not(.scan-bg) .crystal-clear:active,
       body:not(.scan-bg) .crystal-linktree:active,
       body:not(.scan-bg) .crystal-amber:active,
-      body:not(.scan-bg) .crystal-telegram:active {
+      body:not(.scan-bg) .crystal-telegram:active,
+      body:not(.scan-bg) .crystal-gmail:active,
+      body:not(.scan-bg) .crystal-outlook:active {
         background-color: #273652;
         box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.48);
       }
@@ -1333,12 +1441,24 @@
         background: #0F172A; color: #CBD5E1;
         box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.24);
       }
+      body:not(.scan-bg) .official-footer-btn {
+        color: #94A3B8;
+      }
+      body:not(.scan-bg) .official-footer-btn:hover {
+        color: #F1F5F9;
+        background-color: rgba(148, 163, 184, 0.10);
+      }
+      body:not(.scan-bg) .bio-card-box {
+        background-color: #0F172A;
+        box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.22);
+      }
     }
 
     @media (max-height: 540px) and (orientation: landscape) {
       #cardHeader { margin-bottom: 0.4rem; }
       #controlsBar { margin-top: 0.45rem; }
       #actionsNav { margin-top: 0.65rem; }
+      #officialBioBar { margin-top: 0.35rem; }
     }
   </style>
 </head>
@@ -1747,6 +1867,24 @@
       </div>
     </nav>
 
+    <!-- Discreet Official Profile & Biodata Quick-Copy Link (Zero Grid Clutter) -->
+    <div id="officialBioBar" class="official-footer-bar mt-2.5 sm:mt-3">
+      <button
+        id="officialBioBtn"
+        type="button"
+        class="official-footer-btn"
+        aria-haspopup="dialog"
+      >
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="btn-stack">
+          <span data-lang="bm" class="btn-layer">Profil Rasmi &amp; Biodata</span>
+          <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Official Profile &amp; Biography</span>
+        </span>
+      </button>
+    </div>
+
     <!-- Local Sandbox Preview Loader (Auto-hidden on GitHub Pages once front.png or back.png exists) -->
     <div id="localPreviewBar" class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
       <span>Local preview:</span>
@@ -1951,6 +2089,159 @@
     </div>
   </div>
 
+  <!-- K. Smart Email Choice Sheet (E-mel, Gmail, Outlook) -->
+  <div
+    id="emailChoiceModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="emailChoiceAddress"
+  >
+    <div class="crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
+        <h2 id="emailChoiceAddress" class="sheet-title text-xs sm:text-[13px] font-semibold leading-tight truncate min-w-0">
+          adibzakwanalqayyum@uitm.edu.my
+        </h2>
+        <button
+          id="emailChoiceClose"
+          type="button"
+          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+        >
+          <span id="emailChoiceCloseLabel">Tutup</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <a
+          id="mailAppAction"
+          href="mailto:adibzakwanalqayyum@uitm.edu.my"
+          class="crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+        >
+          <span class="sheet-action-inner">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span id="mailAppLabel">E-mel</span>
+          </span>
+        </a>
+
+        <a
+          id="gmailWebAction"
+          href="https://mail.google.com/mail/?view=cm&fs=1&to=adibzakwanalqayyum@uitm.edu.my"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="crystal-btn crystal-gmail w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+        >
+          <span class="sheet-action-inner">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.25-8 5-8-5V6l8 5 8-5v2.25z" />
+            </svg>
+            <span id="gmailWebLabel">Gmail</span>
+          </span>
+        </a>
+
+        <a
+          id="outlookWebAction"
+          href="https://outlook.office.com/mail/deeplink/compose?to=adibzakwanalqayyum@uitm.edu.my"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="crystal-btn crystal-outlook w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+        >
+          <span class="sheet-action-inner">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
+            </svg>
+            <span id="outlookWebLabel">Outlook</span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- L. Official Profile & Biodata Quick-Copy Sheet (Auto-Synced with Card BM / EN) -->
+  <div
+    id="officialBioModal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="officialBioTitle"
+  >
+    <div class="crystal-dock bio-sheet-panel p-4 rounded-[5px] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
+        <h2 id="officialBioTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
+          Profil Rasmi
+        </h2>
+        <button
+          id="officialBioClose"
+          type="button"
+          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+        >
+          <span id="officialBioCloseLabel">Tutup</span>
+        </button>
+      </div>
+
+      <div class="bio-card-box flex flex-col gap-2 text-left">
+        <div>
+          <p class="sheet-title text-xs sm:text-[13px] font-bold leading-snug">
+            Adib Zakwan Al-Qayyum bin Shahbuddin
+          </p>
+          <p id="officialBioRole" class="sheet-muted text-[11px] font-medium leading-snug mt-0.5">
+            Pensyarah · Jabatan Pengajian Melayu
+          </p>
+          <p id="officialBioAffiliation" class="sheet-muted text-[11px] leading-snug">
+            Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia
+          </p>
+        </div>
+
+        <div class="pt-2 border-t sheet-divider">
+          <p id="officialBioSectionLabel" class="sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
+            BIODATA RASMI
+          </p>
+          <p id="officialBioText" class="sheet-title text-xs leading-relaxed">
+            Adib Zakwan Al-Qayyum bin Shahbuddin ialah Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="copyOfficialBioBtn"
+            type="button"
+            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyOfficialBioLabel">Salin Biodata</span>
+          </button>
+
+          <button
+            id="copyAffiliationBtn"
+            type="button"
+            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="copyAffiliationLabel">Salin Afiliasi</span>
+          </button>
+        </div>
+
+        <button
+          id="copyBothBioBtn"
+          type="button"
+          class="crystal-btn crystal-navy-active w-full h-9 px-3 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+          </svg>
+          <span id="copyBothBioLabel">Salin Kedua-duanya</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Banner -->
   <div
     id="toastBanner"
@@ -1971,6 +2262,9 @@
       const cardHeader = document.getElementById('cardHeader');
       const controlsBar = document.getElementById('controlsBar');
       const actionsNav = document.getElementById('actionsNav');
+      const officialBioBar = document.getElementById('officialBioBar');
+      const officialBioBtn = document.getElementById('officialBioBtn');
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
       const faceBM = document.getElementById('faceBM');
       const faceEN = document.getElementById('faceEN');
@@ -2055,6 +2349,33 @@
       const chatGreetingToggle = document.getElementById('chatGreetingToggle');
       const chatGreetingToggleLabel = document.getElementById('chatGreetingToggleLabel');
 
+      // K. Smart Email Choice Sheet Elements
+      const emailChoiceModal = document.getElementById('emailChoiceModal');
+      const emailChoiceClose = document.getElementById('emailChoiceClose');
+      const emailChoiceCloseLabel = document.getElementById('emailChoiceCloseLabel');
+      const mailAppAction = document.getElementById('mailAppAction');
+      const mailAppLabel = document.getElementById('mailAppLabel');
+      const gmailWebAction = document.getElementById('gmailWebAction');
+      const gmailWebLabel = document.getElementById('gmailWebLabel');
+      const outlookWebAction = document.getElementById('outlookWebAction');
+      const outlookWebLabel = document.getElementById('outlookWebLabel');
+
+      // L. Official Profile & Biodata Quick-Copy Sheet Elements
+      const officialBioModal = document.getElementById('officialBioModal');
+      const officialBioTitle = document.getElementById('officialBioTitle');
+      const officialBioClose = document.getElementById('officialBioClose');
+      const officialBioCloseLabel = document.getElementById('officialBioCloseLabel');
+      const officialBioRole = document.getElementById('officialBioRole');
+      const officialBioAffiliation = document.getElementById('officialBioAffiliation');
+      const officialBioSectionLabel = document.getElementById('officialBioSectionLabel');
+      const officialBioText = document.getElementById('officialBioText');
+      const copyOfficialBioBtn = document.getElementById('copyOfficialBioBtn');
+      const copyOfficialBioLabel = document.getElementById('copyOfficialBioLabel');
+      const copyAffiliationBtn = document.getElementById('copyAffiliationBtn');
+      const copyAffiliationLabel = document.getElementById('copyAffiliationLabel');
+      const copyBothBioBtn = document.getElementById('copyBothBioBtn');
+      const copyBothBioLabel = document.getElementById('copyBothBioLabel');
+
       const CARD_HALF_Z = 0.75;
       const CENTER_RADIUS = 0.34;
       const CORNER_RADIUS = 0.60;
@@ -2097,6 +2418,7 @@
         pendingView: null,
         rafId: null,
         lastTime: 0,
+        halfwayHapticFired: false,
         entranceActive: false,
         entranceStart: 0,
         entranceDuration: 320
@@ -2170,8 +2492,13 @@
       });
 
       // =========================================================================
-      // MODERN WEB CAPABILITIES (Reduce Motion, Clipboard, Wake Lock, Cache, Smart vCard Portrait)
+      // MODERN WEB CAPABILITIES (Reduced Motion, Haptics, Theme-Color, Wake Lock, Cache, Smart vCard)
       // =========================================================================
+      const CARD_SHARE_URL = 'https://adibzakwanalqayyum.github.io/card/';
+      const PHONE_E164 = '+60105651694';
+      const PHONE_DISPLAY = '+60 10 565 1694';
+      const WA_NUMBER = '60105651694';
+
       const reducedMotionQuery = typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : null;
@@ -2182,6 +2509,30 @@
 
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
+      }
+
+      function triggerHaptic(durationMs = 9) {
+        if (prefersReducedMotion()) return;
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(durationMs);
+          }
+        } catch (_) {}
+      }
+
+      function syncThemeColor() {
+        if (!themeColorMeta) return;
+        let color = '#20346A';
+        if (state.isScanMode) {
+          color = '#090F1E';
+        } else if (state.view === 'photo') {
+          color = '#0F766E';
+        } else if (state.view === 'en') {
+          color = '#90257F';
+        }
+        if (themeColorMeta.getAttribute('content') !== color) {
+          themeColorMeta.setAttribute('content', color);
+        }
       }
 
       function showToast(message) {
@@ -2197,6 +2548,7 @@
       }
 
       function copyTextToClipboard(text) {
+        triggerHaptic(8);
         try {
           const textarea = document.createElement('textarea');
           textarea.value = text;
@@ -2260,7 +2612,7 @@
           ) {
             return;
           }
-          caches.open('uitm-card-v1').then((cache) => cache.add(url)).catch(() => {});
+          caches.open('uitm-card-v2').then((cache) => cache.add(url)).catch(() => {});
         } catch (_) {}
       }
 
@@ -2485,9 +2837,9 @@
         const maxH90 = Math.floor(vh * 0.90);
         const isShortLandscape = vw > vh && vh < 540;
 
-        const controlsReserve = isShortLandscape ? 50 : 60;
+        const controlsReserve = isShortLandscape ? 48 : 56;
         const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 46 : (vw < 440 ? 64 : 52));
-        const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 108);
+        const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 140);
         const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
         const scanAvailH = Math.max(135, maxH90 - controlsReserve - verticalFlipClearance);
@@ -2569,7 +2921,7 @@
       }
 
       // =========================================================================
-      // UI LABELS & HARMONIZED SILK-MATTE STATIONERY STYLES
+      // UI LABELS & HARMONIZED SOFT-EXECUTIVE STATIONERY STYLES
       // =========================================================================
       let metaSyncTimer = null;
 
@@ -2600,6 +2952,7 @@
         const isEnglish = state.lang === 'en';
 
         scheduleDocumentMetaSync(isEnglish);
+        syncThemeColor();
 
         if (statusPill) {
           statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -2632,24 +2985,27 @@
           node.setAttribute('aria-hidden', String(!active));
         });
 
-        const activeScanKey = (state.isScanMode ? 'active-' : 'normal-') + (isEnglish ? 'en' : 'bm');
-        scanNodes.forEach((node) => {
-          const active = node.getAttribute('data-scan') === activeScanKey;
-          node.classList.toggle('is-ghost', !active);
-          node.setAttribute('aria-hidden', String(!active));
-        });
+        if (scanNodes.length > 0) {
+          const activeScanKey = (state.isScanMode ? 'active-' : 'normal-') + (isEnglish ? 'en' : 'bm');
+          scanNodes.forEach((node) => {
+            const active = node.getAttribute('data-scan') === activeScanKey;
+            node.classList.toggle('is-ghost', !active);
+            node.setAttribute('aria-hidden', String(!active));
+          });
+        }
 
         btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
         btnPhoto.setAttribute('aria-pressed', String(isPhoto));
         btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
+
+        btnPhoto.setAttribute('title', isEnglish ? 'Photo' : 'Gambar');
+        btnPhoto.setAttribute('aria-label', isEnglish ? 'Photo' : 'Gambar');
 
         btnBM.classList.toggle('crystal-navy-active', state.view === 'bm');
         btnBM.classList.toggle('crystal-navy-tint', state.view !== 'bm');
 
         btnPhoto.classList.toggle('crystal-teal-active', isPhoto);
         btnPhoto.classList.toggle('crystal-teal-tint', !isPhoto);
-        btnPhoto.setAttribute('title', isEnglish ? 'Photo' : 'Gambar');
-        btnPhoto.setAttribute('aria-label', isEnglish ? 'Photo' : 'Gambar');
 
         btnEN.classList.toggle('crystal-purple-active', state.view === 'en');
         btnEN.classList.toggle('crystal-purple-tint', state.view !== 'en');
@@ -2676,6 +3032,14 @@
           downloadCardBtn.classList.toggle('opacity-45', isPhoto);
           downloadCardBtn.classList.toggle('cursor-not-allowed', isPhoto);
           downloadCardBtn.classList.toggle('cursor-pointer', !isPhoto);
+        }
+
+        if (scanModeBtn) {
+          scanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
+        }
+        if (exitScanModeBtn) {
+          exitScanModeBtn.classList.toggle('hidden', !state.isScanMode);
+          exitScanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
         }
 
         if (shareCardBtn) {
@@ -2894,6 +3258,11 @@
           phys.primaryVel += (springAcc + airDrag) * dt;
           phys.primaryDeg += phys.primaryVel * dt;
 
+          if (phys.mode === 'flip' && !phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
+            phys.halfwayHapticFired = true;
+            triggerHaptic(8);
+          }
+
           const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.35 && Math.abs(phys.primaryVel) < 2.2;
           if (closeEnough) {
             if (phys.mode === 'flip' && Math.abs(phys.targetDeg) >= 179) {
@@ -2903,12 +3272,14 @@
               phys.targetDeg = 0;
               phys.primaryVel = 0;
               phys.pendingView = null;
+              phys.halfwayHapticFired = false;
               phys.mode = 'idle';
               syncFaceTransforms(true);
             } else {
               phys.primaryDeg = 0;
               phys.targetDeg = 0;
               phys.primaryVel = 0;
+              phys.halfwayHapticFired = false;
               phys.mode = 'idle';
             }
 
@@ -3044,6 +3415,7 @@
         phys.targetOffDeg = 0;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
+        phys.halfwayHapticFired = Math.abs(phys.primaryDeg) >= 90;
 
         const baseKick = sign * 165;
         const sameDirVel = (injectedAngularVel * sign > 0) ? clamp(injectedAngularVel, -680, 680) : 0;
@@ -3154,6 +3526,7 @@
         phys.axis = 'Y';
         phys.primaryVel = 0;
         phys.offVel = 0;
+        phys.halfwayHapticFired = false;
         phys.targetOffDeg = -pt.ny * 4.5;
         phys.primaryDeg = pt.nx * 4.5;
         phys.targetPressScale = 0.988;
@@ -3210,6 +3583,10 @@
             syncFaceTransforms(false);
           }
           phys.primaryDeg = sign * clamp(rawDeg, 0, 174);
+          if (!phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
+            phys.halfwayHapticFired = true;
+            triggerHaptic(8);
+          }
         } else {
           const resisted = 26 * (1 - Math.exp(-rawDeg / 58));
           phys.primaryDeg = sign * resisted;
@@ -3624,6 +4001,7 @@
 
         cardHeader.classList.toggle('hidden', state.isScanMode);
         actionsNav.classList.toggle('hidden', state.isScanMode);
+        if (officialBioBar) officialBioBar.classList.toggle('hidden', state.isScanMode);
         if (shareCardBtn) shareCardBtn.classList.toggle('hidden', state.isScanMode);
         if (exitScanModeBtn) exitScanModeBtn.classList.toggle('hidden', !state.isScanMode);
 
@@ -3638,8 +4016,6 @@
         }
 
         resetGimbalBaseline();
-        if (scanModeBtn) scanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
-        if (exitScanModeBtn) exitScanModeBtn.setAttribute('aria-pressed', String(state.isScanMode));
         updateLabelsAndStyles();
         scheduleScaleUpdate(true);
       }
@@ -3647,12 +4023,12 @@
       if (scanModeBtn) {
         scanModeBtn.addEventListener('click', () => {
           requestGyroPermissionOnce();
-          setScanMode(true);
+          setScanMode(!state.isScanMode);
         });
       }
+
       if (exitScanModeBtn) {
         exitScanModeBtn.addEventListener('click', () => {
-          requestGyroPermissionOnce();
           setScanMode(false);
         });
       }
@@ -3662,53 +4038,95 @@
       });
 
       // =========================================================================
-      // SAVE CONTACT (.VCF) & EXTERNAL LINKS
+      // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS
       // =========================================================================
       let saveGlowTimer = null;
 
-      if (saveContactBtn) {
-        saveContactBtn.addEventListener('click', () => {
-          saveContactBtn.classList.add('is-glowing');
-          if (saveGlowTimer) clearTimeout(saveGlowTimer);
-          saveGlowTimer = setTimeout(() => {
-            saveContactBtn.classList.remove('is-glowing');
-          }, 420);
+      saveContactBtn.addEventListener('click', () => {
+        triggerHaptic(10);
+        saveContactBtn.classList.add('is-glowing');
+        if (saveGlowTimer) clearTimeout(saveGlowTimer);
+        saveGlowTimer = setTimeout(() => {
+          saveContactBtn.classList.remove('is-glowing');
+        }, 280);
 
-          const isEnglish = state.lang === 'en';
-          const vcfLines = [
-            'BEGIN:VCARD',
-            'VERSION:3.0',
-            'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
-            'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
-            'ORG:Universiti Teknologi MARA (UiTM);' + (isEnglish ? 'Academy of Language Studies' : 'Akademi Pengajian Bahasa'),
-            'TITLE:' + (isEnglish ? 'Lecturer - Department of Malay Studies' : 'Pensyarah - Jabatan Pengajian Melayu'),
-            'TEL;TYPE=CELL,VOICE:+60105651694',
-            'EMAIL;TYPE=WORK,INTERNET:adibzakwanalqayyum@uitm.edu.my',
-            'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
-            'item1.URL:https://adibzakwanalqayyum.github.io/card/',
-            'item1.X-ABLabel:' + (isEnglish ? 'Digital Card' : 'Kad Digital'),
-            'item2.URL:https://linktr.ee/adibzakwanalqayyum',
-            'item2.X-ABLabel:Linktree',
-            'item3.URL:https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full',
-            'item3.X-ABLabel:UiTM Expert CV'
-          ];
+        const isEnglish = state.lang === 'en';
+        const vcfLines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
+          'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
+          'ORG:Universiti Teknologi MARA (UiTM);' + (isEnglish ? 'Academy of Language Studies' : 'Akademi Pengajian Bahasa'),
+          'TITLE:' + (isEnglish ? 'Lecturer - Department of Malay Studies' : 'Pensyarah - Jabatan Pengajian Melayu'),
+          `TEL;TYPE=CELL,VOICE:${PHONE_E164}`,
+          'EMAIL;TYPE=WORK,INTERNET:adibzakwanalqayyum@uitm.edu.my',
+          'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+          `item1.URL:${CARD_SHARE_URL}`,
+          'item1.X-ABLabel:' + (isEnglish ? 'Digital Card' : 'Kad Digital'),
+          'item2.URL:https://linktr.ee/adibzakwanalqayyum',
+          'item2.X-ABLabel:Linktree',
+          'item3.URL:https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full',
+          'item3.X-ABLabel:UiTM Expert CV'
+        ];
 
-          const photoField = buildEmbeddedVCardPhotoField();
-          if (photoField) vcfLines.push(photoField);
-          vcfLines.push('END:VCARD');
+        const photoField = buildEmbeddedVCardPhotoField();
+        if (photoField) vcfLines.push(photoField);
+        vcfLines.push('END:VCARD');
 
-          const blob = new Blob([vcfLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'Adib_Zakwan_UiTM.vcf';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 15000);
+        const blob = new Blob([vcfLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Adib_Zakwan_UiTM.vcf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
 
-          showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
-        });
+        showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
+      });
+
+      function isIOSStandaloneApp() {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone = Boolean(
+          window.navigator.standalone === true ||
+          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+        );
+        return isIOS && isStandalone;
+      }
+
+      function applyExternalHref(el, url) {
+        if (!el || !url) return;
+        if (isIOSStandaloneApp() && url.startsWith('https://')) {
+          el.setAttribute('href', url.replace(/^https:\/\//i, 'x-safari-https://'));
+          el.removeAttribute('target');
+          el.removeAttribute('rel');
+        } else {
+          el.setAttribute('href', url);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+      }
+
+      function handleIframeExternalClick(e, targetUrl, fallbackCopyValue, labelBM, labelEN, afterCloseFn) {
+        let isInIframe = false;
+        try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
+        if (isInIframe) {
+          e.preventDefault();
+          const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+          if (!win) {
+            copyTextToClipboard(fallbackCopyValue || targetUrl);
+            showToast(
+              state.lang === 'en'
+                ? `${labelEN} copied (Preview blocks external tabs — works live on GitHub)`
+                : `${labelBM} disalin (Pratonton menyekat tab luar — berfungsi di GitHub)`
+            );
+          }
+        }
+        if (typeof afterCloseFn === 'function') {
+          setTimeout(afterCloseFn, 120);
+        }
       }
 
       function bindExternalLink(el, labelBM, labelEN) {
@@ -3716,35 +4134,11 @@
         const originalHref = el.getAttribute('href');
         if (!originalHref) return;
 
-        const ua = navigator.userAgent || '';
-        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isStandalone = Boolean(
-          window.navigator.standalone === true ||
-          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
-        );
-
-        if (isIOS && isStandalone && originalHref.startsWith('https://')) {
-          el.setAttribute('href', originalHref.replace(/^https:\/\//i, 'x-safari-https://'));
-          el.removeAttribute('target');
-          el.removeAttribute('rel');
-          return;
-        }
+        applyExternalHref(el, originalHref);
+        if (isIOSStandaloneApp()) return;
 
         el.addEventListener('click', (e) => {
-          let isInIframe = false;
-          try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
-          if (!isInIframe) return;
-
-          e.preventDefault();
-          const win = window.open(originalHref, '_blank', 'noopener,noreferrer');
-          if (!win) {
-            copyTextToClipboard(originalHref);
-            showToast(
-              state.lang === 'en'
-                ? `${labelEN} link copied (Preview blocks external tabs — works live on GitHub)`
-                : `Pautan ${labelBM} disalin (Pratonton menyekat tab luar — berfungsi di GitHub)`
-            );
-          }
+          handleIframeExternalClick(e, originalHref, originalHref, `Pautan ${labelBM}`, `${labelEN} link`);
         });
       }
 
@@ -3752,54 +4146,10 @@
       bindExternalLink(cvBtn, 'CV/Resume', 'CV/Resume');
 
       // =========================================================================
-      // I. SMART CALL CHOICE SHEET (REGULAR, WHATSAPP, TELEGRAM)
+      // I. SMART CALL CHOICE SHEET (PANGGILAN, WHATSAPP, TELEGRAM)
       // =========================================================================
-      const CARD_SHARE_URL = 'https://adibzakwanalqayyum.github.io/card/';
-      const OFFICIAL_MSG_BM = 'Assalamualaikum dan salam sejahtera, Tuan Adib Zakwan Al-Qayyum bin Shahbuddin. Saya memperoleh maklumat perhubungan tuan melalui kad nama digital UiTM.';
-      const OFFICIAL_MSG_EN = 'Good day, Mr Adib Zakwan Al-Qayyum bin Shahbuddin. I obtained your contact details through your UiTM digital business card.';
-
-      function isIOSDevice() {
-        const ua = navigator.userAgent || '';
-        return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      }
-
-      function isIOSStandaloneApp() {
-        return isIOSDevice() && Boolean(
-          window.navigator.standalone === true ||
-          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
-        );
-      }
-
-      function applyExternalHref(anchorEl, url) {
-        if (!anchorEl) return;
-        if (isIOSStandaloneApp() && url.startsWith('https://')) {
-          anchorEl.setAttribute('href', url.replace(/^https:\/\//i, 'x-safari-https://'));
-          anchorEl.removeAttribute('target');
-          anchorEl.removeAttribute('rel');
-        } else {
-          anchorEl.setAttribute('href', url);
-          anchorEl.setAttribute('target', '_blank');
-          anchorEl.setAttribute('rel', 'noopener noreferrer');
-        }
-      }
-
-      function handleIframeExternalClick(e, url, fallbackCopy, labelBM, labelEN, closeFn) {
-        let isInIframe = false;
-        try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
-        if (isInIframe) {
-          e.preventDefault();
-          const win = window.open(url, '_blank', 'noopener,noreferrer');
-          if (!win) {
-            copyTextToClipboard(fallbackCopy);
-            showToast(
-              state.lang === 'en'
-                ? `${labelEN} copied (Preview blocks external apps — works live on GitHub)`
-                : `${labelBM} disalin (Pratonton menyekat aplikasi luar — berfungsi di GitHub)`
-            );
-          }
-        }
-        if (typeof closeFn === 'function') setTimeout(closeFn, 120);
-      }
+      const WHATSAPP_BASE_URL = `https://wa.me/${WA_NUMBER}`;
+      const TELEGRAM_BASE_URL = `https://t.me/${PHONE_E164}`;
 
       function renderContactChoiceModal() {
         const isEN = state.lang === 'en';
@@ -3811,8 +4161,8 @@
           directCallAction.classList.toggle('crystal-purple-active', isEN);
           directCallAction.classList.toggle('crystal-navy-active', !isEN);
         }
-        applyExternalHref(whatsappCallAction, 'https://wa.me/60105651694');
-        applyExternalHref(telegramCallAction, 'https://t.me/+60105651694');
+        applyExternalHref(whatsappCallAction, WHATSAPP_BASE_URL);
+        applyExternalHref(telegramCallAction, TELEGRAM_BASE_URL);
       }
 
       function openContactChoiceModal() {
@@ -3838,45 +4188,49 @@
       }
       if (whatsappCallAction) {
         whatsappCallAction.addEventListener('click', (e) => {
-          handleIframeExternalClick(e, 'https://wa.me/60105651694', '+60 10 565 1694', 'Nombor telefon', 'Phone number', closeContactChoiceModal);
+          handleIframeExternalClick(e, WHATSAPP_BASE_URL, PHONE_DISPLAY, 'Nombor telefon', 'Phone number', closeContactChoiceModal);
         });
       }
       if (telegramCallAction) {
         telegramCallAction.addEventListener('click', (e) => {
-          handleIframeExternalClick(e, 'https://t.me/+60105651694', '+60 10 565 1694', 'Nombor telefon', 'Phone number', closeContactChoiceModal);
+          handleIframeExternalClick(e, TELEGRAM_BASE_URL, PHONE_DISPLAY, 'Nombor telefon', 'Phone number', closeContactChoiceModal);
         });
       }
 
       // =========================================================================
-      // J. SMART MESSAGE / CHAT SHEET (SMS, WHATSAPP, TELEGRAM + AUTO BM/EN)
+      // J. SMART MESSAGE / CHAT CHOICE SHEET (MESEJ/SMS, WHATSAPP, TELEGRAM + BM/EN OFFICIAL MESSAGE)
       // =========================================================================
-      function getOfficialMessage() {
-        return state.lang === 'en' ? OFFICIAL_MSG_EN : OFFICIAL_MSG_BM;
+      function getOfficialChatMessage() {
+        if (state.lang === 'en') {
+          return 'Good day, Mr Adib Zakwan Al-Qayyum bin Shahbuddin. I obtained your contact details through your UiTM digital business card.';
+        }
+        return 'Assalamualaikum dan salam sejahtera, Tuan Adib Zakwan Al-Qayyum bin Shahbuddin. Saya memperoleh maklumat perhubungan tuan melalui kad nama digital UiTM.';
       }
 
       function buildSmsChatUrl() {
-        const useMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
-        const base = 'sms:+60105651694';
-        if (!useMsg) return base;
-        const sep = isIOSDevice() ? '&' : '?';
-        return `${base}${sep}body=${encodeURIComponent(getOfficialMessage())}`;
+        const includeMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
+        if (!includeMsg) return `sms:${PHONE_E164}`;
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const sep = isIOS ? '&' : '?';
+        return `sms:${PHONE_E164}${sep}body=${encodeURIComponent(getOfficialChatMessage())}`;
       }
 
       function buildWhatsAppChatUrl() {
-        const useMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
-        const base = 'https://wa.me/60105651694';
-        if (!useMsg) return base;
-        return `${base}?text=${encodeURIComponent(getOfficialMessage())}`;
+        const includeMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
+        return includeMsg
+          ? `${WHATSAPP_BASE_URL}?text=${encodeURIComponent(getOfficialChatMessage())}`
+          : WHATSAPP_BASE_URL;
       }
 
       function buildTelegramChatUrl() {
-        const useMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
-        const base = 'https://t.me/+60105651694';
-        if (!useMsg) return base;
-        return `${base}?text=${encodeURIComponent(getOfficialMessage())}`;
+        const includeMsg = Boolean(chatGreetingToggle && chatGreetingToggle.checked);
+        return includeMsg
+          ? `${TELEGRAM_BASE_URL}?text=${encodeURIComponent(getOfficialChatMessage())}`
+          : TELEGRAM_BASE_URL;
       }
 
-      function syncChatActionLinks() {
+      function syncChatActionHrefs() {
         if (smsChatAction) smsChatAction.setAttribute('href', buildSmsChatUrl());
         applyExternalHref(whatsappChatAction, buildWhatsAppChatUrl());
         applyExternalHref(telegramChatAction, buildTelegramChatUrl());
@@ -3897,7 +4251,7 @@
           smsChatAction.classList.toggle('crystal-purple-active', isEN);
           smsChatAction.classList.toggle('crystal-navy-active', !isEN);
         }
-        syncChatActionLinks();
+        syncChatActionHrefs();
       }
 
       function openChatChoiceModal() {
@@ -3917,24 +4271,193 @@
         });
       }
       if (chatGreetingToggle) {
-        chatGreetingToggle.addEventListener('change', syncChatActionLinks);
+        chatGreetingToggle.addEventListener('change', syncChatActionHrefs);
       }
       if (smsChatAction) {
         smsChatAction.addEventListener('click', () => {
-          syncChatActionLinks();
+          syncChatActionHrefs();
           setTimeout(closeChatChoiceModal, 120);
         });
       }
       if (whatsappChatAction) {
         whatsappChatAction.addEventListener('click', (e) => {
-          syncChatActionLinks();
-          handleIframeExternalClick(e, buildWhatsAppChatUrl(), getOfficialMessage(), 'Mesej rasmi', 'Official message', closeChatChoiceModal);
+          syncChatActionHrefs();
+          handleIframeExternalClick(e, buildWhatsAppChatUrl(), PHONE_DISPLAY, 'Nombor telefon', 'Phone number', closeChatChoiceModal);
         });
       }
       if (telegramChatAction) {
         telegramChatAction.addEventListener('click', (e) => {
-          syncChatActionLinks();
-          handleIframeExternalClick(e, buildTelegramChatUrl(), getOfficialMessage(), 'Mesej rasmi', 'Official message', closeChatChoiceModal);
+          syncChatActionHrefs();
+          handleIframeExternalClick(e, buildTelegramChatUrl(), PHONE_DISPLAY, 'Nombor telefon', 'Phone number', closeChatChoiceModal);
+        });
+      }
+
+      // =========================================================================
+      // K. SMART EMAIL CHOICE SHEET (E-MEL, GMAIL, OUTLOOK)
+      // =========================================================================
+      const OFFICIAL_EMAIL = 'adibzakwanalqayyum@uitm.edu.my';
+      const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(OFFICIAL_EMAIL)}`;
+      const OUTLOOK_COMPOSE_URL = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(OFFICIAL_EMAIL)}`;
+
+      function renderEmailChoiceModal() {
+        const isEN = state.lang === 'en';
+        if (emailChoiceCloseLabel) emailChoiceCloseLabel.textContent = isEN ? 'Close' : 'Tutup';
+        if (mailAppLabel) mailAppLabel.textContent = isEN ? 'Email' : 'E-mel';
+        if (gmailWebLabel) gmailWebLabel.textContent = 'Gmail';
+        if (outlookWebLabel) outlookWebLabel.textContent = 'Outlook';
+        if (mailAppAction) {
+          mailAppAction.setAttribute('href', `mailto:${OFFICIAL_EMAIL}`);
+          mailAppAction.classList.toggle('crystal-purple-active', isEN);
+          mailAppAction.classList.toggle('crystal-navy-active', !isEN);
+        }
+        applyExternalHref(gmailWebAction, GMAIL_COMPOSE_URL);
+        applyExternalHref(outlookWebAction, OUTLOOK_COMPOSE_URL);
+      }
+
+      function openEmailChoiceModal() {
+        if (!emailChoiceModal) return;
+        renderEmailChoiceModal();
+        emailChoiceModal.classList.remove('hidden');
+      }
+
+      function closeEmailChoiceModal() {
+        if (emailChoiceModal) emailChoiceModal.classList.add('hidden');
+      }
+
+      if (emailChoiceClose) emailChoiceClose.addEventListener('click', closeEmailChoiceModal);
+      if (emailChoiceModal) {
+        emailChoiceModal.addEventListener('click', (e) => {
+          if (e.target === emailChoiceModal) closeEmailChoiceModal();
+        });
+      }
+      if (mailAppAction) {
+        mailAppAction.addEventListener('click', () => {
+          setTimeout(closeEmailChoiceModal, 120);
+        });
+      }
+      if (gmailWebAction) {
+        gmailWebAction.addEventListener('click', (e) => {
+          handleIframeExternalClick(e, GMAIL_COMPOSE_URL, OFFICIAL_EMAIL, 'Alamat e-mel', 'Email address', closeEmailChoiceModal);
+        });
+      }
+      if (outlookWebAction) {
+        outlookWebAction.addEventListener('click', (e) => {
+          handleIframeExternalClick(e, OUTLOOK_COMPOSE_URL, OFFICIAL_EMAIL, 'Alamat e-mel', 'Email address', closeEmailChoiceModal);
+        });
+      }
+
+      // =========================================================================
+      // L. OFFICIAL PROFILE & BIODATA QUICK-COPY SHEET (AUTO BM / EN SYNC)
+      // =========================================================================
+      const OFFICIAL_PROFILES = {
+        bm: {
+          title: 'Profil Rasmi',
+          close: 'Tutup',
+          role: 'Pensyarah · Jabatan Pengajian Melayu',
+          affiliation: 'Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
+          bioHeading: 'BIODATA RASMI',
+          bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin ialah Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.',
+          affiliationBlock: [
+            'Adib Zakwan Al-Qayyum bin Shahbuddin',
+            'Pensyarah',
+            'Jabatan Pengajian Melayu',
+            'Akademi Pengajian Bahasa',
+            'Universiti Teknologi MARA (UiTM)',
+            '40450 Shah Alam, Selangor, Malaysia',
+            'E-mel: adibzakwanalqayyum@uitm.edu.my'
+          ].join('\n'),
+          copyBio: 'Salin Biodata',
+          copyAffil: 'Salin Afiliasi',
+          copyBoth: 'Salin Kedua-duanya',
+          toastBio: 'Biodata rasmi telah disalin',
+          toastAffil: 'Butiran afiliasi rasmi telah disalin',
+          toastBoth: 'Afiliasi dan biodata rasmi telah disalin'
+        },
+        en: {
+          title: 'Official Profile',
+          close: 'Close',
+          role: 'Lecturer · Department of Malay Studies',
+          affiliation: 'Academy of Language Studies, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
+          bioHeading: 'OFFICIAL BIOGRAPHY',
+          bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin is a Lecturer in the Department of Malay Studies, Academy of Language Studies, Universiti Teknologi MARA (UiTM), Shah Alam. He is actively engaged in teaching, scholarly research and academic publication in the field of Malay language and literary studies.',
+          affiliationBlock: [
+            'Adib Zakwan Al-Qayyum bin Shahbuddin',
+            'Lecturer',
+            'Department of Malay Studies',
+            'Academy of Language Studies',
+            'Universiti Teknologi MARA (UiTM)',
+            '40450 Shah Alam, Selangor, Malaysia',
+            'Email: adibzakwanalqayyum@uitm.edu.my'
+          ].join('\n'),
+          copyBio: 'Copy Biography',
+          copyAffil: 'Copy Affiliation',
+          copyBoth: 'Copy Both',
+          toastBio: 'Official biography copied',
+          toastAffil: 'Official affiliation copied',
+          toastBoth: 'Official affiliation and biography copied'
+        }
+      };
+
+      function getActiveOfficialProfile() {
+        return state.lang === 'en' ? OFFICIAL_PROFILES.en : OFFICIAL_PROFILES.bm;
+      }
+
+      function renderOfficialBioModal() {
+        const isEN = state.lang === 'en';
+        const data = getActiveOfficialProfile();
+
+        if (officialBioTitle) officialBioTitle.textContent = data.title;
+        if (officialBioCloseLabel) officialBioCloseLabel.textContent = data.close;
+        if (officialBioRole) officialBioRole.textContent = data.role;
+        if (officialBioAffiliation) officialBioAffiliation.textContent = data.affiliation;
+        if (officialBioSectionLabel) officialBioSectionLabel.textContent = data.bioHeading;
+        if (officialBioText) officialBioText.textContent = data.bio;
+        if (copyOfficialBioLabel) copyOfficialBioLabel.textContent = data.copyBio;
+        if (copyAffiliationLabel) copyAffiliationLabel.textContent = data.copyAffil;
+        if (copyBothBioLabel) copyBothBioLabel.textContent = data.copyBoth;
+
+        if (copyBothBioBtn) {
+          copyBothBioBtn.classList.toggle('crystal-purple-active', isEN);
+          copyBothBioBtn.classList.toggle('crystal-navy-active', !isEN);
+        }
+      }
+
+      function openOfficialBioModal() {
+        if (!officialBioModal) return;
+        renderOfficialBioModal();
+        officialBioModal.classList.remove('hidden');
+      }
+
+      function closeOfficialBioModal() {
+        if (officialBioModal) officialBioModal.classList.add('hidden');
+      }
+
+      if (officialBioBtn) officialBioBtn.addEventListener('click', openOfficialBioModal);
+      if (officialBioClose) officialBioClose.addEventListener('click', closeOfficialBioModal);
+      if (officialBioModal) {
+        officialBioModal.addEventListener('click', (e) => {
+          if (e.target === officialBioModal) closeOfficialBioModal();
+        });
+      }
+      if (copyOfficialBioBtn) {
+        copyOfficialBioBtn.addEventListener('click', () => {
+          const data = getActiveOfficialProfile();
+          copyTextToClipboard(data.bio);
+          showToast(data.toastBio);
+        });
+      }
+      if (copyAffiliationBtn) {
+        copyAffiliationBtn.addEventListener('click', () => {
+          const data = getActiveOfficialProfile();
+          copyTextToClipboard(data.affiliationBlock);
+          showToast(data.toastAffil);
+        });
+      }
+      if (copyBothBioBtn) {
+        copyBothBioBtn.addEventListener('click', () => {
+          const data = getActiveOfficialProfile();
+          copyTextToClipboard(`${data.affiliationBlock}\n\n${data.bio}`);
+          showToast(data.toastBoth);
         });
       }
 
@@ -4003,6 +4526,8 @@
           if (saveCardModal && !saveCardModal.classList.contains('hidden')) closeSaveCardModal();
           if (contactChoiceModal && !contactChoiceModal.classList.contains('hidden')) closeContactChoiceModal();
           if (chatChoiceModal && !chatChoiceModal.classList.contains('hidden')) closeChatChoiceModal();
+          if (emailChoiceModal && !emailChoiceModal.classList.contains('hidden')) closeEmailChoiceModal();
+          if (officialBioModal && !officialBioModal.classList.contains('hidden')) closeOfficialBioModal();
         }
       });
 
@@ -4158,6 +4683,13 @@
           if (e.defaultPrevented) return;
           e.preventDefault();
           openChatChoiceModal();
+        });
+      }
+      if (emailBtn) {
+        emailBtn.addEventListener('click', (e) => {
+          if (e.defaultPrevented) return;
+          e.preventDefault();
+          openEmailChoiceModal();
         });
       }
 
@@ -4466,6 +4998,7 @@
             document.body.classList.add('scan-bg');
             cardHeader.classList.add('hidden');
             actionsNav.classList.add('hidden');
+            if (officialBioBar) officialBioBar.classList.add('hidden');
             if (shareCardBtn) shareCardBtn.classList.add('hidden');
             if (exitScanModeBtn) {
               exitScanModeBtn.classList.remove('hidden');
@@ -4483,6 +5016,13 @@
           const host = window.location.hostname || '';
           const isLocal = host === 'localhost' || host === '127.0.0.1';
           if (window.location.protocol !== 'https:' && !isLocal) return;
+
+          let hasReloadedForSw = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (hasReloadedForSw) return;
+            hasReloadedForSw = true;
+            window.location.reload();
+          });
 
           const startReg = () => {
             navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
