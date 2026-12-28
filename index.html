@@ -81,8 +81,8 @@
       --actions-max-width: min(90vw, 560px);
       --landscape-ratio: 1064 / 638;
       --card-radius: 0.425rem;
-      --card-thickness: 5px;
-      --card-half-thickness: 2.5px;
+      --card-thickness: 1.2px;
+      --card-half-thickness: 0.6px;
       --app-vw: 100vw;
       --app-vh: 100dvh;
     }
@@ -252,7 +252,7 @@
       transition: opacity 0.2s ease;
     }
 
-    /* True 3D Perimeter Card-Stock Edge Walls (Subtle 400gsm Thickness — Never Covers Front/Back Faces) */
+    /* Normal Business Card Paper-Thin Perimeter Edges (Standard 350gsm Card Stock) */
     .card-edges {
       position: absolute;
       inset: 0;
@@ -262,7 +262,7 @@
 
     .card-edge {
       position: absolute;
-      background: linear-gradient(90deg, rgba(226, 232, 240, 0.92), rgba(255, 255, 255, 0.98), rgba(203, 213, 225, 0.90));
+      background: #E2E8F0;
       backface-visibility: visible;
     }
 
@@ -291,7 +291,7 @@
       width: var(--card-thickness);
       transform-origin: left center;
       transform: translateZ(var(--card-half-thickness)) rotateY(90deg);
-      background: linear-gradient(180deg, rgba(226, 232, 240, 0.92), rgba(255, 255, 255, 0.98), rgba(203, 213, 225, 0.90));
+      background: #CBD5E1;
     }
 
     .card-edge-right {
@@ -301,10 +301,10 @@
       width: var(--card-thickness);
       transform-origin: right center;
       transform: translateZ(var(--card-half-thickness)) rotateY(-90deg);
-      background: linear-gradient(180deg, rgba(226, 232, 240, 0.92), rgba(255, 255, 255, 0.98), rgba(203, 213, 225, 0.90));
+      background: #CBD5E1;
     }
 
-    /* Individual Card Faces — Translucent Crystal Finish with Crisp Executive Corners */
+    /* Individual Card Faces — Clean Normal Printed Business Card Stock */
     .card-face {
       position: absolute;
       inset: 0;
@@ -320,8 +320,8 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.72),
-        0 1px 3px rgba(15, 23, 42, 0.10);
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 1px 2px rgba(15, 23, 42, 0.06);
     }
 
     /* Disable long-press & right-click native image saving across BM, EN, and Photo faces */
@@ -351,43 +351,38 @@
       object-position: center;
     }
 
-    /* Translucent Crystal Bevel Rim (No Periodic Auto-Glint) */
+    /* Clean Die-Cut Paper Edge Trim (Replaces Glass/Crystal Bevel Rim) */
     .card-crystal-rim {
       position: absolute;
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.78),
-        inset 0 -1px 1px rgba(15, 23, 42, 0.14),
-        inset 1px 0 0.8px rgba(255, 255, 255, 0.42),
-        inset -1px 0 0.8px rgba(15, 23, 42, 0.10);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
       z-index: 4;
     }
 
-    /* Interactive Specular Sheen (Moves strictly with Gyroscope, Tilt & Pointer — Zero Auto-Flash) */
+    /* Soft Diffused Room-Light Paper Shading (Replaces Sharp Glass/Crystal Reflection Band) */
     .card-sheen {
       position: absolute;
       inset: -20%;
       pointer-events: none;
-      background: linear-gradient(
-        118deg,
-        rgba(255, 255, 255, 0) 32%,
-        rgba(255, 255, 255, 0.26) 48%,
-        rgba(255, 255, 255, 0.06) 56%,
-        rgba(255, 255, 255, 0) 68%
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.06) 48%,
+        rgba(255, 255, 255, 0) 78%
       );
       transform: translate3d(0%, 0%, 0);
       opacity: 0;
       z-index: 3;
     }
 
-    /* Dynamic Directional Surface Shading (Rolls opposite light source as wrist/phone tilts) */
+    /* Dynamic Directional Surface Shading (Natural Paper Depth When Tilted) */
     .card-shade {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 36%, rgba(15, 23, 42, 0.24) 100%);
+      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 40%, rgba(15, 23, 42, 0.20) 100%);
       opacity: 0;
       z-index: 2;
     }
@@ -1429,7 +1424,7 @@
       // Expanded Centre & 4-Corner Animation Radii (Applies to BM, EN & Gambar/Photo)
       const CENTER_RADIUS = 0.42;
       const CORNER_RADIUS = 0.58;
-      const CARD_HALF_Z = 2.6; // Slight clearance above perimeter thickness walls (5px / 2)
+      const CARD_HALF_Z = 0.65; // Normal business card half-thickness clearance (1.2px / 2)
 
       let toastTimer = null;
       let modeTransitionTimer = null;
@@ -1909,11 +1904,11 @@
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        const baseSheenX = clamp(-visualTiltY * 1.45, -36, 36);
-        const baseSheenY = clamp(visualTiltX * 1.30, -32, 32);
+        const baseSheenX = clamp(-visualTiltY * 1.15, -28, 28);
+        const baseSheenY = clamp(visualTiltX * 1.05, -24, 24);
         const tiltMagnitude = Math.min(1, Math.hypot(visualTiltX, visualTiltY) / 20);
-        const sheenOpacity = tiltMagnitude * 0.34;
-        const shadeOpacity = clamp((1 - edgeThin) * 0.14 + tiltMagnitude * 0.08, 0, 0.22);
+        const sheenOpacity = tiltMagnitude * 0.14;
+        const shadeOpacity = clamp((1 - edgeThin) * 0.12 + tiltMagnitude * 0.06, 0, 0.18);
 
         allFaces.forEach((face) => {
           const layers = faceLayers.get(face);
