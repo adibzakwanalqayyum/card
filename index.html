@@ -80,9 +80,9 @@
       --scan-max-width: min(90vw, 760px);
       --actions-max-width: min(90vw, 560px);
       --landscape-ratio: 1064 / 638;
-      --card-radius: 0.425rem;
-      --card-thickness: 1.2px;
-      --card-half-thickness: 0.6px;
+      --card-radius: 3px;
+      --card-thickness: 1.5px;
+      --card-half-thickness: 0.75px;
       --app-vw: 100vw;
       --app-vh: 100dvh;
     }
@@ -252,7 +252,7 @@
       transition: opacity 0.2s ease;
     }
 
-    /* Normal Business Card Paper-Thin Perimeter Edges (Standard 350gsm Card Stock) */
+    /* UiTM Navy (#20346A) Painted Thin Perimeter Edges (Bespoke 350gsm Card Stock Core) */
     .card-edges {
       position: absolute;
       inset: 0;
@@ -262,49 +262,51 @@
 
     .card-edge {
       position: absolute;
-      background: #E2E8F0;
+      background: #20346A;
       backface-visibility: visible;
     }
 
     .card-edge-top {
-      left: var(--card-radius);
-      right: var(--card-radius);
+      left: 1.5px;
+      right: 1.5px;
       top: 0;
       height: var(--card-thickness);
       transform-origin: center top;
       transform: translateZ(var(--card-half-thickness)) rotateX(-90deg);
+      background: linear-gradient(90deg, #1A2B59 0%, #243B78 50%, #1A2B59 100%);
     }
 
     .card-edge-bottom {
-      left: var(--card-radius);
-      right: var(--card-radius);
+      left: 1.5px;
+      right: 1.5px;
       bottom: 0;
       height: var(--card-thickness);
       transform-origin: center bottom;
       transform: translateZ(var(--card-half-thickness)) rotateX(90deg);
+      background: linear-gradient(90deg, #17264F 0%, #20346A 50%, #17264F 100%);
     }
 
     .card-edge-left {
-      top: var(--card-radius);
-      bottom: var(--card-radius);
+      top: 1.5px;
+      bottom: 1.5px;
       left: 0;
       width: var(--card-thickness);
       transform-origin: left center;
       transform: translateZ(var(--card-half-thickness)) rotateY(90deg);
-      background: #CBD5E1;
+      background: linear-gradient(180deg, #1A2B59 0%, #243B78 50%, #17264F 100%);
     }
 
     .card-edge-right {
-      top: var(--card-radius);
-      bottom: var(--card-radius);
+      top: 1.5px;
+      bottom: 1.5px;
       right: 0;
       width: var(--card-thickness);
       transform-origin: right center;
       transform: translateZ(var(--card-half-thickness)) rotateY(-90deg);
-      background: #CBD5E1;
+      background: linear-gradient(180deg, #1A2B59 0%, #243B78 50%, #17264F 100%);
     }
 
-    /* Individual Card Faces — Clean Normal Printed Business Card Stock */
+    /* Individual Card Faces — Executive 350gsm Silk-Matte Paper Finish with Crisp 3px Die-Cut Corners */
     .card-face {
       position: absolute;
       inset: 0;
@@ -312,7 +314,7 @@
       height: 100%;
       border-radius: var(--card-radius);
       overflow: hidden;
-      background: #FFFFFF;
+      background: #FDFDFC;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform;
@@ -320,8 +322,8 @@
       -webkit-user-select: none;
       -webkit-touch-callout: none;
       box-shadow:
-        0 0 0 1px rgba(15, 23, 42, 0.08),
-        0 1px 2px rgba(15, 23, 42, 0.06);
+        0 0 0 0.75px rgba(32, 52, 106, 0.18),
+        0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     /* Disable long-press & right-click native image saving across BM, EN, and Photo faces */
@@ -351,38 +353,67 @@
       object-position: center;
     }
 
-    /* Clean Die-Cut Paper Edge Trim (Replaces Glass/Crystal Bevel Rim) */
+    /* Crisp 3px Corporate Die-Cut Paper Trim */
     .card-crystal-rim {
       position: absolute;
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+      box-shadow:
+        inset 0 0 0 0.75px rgba(32, 52, 106, 0.10),
+        inset 0 0.75px 0 rgba(255, 255, 255, 0.36),
+        inset 0 -0.75px 0 rgba(15, 23, 42, 0.07);
       z-index: 4;
     }
 
-    /* Soft Diffused Room-Light Paper Shading (Replaces Sharp Glass/Crystal Reflection Band) */
-    .card-sheen {
+    /* Selective Spot-UV Mask — Strictly Confined to the Top 12.55% UiTM Navy/Purple Header Strip */
+    .card-spot-uv {
       position: absolute;
-      inset: -20%;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12.55%;
+      overflow: hidden;
       pointer-events: none;
-      background: radial-gradient(
-        circle at 50% 45%,
-        rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 255, 255, 0.06) 48%,
-        rgba(255, 255, 255, 0) 78%
-      );
-      transform: translate3d(0%, 0%, 0);
-      opacity: 0;
       z-index: 3;
     }
 
-    /* Dynamic Directional Surface Shading (Natural Paper Depth When Tilted) */
+    /* Glossy Raised Spot-UV Lacquer Highlight (Sweeps Only Across the Top Header Bar on Tilt) */
+    .card-sheen {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -45%;
+      right: -45%;
+      pointer-events: none;
+      background:
+        linear-gradient(
+          112deg,
+          rgba(255, 255, 255, 0) 31%,
+          rgba(255, 255, 255, 0.08) 41%,
+          rgba(255, 255, 255, 0.44) 48.5%,
+          rgba(255, 255, 255, 0.60) 50%,
+          rgba(255, 255, 255, 0.18) 53.5%,
+          rgba(255, 255, 255, 0) 63%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.16) 0%,
+          rgba(255, 255, 255, 0) 22%,
+          rgba(255, 255, 255, 0) 84%,
+          rgba(255, 255, 255, 0.24) 100%
+        );
+      transform: translate3d(0%, 0%, 0);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Glare-Free Silk-Matte Paper Falloff (Zero White Glare Over Typography or QR Code) */
     .card-shade {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0) 40%, rgba(15, 23, 42, 0.20) 100%);
+      background: radial-gradient(circle at 50% 52%, rgba(15, 23, 42, 0) 54%, rgba(15, 23, 42, 0.18) 100%);
       opacity: 0;
       z-index: 2;
     }
@@ -840,7 +871,7 @@
     <!-- 3D Interactive Rigid-Body Card Stage -->
     <div
       id="cardStage"
-      class="card-stage cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 rounded-[7px]"
+      class="card-stage cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/45 rounded-[3px]"
       role="button"
       tabindex="0"
       aria-label="Kad Nama Digital UiTM — Ketik, leret, atau guna kekunci anak panah untuk membalikkan kad"
@@ -910,7 +941,9 @@
             </div>
           </div>
           <div class="card-shade" aria-hidden="true"></div>
-          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="card-spot-uv" aria-hidden="true">
+            <div class="card-sheen"></div>
+          </div>
           <div class="card-crystal-rim" aria-hidden="true"></div>
         </div>
 
@@ -968,7 +1001,9 @@
             </div>
           </div>
           <div class="card-shade" aria-hidden="true"></div>
-          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="card-spot-uv" aria-hidden="true">
+            <div class="card-sheen"></div>
+          </div>
           <div class="card-crystal-rim" aria-hidden="true"></div>
         </div>
 
@@ -1013,7 +1048,6 @@
             </div>
           </div>
           <div class="card-shade" aria-hidden="true"></div>
-          <div class="card-sheen" aria-hidden="true"></div>
           <div class="card-crystal-rim" aria-hidden="true"></div>
         </div>
       </div>
@@ -1424,7 +1458,7 @@
       // Expanded Centre & 4-Corner Animation Radii (Applies to BM, EN & Gambar/Photo)
       const CENTER_RADIUS = 0.42;
       const CORNER_RADIUS = 0.58;
-      const CARD_HALF_Z = 0.65; // Normal business card half-thickness clearance (1.2px / 2)
+      const CARD_HALF_Z = 0.78; // Silk-matte 350gsm card stock half-thickness matching 1.5px UiTM Navy painted edge
 
       let toastTimer = null;
       let modeTransitionTimer = null;
@@ -1904,11 +1938,10 @@
           `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
         cardShadow.style.opacity = shadowAlpha.toFixed(3);
 
-        const baseSheenX = clamp(-visualTiltY * 1.15, -28, 28);
-        const baseSheenY = clamp(visualTiltX * 1.05, -24, 24);
-        const tiltMagnitude = Math.min(1, Math.hypot(visualTiltX, visualTiltY) / 20);
-        const sheenOpacity = tiltMagnitude * 0.14;
-        const shadeOpacity = clamp((1 - edgeThin) * 0.12 + tiltMagnitude * 0.06, 0, 0.18);
+        // Selective Top-Band Spot-UV Sheen (sweeps strictly across the top UiTM header strip; 0 glare on white matte body & QR)
+        const tiltMagnitude = Math.min(1, Math.hypot(visualTiltX, visualTiltY) / 18.5);
+        const spotUvOpacity = Math.pow(tiltMagnitude, 0.85) * 0.62;
+        const shadeOpacity = clamp((1 - edgeThin) * 0.11 + tiltMagnitude * 0.055, 0, 0.16);
 
         allFaces.forEach((face) => {
           const layers = faceLayers.get(face);
@@ -1919,11 +1952,12 @@
             return;
           }
           const isBack = face === phys.backFace;
-          const faceSheenX = (isBack && phys.axis === 'Y') ? -baseSheenX : baseSheenX;
-          const faceSheenY = (isBack && phys.axis === 'X') ? -baseSheenY : baseSheenY;
+          const signedTiltY = (isBack && phys.axis === 'Y') ? -visualTiltY : visualTiltY;
+          const signedTiltX = (isBack && phys.axis === 'X') ? -visualTiltX : visualTiltX;
+          const spotUvShiftX = clamp(-signedTiltY * 1.18 + signedTiltX * 0.48, -23, 23);
           if (layers.sheen) {
-            layers.sheen.style.transform = `translate3d(${faceSheenX.toFixed(1)}%, ${faceSheenY.toFixed(1)}%, 0)`;
-            layers.sheen.style.opacity = sheenOpacity.toFixed(3);
+            layers.sheen.style.transform = `translate3d(${spotUvShiftX.toFixed(2)}%, 0%, 0)`;
+            layers.sheen.style.opacity = spotUvOpacity.toFixed(3);
           }
           if (layers.shade) {
             layers.shade.style.opacity = shadeOpacity.toFixed(3);
