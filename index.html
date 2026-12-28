@@ -2191,6 +2191,9 @@
           <p id="officialBioAffiliation" class="sheet-muted text-[11px] leading-snug">
             Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia
           </p>
+          <p id="officialBioContact" class="sheet-muted text-[11px] leading-snug mt-0.5">
+            Hubungi: +60105651694 · E-mel: adibzakwanalqayyum@uitm.edu.my
+          </p>
         </div>
 
         <div class="pt-2 border-t sheet-divider">
@@ -2367,6 +2370,7 @@
       const officialBioCloseLabel = document.getElementById('officialBioCloseLabel');
       const officialBioRole = document.getElementById('officialBioRole');
       const officialBioAffiliation = document.getElementById('officialBioAffiliation');
+      const officialBioContact = document.getElementById('officialBioContact');
       const officialBioSectionLabel = document.getElementById('officialBioSectionLabel');
       const officialBioText = document.getElementById('officialBioText');
       const copyOfficialBioBtn = document.getElementById('copyOfficialBioBtn');
@@ -4355,6 +4359,7 @@
           close: 'Tutup',
           role: 'Pensyarah · Jabatan Pengajian Melayu',
           affiliation: 'Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
+          contactLine: 'Hubungi: +60105651694 · E-mel: adibzakwanalqayyum@uitm.edu.my',
           bioHeading: 'BIODATA RASMI',
           bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin ialah Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.',
           affiliationBlock: [
@@ -4364,6 +4369,7 @@
             'Akademi Pengajian Bahasa',
             'Universiti Teknologi MARA (UiTM)',
             '40450 Shah Alam, Selangor, Malaysia',
+            'Hubungi: +60105651694',
             'E-mel: adibzakwanalqayyum@uitm.edu.my'
           ].join('\n'),
           copyBio: 'Salin Biodata',
@@ -4378,6 +4384,7 @@
           close: 'Close',
           role: 'Lecturer · Department of Malay Studies',
           affiliation: 'Academy of Language Studies, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
+          contactLine: 'Contact: +60105651694 · Email: adibzakwanalqayyum@uitm.edu.my',
           bioHeading: 'OFFICIAL BIOGRAPHY',
           bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin is a Lecturer in the Department of Malay Studies, Academy of Language Studies, Universiti Teknologi MARA (UiTM), Shah Alam. He is actively engaged in teaching, scholarly research and academic publication in the field of Malay language and literary studies.',
           affiliationBlock: [
@@ -4387,6 +4394,7 @@
             'Academy of Language Studies',
             'Universiti Teknologi MARA (UiTM)',
             '40450 Shah Alam, Selangor, Malaysia',
+            'Contact: +60105651694',
             'Email: adibzakwanalqayyum@uitm.edu.my'
           ].join('\n'),
           copyBio: 'Copy Biography',
@@ -4410,6 +4418,7 @@
         if (officialBioCloseLabel) officialBioCloseLabel.textContent = data.close;
         if (officialBioRole) officialBioRole.textContent = data.role;
         if (officialBioAffiliation) officialBioAffiliation.textContent = data.affiliation;
+        if (officialBioContact) officialBioContact.textContent = data.contactLine;
         if (officialBioSectionLabel) officialBioSectionLabel.textContent = data.bioHeading;
         if (officialBioText) officialBioText.textContent = data.bio;
         if (copyOfficialBioLabel) copyOfficialBioLabel.textContent = data.copyBio;
