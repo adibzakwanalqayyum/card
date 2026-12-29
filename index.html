@@ -413,6 +413,18 @@
       touch-action: manipulation;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #saveCardModalImg {
+      -webkit-touch-callout: default;
     }
 
     body {
@@ -2503,6 +2515,13 @@
         e.preventDefault();
       });
 
+      document.addEventListener('selectstart', (e) => {
+        const tag = e.target && e.target.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+        }
+      });
+
       // =========================================================================
       // MODERN WEB CAPABILITIES (Reduced Motion, Haptics, Theme-Color, Wake Lock, Cache, Smart vCard)
       // =========================================================================
@@ -2568,6 +2587,8 @@
           textarea.style.position = 'fixed';
           textarea.style.top = '-9999px';
           textarea.style.opacity = '0';
+          textarea.style.userSelect = 'text';
+          textarea.style.webkitUserSelect = 'text';
           document.body.appendChild(textarea);
           textarea.select();
           textarea.setSelectionRange(0, text.length);
