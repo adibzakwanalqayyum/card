@@ -4178,3 +4178,23 @@
     './avatar.jpg', './avatar.png'
   ]);
 })();
+/* === DETER DEVTOOLS & VIEW-SOURCE SHORTCUTS (TRIGGERS COPYRIGHT MODAL) === */
+document.addEventListener('keydown', (e) => {
+  const key = (e.key || '').toUpperCase();
+  const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+
+  const isDevShortcut =
+    key === 'F12' ||
+    (isCtrlOrCmd && e.shiftKey && ['I', 'J', 'C', 'K'].includes(key)) ||
+    (isCtrlOrCmd && ['U', 'S'].includes(key));
+
+  if (isDevShortcut) {
+    e.preventDefault();
+    e.stopPropagation();
+    const modal = document.getElementById('copyrightModal');
+    if (modal) {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+  }
+}, true);
