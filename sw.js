@@ -7,9 +7,7 @@
  *   3. Automatic cleanup of stale cache versions on activation.
  */
 
-const CACHE_NAME = 'uitm-card-v2';
-
-const CACHE_NAME = 'uitm-card-v3';
+const CACHE_NAME = 'uitm-card';
 
 const CORE_SHELL_ASSETS = [
   './',
@@ -19,6 +17,7 @@ const CORE_SHELL_ASSETS = [
   './manifest.json'
 ];
 
+const IMAGE_EXT_REGEX = /\.(?:png|jpe?g|webp|gif|svg|ico)$/i;
 
 /**
  * Install: Pre-cache the core HTML shell and immediately activate the new worker.
@@ -44,7 +43,7 @@ self.addEventListener('install', (event) => {
 });
 
 /**
- * Activate: Remove outdated caches (e.g., uitm-card-v1) and claim all open tabs/PWAs.
+ * Activate: Remove outdated caches (e.g., uitm-card-v1, uitm-card-v2) and claim all open tabs/PWAs.
  */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
