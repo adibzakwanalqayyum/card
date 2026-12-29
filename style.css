@@ -1850,3 +1850,12 @@ body.scan-bg #copyrightNotice {
     will-change: auto;
   }
 }
+/* === SCAN MODE: Extra Vertical Gap Between Card and Bottom Bar === */
+body.scan-bg .card-stage.scan-mode {
+  margin-bottom: 1.25rem !important;
+}
+
+body.scan-bg .card-stage.scan-mode + div,
+body.scan-bg .card-stage.scan-mode ~ .scan-controls {
+  margin-top: 1.25rem !important;
+}
