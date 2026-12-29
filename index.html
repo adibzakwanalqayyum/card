@@ -1879,8 +1879,8 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <span class="btn-stack">
-          <span data-lang="bm" class="btn-layer">Profil Rasmi &amp; Biodata</span>
-          <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Official Profile &amp; Biography</span>
+          <span data-lang="bm" class="btn-layer">Profil Rasmi</span>
+          <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Official Profile</span>
         </span>
       </button>
     </div>
@@ -2182,6 +2182,9 @@
 
       <div class="bio-card-box flex flex-col gap-2 text-left">
         <div>
+          <p id="officialAffiliationSectionLabel" class="sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
+            AFILIASI
+          </p>
           <p class="sheet-title text-xs sm:text-[13px] font-bold leading-snug">
             Adib Zakwan Al-Qayyum bin Shahbuddin
           </p>
@@ -2191,34 +2194,26 @@
           <p id="officialBioAffiliation" class="sheet-muted text-[11px] leading-snug">
             Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia
           </p>
-          <p id="officialBioContact" class="sheet-muted text-[11px] leading-snug mt-0.5">
-            Hubungi: +60105651694 · E-mel: adibzakwanalqayyum@uitm.edu.my
+          <p id="officialBioPhone" class="sheet-muted text-[11px] leading-snug mt-0.5">
+            No. Tel: +60105651694
+          </p>
+          <p id="officialBioEmail" class="sheet-muted text-[11px] leading-snug">
+            E-mel: adibzakwanalqayyum@uitm.edu.my
           </p>
         </div>
 
         <div class="pt-2 border-t sheet-divider">
           <p id="officialBioSectionLabel" class="sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
-            BIODATA RASMI
+            BIODATA
           </p>
           <p id="officialBioText" class="sheet-title text-xs leading-relaxed">
-            Adib Zakwan Al-Qayyum bin Shahbuddin ialah Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.
+            Adib Zakwan Al-Qayyum bin Shahbuddin merupakan Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.
           </p>
         </div>
       </div>
 
       <div class="flex flex-col gap-2">
         <div class="grid grid-cols-2 gap-2">
-          <button
-            id="copyOfficialBioBtn"
-            type="button"
-            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-            </svg>
-            <span id="copyOfficialBioLabel">Salin Biodata</span>
-          </button>
-
           <button
             id="copyAffiliationBtn"
             type="button"
@@ -2228,6 +2223,17 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span id="copyAffiliationLabel">Salin Afiliasi</span>
+          </button>
+
+          <button
+            id="copyOfficialBioBtn"
+            type="button"
+            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyOfficialBioLabel">Salin Biodata</span>
           </button>
         </div>
 
@@ -2368,9 +2374,11 @@
       const officialBioTitle = document.getElementById('officialBioTitle');
       const officialBioClose = document.getElementById('officialBioClose');
       const officialBioCloseLabel = document.getElementById('officialBioCloseLabel');
+      const officialAffiliationSectionLabel = document.getElementById('officialAffiliationSectionLabel');
       const officialBioRole = document.getElementById('officialBioRole');
       const officialBioAffiliation = document.getElementById('officialBioAffiliation');
-      const officialBioContact = document.getElementById('officialBioContact');
+      const officialBioPhone = document.getElementById('officialBioPhone');
+      const officialBioEmail = document.getElementById('officialBioEmail');
       const officialBioSectionLabel = document.getElementById('officialBioSectionLabel');
       const officialBioText = document.getElementById('officialBioText');
       const copyOfficialBioBtn = document.getElementById('copyOfficialBioBtn');
@@ -4357,11 +4365,13 @@
         bm: {
           title: 'Profil Rasmi',
           close: 'Tutup',
+          affiliationHeading: 'AFILIASI',
           role: 'Pensyarah · Jabatan Pengajian Melayu',
           affiliation: 'Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
-          contactLine: 'Hubungi: +60105651694 · E-mel: adibzakwanalqayyum@uitm.edu.my',
-          bioHeading: 'BIODATA RASMI',
-          bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin ialah Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.',
+          phoneLine: 'No. Tel: +60105651694',
+          emailLine: 'E-mel: adibzakwanalqayyum@uitm.edu.my',
+          bioHeading: 'BIODATA',
+          bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin merupakan Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.',
           affiliationBlock: [
             'Adib Zakwan Al-Qayyum bin Shahbuddin',
             'Pensyarah',
@@ -4369,7 +4379,7 @@
             'Akademi Pengajian Bahasa',
             'Universiti Teknologi MARA (UiTM)',
             '40450 Shah Alam, Selangor, Malaysia',
-            'Hubungi: +60105651694',
+            'No. Tel: +60105651694',
             'E-mel: adibzakwanalqayyum@uitm.edu.my'
           ].join('\n'),
           copyBio: 'Salin Biodata',
@@ -4382,10 +4392,12 @@
         en: {
           title: 'Official Profile',
           close: 'Close',
+          affiliationHeading: 'AFFILIATION',
           role: 'Lecturer · Department of Malay Studies',
           affiliation: 'Academy of Language Studies, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia',
-          contactLine: 'Contact: +60105651694 · Email: adibzakwanalqayyum@uitm.edu.my',
-          bioHeading: 'OFFICIAL BIOGRAPHY',
+          phoneLine: 'Mobile: +60105651694',
+          emailLine: 'Email: adibzakwanalqayyum@uitm.edu.my',
+          bioHeading: 'BIOGRAPHY',
           bio: 'Adib Zakwan Al-Qayyum bin Shahbuddin is a Lecturer in the Department of Malay Studies, Academy of Language Studies, Universiti Teknologi MARA (UiTM), Shah Alam. He is actively engaged in teaching, scholarly research and academic publication in the field of Malay language and literary studies.',
           affiliationBlock: [
             'Adib Zakwan Al-Qayyum bin Shahbuddin',
@@ -4394,7 +4406,7 @@
             'Academy of Language Studies',
             'Universiti Teknologi MARA (UiTM)',
             '40450 Shah Alam, Selangor, Malaysia',
-            'Contact: +60105651694',
+            'Mobile: +60105651694',
             'Email: adibzakwanalqayyum@uitm.edu.my'
           ].join('\n'),
           copyBio: 'Copy Biography',
@@ -4416,9 +4428,11 @@
 
         if (officialBioTitle) officialBioTitle.textContent = data.title;
         if (officialBioCloseLabel) officialBioCloseLabel.textContent = data.close;
+        if (officialAffiliationSectionLabel) officialAffiliationSectionLabel.textContent = data.affiliationHeading;
         if (officialBioRole) officialBioRole.textContent = data.role;
         if (officialBioAffiliation) officialBioAffiliation.textContent = data.affiliation;
-        if (officialBioContact) officialBioContact.textContent = data.contactLine;
+        if (officialBioPhone) officialBioPhone.textContent = data.phoneLine;
+        if (officialBioEmail) officialBioEmail.textContent = data.emailLine;
         if (officialBioSectionLabel) officialBioSectionLabel.textContent = data.bioHeading;
         if (officialBioText) officialBioText.textContent = data.bio;
         if (copyOfficialBioLabel) copyOfficialBioLabel.textContent = data.copyBio;
