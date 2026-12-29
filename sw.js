@@ -9,13 +9,16 @@
 
 const CACHE_NAME = 'uitm-card-v2';
 
+const CACHE_NAME = 'uitm-card-v3';
+
 const CORE_SHELL_ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './app.js',
   './manifest.json'
 ];
 
-const IMAGE_EXT_REGEX = /\.(?:png|jpe?g|webp|gif|svg|ico)$/i;
 
 /**
  * Install: Pre-cache the core HTML shell and immediately activate the new worker.
