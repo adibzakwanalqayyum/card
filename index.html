@@ -97,9 +97,9 @@
 <body class="text-slate-900 antialiased">
 
   <main id="appShell">
-    <!-- Top Status Indicator, Live Shah Alam / MYT Availability Badge + Bilingual Flip Hint -->
-    <header id="cardHeader" class="header-bar mb-3 sm:mb-3.5 transition-opacity duration-300">
-      <div class="flex flex-col items-start gap-1.5 shrink-0">
+    <!-- Top Status Indicator, Bilingual Flip Hint + Locked-Width Live MY GMT+8 Availability Pill -->
+    <header id="cardHeader" class="actions-container mb-3 sm:mb-3.5 flex flex-col gap-1.5 transition-opacity duration-300">
+      <div class="header-bar">
         <div id="statusPill" class="crystal-btn crystal-navy-active px-2.5 py-1.5 rounded-[4px] inline-flex items-center gap-2 shrink-0">
           <span id="statusDot" class="w-2 h-2 rounded-[2px] bg-[#93C5FD] shrink-0 transition-colors duration-300" aria-hidden="true"></span>
           <span class="btn-stack-left text-[clamp(10.5px,2.5vw,12.5px)] font-semibold status-pill-text text-white">
@@ -110,6 +110,15 @@
           </span>
         </div>
 
+        <div id="flipHintStack" class="btn-stack-left text-[clamp(10.5px,2.4vw,12.5px)] text-slate-700 font-medium min-w-0">
+          <span data-hint="bm" class="btn-layer-wrap">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
+          <span data-hint="en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu)</span>
+          <span data-hint="photo-bm" class="btn-layer-wrap is-ghost" aria-hidden="true">Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay), ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
+          <span data-hint="photo-en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu), or to the right or downwards for English (Bahasa Inggeris)</span>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center justify-start">
         <div
           id="availabilityPill"
           class="availability-pill inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10.5px] font-medium text-slate-600 dark:text-slate-300 shrink-0"
@@ -117,15 +126,12 @@
           aria-live="polite"
         >
           <span id="availabilityDot" class="availability-dot w-2 h-2 rounded-[2px] shrink-0" aria-hidden="true"></span>
-          <span id="availabilityText" class="whitespace-nowrap">Shah Alam · MYT</span>
+          <span class="btn-stack">
+            <span id="availabilityText" class="btn-layer">Luar Waktu Pejabat · 00:00:00 MY GMT+8</span>
+            <span class="btn-layer is-ghost" aria-hidden="true">Luar Waktu Pejabat · 00:00:00 MY GMT+8</span>
+            <span class="btn-layer is-ghost" aria-hidden="true">After Hours · 00:00:00 MY GMT+8</span>
+          </span>
         </div>
-      </div>
-
-      <div id="flipHintStack" class="btn-stack-left text-[clamp(10.5px,2.4vw,12.5px)] text-slate-700 font-medium min-w-0">
-        <span data-hint="bm" class="btn-layer-wrap">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
-        <span data-hint="en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu)</span>
-        <span data-hint="photo-bm" class="btn-layer-wrap is-ghost" aria-hidden="true">Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay), ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
-        <span data-hint="photo-en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu), or to the right or downwards for English (Bahasa Inggeris)</span>
       </div>
     </header>
 
@@ -319,14 +325,14 @@
       </div>
     </div>
 
-    <!-- Upper Tier Controls Bar (BM / Photo / EN / Kongsi-Share — Elevated Above Action Buttons) -->
+    <!-- Upper Tier Controls Bar (Real-Time BM / Gambar / EN + Dual Rotate & Kongsi/Share) -->
     <div id="controlsBar" class="controls-bar mt-2.5 sm:mt-3">
       <div id="viewToggleGroup" class="crystal-capsule inline-flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-[5px] shrink-0" role="group" aria-label="Pilih paparan kad">
         <button
           id="btnBM"
           type="button"
           aria-pressed="true"
-          class="tactile-btn crystal-btn crystal-navy-active h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-navy-active h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">BM</span>
@@ -340,7 +346,7 @@
           aria-pressed="false"
           title="Gambar"
           aria-label="Gambar"
-          class="tactile-btn crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -351,7 +357,7 @@
           id="btnEN"
           type="button"
           aria-pressed="false"
-          class="tactile-btn crystal-btn crystal-purple-tint h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="crystal-btn crystal-purple-tint h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">EN</span>
@@ -361,6 +367,20 @@
       </div>
 
       <div id="utilityControls" class="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Normal-Mode Rotate Button (Directly Beside Share) -->
+        <button
+          id="rotateCardBtn"
+          type="button"
+          aria-pressed="false"
+          title="Pusing / Rotate"
+          aria-label="Pusingkan Kad / Rotate Card"
+          class="tactile-btn crystal-btn crystal-clear w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-[4px] inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97]"
+        >
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 11-2.343-5.657L20 8.5M20 4v4.5h-4.5" />
+          </svg>
+        </button>
+
         <button
           id="shareCardBtn"
           type="button"
@@ -376,6 +396,20 @@
             <span data-lang="bm" class="btn-layer">Kongsi</span>
             <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share</span>
           </span>
+        </button>
+
+        <!-- Scan-Mode Rotate Button (Directly Beside Exit Scan Mode) -->
+        <button
+          id="scanRotateBtn"
+          type="button"
+          aria-pressed="false"
+          title="Pusing / Rotate"
+          aria-label="Pusingkan Paparan Imbasan / Rotate Scan View"
+          class="hidden tactile-btn crystal-btn crystal-clear-dark w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10 rounded-[4px] inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97]"
+        >
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 11-2.343-5.657L20 8.5M20 4v4.5h-4.5" />
+          </svg>
         </button>
 
         <button
@@ -424,7 +458,7 @@
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
           rel="noopener noreferrer"
-          class="tactile-btn crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn-long crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -495,7 +529,7 @@
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          class="tactile-btn crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn-long crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
@@ -519,8 +553,8 @@
       </div>
     </nav>
 
-    <!-- Discreet Official Profile & Biodata Quick-Copy Link (Zero Grid Clutter) -->
-    <div id="officialBioBar" class="official-footer-bar mt-2.5 sm:mt-3">
+    <!-- Discreet Official Profile Link + Indicative Office-Hours Bilingual Remark -->
+    <div id="officialBioBar" class="official-footer-bar flex-col gap-1 mt-2.5 sm:mt-3">
       <button
         id="officialBioBtn"
         type="button"
@@ -535,10 +569,17 @@
           <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Official Profile</span>
         </span>
       </button>
+
+      <p id="availabilityFootnote" class="sheet-muted text-[10.5px] text-center leading-snug px-2">
+        <span class="btn-stack">
+          <span data-lang="bm" class="btn-layer-wrap text-center">* Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
+          <span data-lang="en" class="btn-layer-wrap text-center is-ghost" aria-hidden="true">* Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
+        </span>
+      </p>
     </div>
 
     <!-- Local Sandbox Preview Loader (Hidden by Default) -->
-    <div id="localPreviewBar" hidden class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
+    <div id="localPreviewBar" class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
       <span>Local preview:</span>
       <label class="px-2 py-0.5 rounded-[3px] bg-[#FCFBF9] border border-slate-300/80 text-slate-700 font-medium cursor-pointer hover:bg-white">
         ./front.png
@@ -865,6 +906,15 @@
           </p>
           <p id="officialBioText" class="sheet-title text-xs leading-relaxed">
             Adib Zakwan Al-Qayyum bin Shahbuddin merupakan Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.
+          </p>
+        </div>
+
+        <div class="pt-2 border-t sheet-divider">
+          <p id="officialBioHoursRemark" class="sheet-muted text-[10.5px] leading-snug">
+            <span class="btn-stack-left">
+              <span data-lang="bm" class="btn-layer-wrap">* Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
+              <span data-lang="en" class="btn-layer-wrap is-ghost" aria-hidden="true">* Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
+            </span>
           </p>
         </div>
       </div>

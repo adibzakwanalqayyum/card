@@ -1,6 +1,6 @@
 (function () {
   // =========================================================================
-  // DOM REFERENCES & CORE STATE (NULL-SAFE)
+  // DOM REFERENCES & CORE STATE (AUDITED & NULL-SAFE AGAINST index.html)
   // =========================================================================
   const cardStage = document.getElementById('cardStage');
   const cardInner = document.getElementById('cardInner');
@@ -56,7 +56,9 @@
   const btnBM = document.getElementById('btnBM');
   const btnPhoto = document.getElementById('btnPhoto');
   const btnEN = document.getElementById('btnEN');
+  const rotateCardBtn = document.getElementById('rotateCardBtn');
   const shareCardBtn = document.getElementById('shareCardBtn');
+  const scanRotateBtn = document.getElementById('scanRotateBtn');
   const scanModeBtn = document.getElementById('scanModeBtn');
   const exitScanModeBtn = document.getElementById('exitScanModeBtn');
 
@@ -138,15 +140,17 @@
   const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
   const nativeShareActionBtn = document.getElementById('nativeShareActionBtn');
 
-  const CARD_HALF_Z = 0.75;
+  const CARD_HALF_Z = 1;
   const CENTER_RADIUS = 0.34;
   const CORNER_RADIUS = 0.60;
   const BUTTON_POLISH_MS = 115;
+  const BUTTON_POLISH_LONG_MS = 220;
 
   const state = {
     view: 'bm',
     lang: 'bm',
     isScanMode: false,
+    manualRotated: false,
     isScanRotated: false,
     frontLoaded: false,
     backLoaded: false,
@@ -281,7 +285,7 @@
   });
 
   // =========================================================================
-  // MODERN WEB CAPABILITIES, BUTTON POLISH & MODAL HELPERS
+  // MODERN WEB CAPABILITIES, DIFFERENTIATED BUTTON POLISH & MODAL HELPERS
   // =========================================================================
   const CARD_SHARE_URL = 'https://adibzakwanalqayyum.github.io/card/';
   const PHONE_E164 = '+60105651694';
@@ -321,24 +325,45 @@
     modalEl.setAttribute('aria-hidden', 'false');
   }
 
+  // Blur focused descendant BEFORE setting aria-hidden="true" to avoid Chrome/Edge focus warnings
   function closeModalBackdrop(modalEl) {
     if (!modalEl) return;
-    modalEl.classList.remove('is-open');
+    try {
+      const activeEl = document.activeElement;
+      if (activeEl && modalEl.contains(activeEl) && typeof activeEl.blur === 'function') {
+        activeEl.blur();
+      }
+    } catch (_) {}
     modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.classList.remove('is-open');
   }
 
   function isModalOpen(modalEl) {
     return Boolean(modalEl && modalEl.classList.contains('is-open'));
   }
 
-  // Buttery 115ms frame-synced press-and-release completion helper for .tactile-btn
-  function runWithButtonPolish(btn, callback) {
+  // Differentiated frame-synced press-and-release helper:
+  // - .tactile-btn: 115ms standard tactile finish
+  // - .tactile-btn-long: 220ms full press-and-rebound finish
+  function runWithButtonPolish(btn, callback, customDurationMs) {
     if (typeof callback !== 'function') return;
-    if (prefersReducedMotion() || !btn || !btn.classList || !btn.classList.contains('tactile-btn')) {
+    if (prefersReducedMotion() || !btn || !btn.classList) {
       callback();
       return;
     }
+
+    const isLong = btn.classList.contains('tactile-btn-long');
+    const isStandard = btn.classList.contains('tactile-btn');
+    if (!isStandard && !isLong) {
+      callback();
+      return;
+    }
+
     if (polishingButtons.has(btn)) return;
+
+    const targetMs = typeof customDurationMs === 'number'
+      ? customDurationMs
+      : (isLong ? BUTTON_POLISH_LONG_MS : BUTTON_POLISH_MS);
 
     polishingButtons.add(btn);
     btn.classList.add('is-polishing');
@@ -361,13 +386,14 @@
     function onMotionEnd(e) {
       if (e.target !== btn) return;
       if (e.type === 'transitionend' && e.propertyName && e.propertyName !== 'transform') return;
+      if (startTime > 0 && (performance.now() - startTime) < targetMs * 0.8) return;
       finish();
     }
 
     function tick(now) {
       if (finished) return;
       if (startTime === 0) startTime = now;
-      if ((now - startTime) >= BUTTON_POLISH_MS) {
+      if ((now - startTime) >= targetMs) {
         finish();
       } else {
         rafHandle = requestAnimationFrame(tick);
@@ -435,7 +461,7 @@
   }
 
   // =========================================================================
-  // LIVE SHAH ALAM / MALAYSIA TIME (ASIA/KUALA_LUMPUR) AVAILABILITY STATUS
+  // LIVE MALAYSIA TIME (MY GMT+8, 24H HH:MM:SS) AVAILABILITY INDICATOR
   // =========================================================================
   let mytFormatter = null;
   try {
@@ -446,11 +472,26 @@
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false
+        hourCycle: 'h23'
       });
     }
   } catch (_) {
-    mytFormatter = null;
+    try {
+      mytFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+    } catch (__) {
+      mytFormatter = null;
+    }
+  }
+
+  if (availabilityText) {
+    availabilityText.style.fontVariantNumeric = 'tabular-nums';
   }
 
   function getMalaysiaTimeParts() {
@@ -487,6 +528,16 @@
     };
   }
 
+  function scheduleNextAvailabilityTick() {
+    if (availabilityTimer) {
+      clearTimeout(availabilityTimer);
+      availabilityTimer = null;
+    }
+    if (document.visibilityState === 'hidden') return;
+    const msUntilNextSecond = Math.max(50, 1000 - (Date.now() % 1000) + 15);
+    availabilityTimer = setTimeout(updateAvailabilityStatus, msUntilNextSecond);
+  }
+
   function updateAvailabilityStatus() {
     if (!availabilityPill || !availabilityText) return;
 
@@ -495,14 +546,21 @@
     const isOfficeHours = isWeekday && hour >= 8 && hour < 17;
     const isEnglish = state.lang === 'en';
 
-    const label = isOfficeHours
-      ? (isEnglish ? 'Office Hours · Shah Alam' : 'Waktu Pejabat · Shah Alam')
-      : (isEnglish ? 'After Office Hours · MYT' : 'Luar Waktu Pejabat · MYT');
-
     const hh = String(hour).padStart(2, '0');
     const mm = String(minute).padStart(2, '0');
+    const ss = String(second).padStart(2, '0');
+    const timeStr = `${hh}:${mm}:${ss} MY GMT+8`;
 
-    availabilityText.textContent = label;
+    const prefix = isOfficeHours
+      ? (isEnglish ? 'Office Hours' : 'Waktu Pejabat')
+      : (isEnglish ? 'After Hours' : 'Luar Waktu Pejabat');
+
+    const label = `${prefix} · ${timeStr}`;
+
+    if (availabilityText.textContent !== label) {
+      availabilityText.textContent = label;
+    }
+
     availabilityPill.classList.toggle('is-online', isOfficeHours);
     availabilityPill.classList.toggle('is-offline', !isOfficeHours);
     availabilityPill.classList.toggle('is-office-hours', isOfficeHours);
@@ -510,8 +568,8 @@
     availabilityPill.setAttribute(
       'title',
       isEnglish
-        ? `Shah Alam, Malaysia (${hh}:${mm} MYT · Mon–Fri 08:00–17:00)`
-        : `Shah Alam, Malaysia (${hh}:${mm} MYT · Isn–Jum 08:00–17:00)`
+        ? `Shah Alam, Malaysia (${timeStr} · Mon–Fri 08:00–17:00)`
+        : `Shah Alam, Malaysia (${timeStr} · Isn–Jum 08:00–17:00)`
     );
 
     if (availabilityDot) {
@@ -523,10 +581,7 @@
         : 'none';
     }
 
-    // Sync cleanly to the next minute boundary without setInterval
-    if (availabilityTimer) clearTimeout(availabilityTimer);
-    const msUntilNextMinute = Math.max(1000, (60 - second) * 1000 + 250);
-    availabilityTimer = setTimeout(updateAvailabilityStatus, msUntilNextMinute);
+    scheduleNextAvailabilityTick();
   }
 
   async function requestScreenWakeLock() {
@@ -557,6 +612,9 @@
       if (state.isScanMode && !wakeLockSentinel) {
         requestScreenWakeLock();
       }
+    } else if (availabilityTimer) {
+      clearTimeout(availabilityTimer);
+      availabilityTimer = null;
     }
   });
 
@@ -757,14 +815,51 @@
   }
 
   // =========================================================================
-  // 90% RESPONSIVE VIEWPORT AUTO-SCALER + AUTO-LANDSCAPE SCAN MODE
+  // 90% RESPONSIVE VIEWPORT AUTO-SCALER + SYNCHRONIZED MANUAL 90-DEG ROTATION
   // =========================================================================
-  function shouldRotateScanToLandscape(rawW, rawH) {
-    if (!state.isScanMode) return false;
-    const isPortrait = rawH > rawW;
-    const isMobileOrTablet = Math.min(rawW, rawH) <= 1024 ||
+  function isMobileOrTabletViewport(rawW, rawH) {
+    return Math.min(rawW, rawH) <= 1024 ||
       (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
-    return isPortrait && isMobileOrTablet;
+  }
+
+  function syncRotateButtons() {
+    const rotated = Boolean(state.isScanRotated);
+    const isEN = state.lang === 'en';
+
+    if (rotateCardBtn) {
+      rotateCardBtn.classList.toggle('is-rotated', rotated);
+      rotateCardBtn.classList.toggle('hidden', state.isScanMode);
+      rotateCardBtn.setAttribute('aria-pressed', String(rotated));
+      rotateCardBtn.setAttribute(
+        'title',
+        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Pusing 90°')
+      );
+      rotateCardBtn.setAttribute(
+        'aria-label',
+        isEN ? (rotated ? 'Reset card rotation' : 'Rotate card 90 degrees') : (rotated ? 'Tetapkan semula putaran kad' : 'Pusingkan kad 90 darjah')
+      );
+    }
+
+    if (scanRotateBtn) {
+      scanRotateBtn.classList.toggle('is-rotated', rotated);
+      scanRotateBtn.classList.toggle('hidden', !state.isScanMode);
+      scanRotateBtn.setAttribute('aria-pressed', String(rotated));
+      scanRotateBtn.setAttribute(
+        'title',
+        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Pusing 90°')
+      );
+      scanRotateBtn.setAttribute(
+        'aria-label',
+        isEN ? (rotated ? 'Reset scan view rotation' : 'Rotate scan view 90 degrees') : (rotated ? 'Tetapkan semula putaran paparan imbasan' : 'Pusingkan paparan imbasan 90 darjah')
+      );
+    }
+  }
+
+  function toggleManualRotation() {
+    state.manualRotated = !state.manualRotated;
+    resetGimbalBaseline();
+    updateViewportScale(true);
+    syncRotateButtons();
   }
 
   function updateViewportScale(forceImmediate) {
@@ -784,29 +879,33 @@
     document.documentElement.style.setProperty('--app-vw', `${rawW}px`);
     document.documentElement.style.setProperty('--app-vh', `${rawH}px`);
 
-    const rotateScan = shouldRotateScanToLandscape(rawW, rawH);
-    state.isScanRotated = rotateScan;
-    document.body.classList.toggle('scan-rotated', rotateScan);
+    const canRotate = isMobileOrTabletViewport(rawW, rawH);
+    const rotateView = Boolean(state.manualRotated && canRotate);
+    state.isScanRotated = rotateView;
+    document.body.classList.toggle('scan-rotated', rotateView);
+    document.body.classList.toggle('manual-rotated', rotateView);
 
-    const vw = rotateScan ? rawH : rawW;
-    const vh = rotateScan ? rawW : rawH;
+    const vw = rotateView ? rawH : rawW;
+    const vh = rotateView ? rawW : rawH;
     const lRatio = state.landscapeRatio || (1064 / 638);
 
     const maxW90 = Math.floor(vw * 0.90);
     const maxH90 = Math.floor(vh * 0.90);
     const isShortLandscape = vw > vh && vh < 540;
 
-    const controlsReserve = isShortLandscape ? 48 : 56;
-    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 54 : (vw < 440 ? 78 : 66));
-    const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 140);
+    const controlsReserve = isShortLandscape ? 46 : 56;
+    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 54 : (vw < 440 ? 84 : 70));
+    const navReserve = state.isScanMode ? 0 : (rotateView ? 98 : (isShortLandscape ? 0 : 148));
     const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
     const scanAvailH = Math.max(135, maxH90 - controlsReserve - verticalFlipClearance);
     const scanWidth = Math.max(220, Math.min(1040, maxW90, Math.floor(scanAvailH * lRatio)));
 
-    const normalAvailH = isShortLandscape
-      ? Math.max(135, maxH90 - headerReserve - controlsReserve - verticalFlipClearance)
-      : Math.max(165, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance);
+    const normalAvailH = rotateView
+      ? Math.max(120, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance)
+      : (isShortLandscape
+        ? Math.max(135, maxH90 - headerReserve - controlsReserve - verticalFlipClearance)
+        : Math.max(165, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance));
     const desktopCap = vw < 640 ? maxW90 : 820;
     const normalWidth = Math.max(220, Math.min(desktopCap, maxW90, Math.floor(normalAvailH * lRatio)));
 
@@ -818,6 +917,8 @@
       const activeBarWidth = state.isScanMode ? scanWidth : normalWidth;
       controlsBar.classList.toggle('is-wide-bar', activeBarWidth >= 600);
     }
+
+    syncRotateButtons();
   }
 
   function scheduleScaleUpdate(forceImmediate) {
@@ -920,6 +1021,7 @@
 
     scheduleDocumentMetaSync(isEnglish);
     updateAvailabilityStatus();
+    syncRotateButtons();
 
     if (statusPill) {
       statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -1021,13 +1123,14 @@
     }
 
     if (shareCardBtn) {
+      shareCardBtn.classList.toggle('hidden', state.isScanMode);
       shareCardBtn.setAttribute('title', isEnglish ? 'Share card' : 'Kongsi kad');
       shareCardBtn.setAttribute('aria-label', isEnglish ? 'Share card and QR code' : 'Kongsi kad dan kod QR');
     }
   }
 
   // =========================================================================
-  // PURE-GPU 3D FACE MOUNTING & ADAPTIVE 60-120FPS TRANSFORM PIPELINE
+  // TEAR-FREE GPU 3D FACE MOUNTING & ADAPTIVE 60-120FPS TRANSFORM PIPELINE
   // =========================================================================
   let lastRenderedFront = null;
   let lastRenderedBack = null;
@@ -1074,7 +1177,7 @@
         face.style.visibility = 'visible';
         face.style.pointerEvents = 'none';
       } else {
-        face.style.transform = 'translateZ(0px)';
+        face.style.transform = 'translateZ(-1px)';
         face.style.visibility = 'hidden';
         face.style.opacity = '0';
         face.style.pointerEvents = 'none';
@@ -1123,7 +1226,7 @@
       }
     }
 
-    // Ultra-gentle single 3-degree arrival glint & spot-UV sweep right after entrance
+    // Single subtle 3-degree arrival tilt & spot-UV sheen sweep right after entrance
     let glintRx = 0;
     let glintRy = 0;
     let glintSheenBoost = 0;
@@ -1146,15 +1249,17 @@
       }
     }
 
-    const gyroFactor = (phys.mode === 'flip' || drag.active)
-      ? (0.35 + 0.65 * cosRad * cosRad)
+    // Smoothly taper live tilt to zero right at the 90-degree midpoint so CSS backface culling
+    // and the JS 90-degree face swap stay perfectly aligned (zero blank mid-flip flash on desktop)
+    const flipAttenuation = (phys.mode === 'flip' || drag.active)
+      ? (cosRad * cosRad)
       : 1;
 
-    const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor + phys.pressRx + entrancePitchX + glintRx;
-    const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor + phys.pressRy + glintRy;
+    const liveRx = ((tilt.curRx + tilt.inertiaRx) + phys.pressRx) * flipAttenuation + entrancePitchX + glintRx;
+    const liveRy = ((tilt.curRy + tilt.inertiaRy) + phys.pressRy) * flipAttenuation + glintRy;
 
-    const flipRotY = phys.axis === 'Y' ? phys.primaryDeg : phys.offDeg;
-    const flipRotX = phys.axis === 'X' ? phys.primaryDeg : phys.offDeg;
+    const flipRotY = phys.axis === 'Y' ? phys.primaryDeg : (phys.offDeg * flipAttenuation);
+    const flipRotX = phys.axis === 'X' ? phys.primaryDeg : (phys.offDeg * flipAttenuation);
 
     const flipClearanceZ = sinRad * sinRad * 24;
     const flipSweep = Math.sin(2 * rad);
@@ -1163,27 +1268,21 @@
     const visualTiltY = liveRy + (phys.axis === 'Y' ? flipSweep * 13 : phys.offDeg);
 
     const gyroLiftZ = Math.min(8, Math.hypot(liveRx, liveRy) * 0.24);
-    const totalZ = phys.liftZ + entranceLiftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
+    const totalZ = phys.liftZ + entranceLiftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * flipAttenuation;
     const scale = phys.pressScale * entranceScale;
 
-    // Exact 3D facing normal ensures strictly one face is composited on every frame
-    const toRad = Math.PI / 180;
-    const a = liveRy * toRad;
-    const b = liveRx * toRad;
-    const c = flipRotY * toRad;
-    const d = flipRotX * toRad;
-    const v2x = Math.sin(c) * Math.cos(d);
-    const v2y = -Math.sin(d);
-    const v2z = Math.cos(c) * Math.cos(d);
-    const v3z = Math.sin(b) * v2y + Math.cos(b) * v2z;
-    const frontNormalZ = -Math.sin(a) * v2x + Math.cos(a) * v3z;
-    const showFront = frontNormalZ >= 0;
+    // Cleanly toggle active vs inactive card faces at the exact 90-degree midpoint
+    const showFront = Math.abs(phys.primaryDeg) < 90;
 
     if (showFront !== lastShowFront) {
       lastShowFront = showFront;
-      if (phys.frontFace) phys.frontFace.style.opacity = showFront ? '1' : '0';
+      if (phys.frontFace) {
+        phys.frontFace.style.opacity = showFront ? '1' : '0';
+        phys.frontFace.style.pointerEvents = showFront ? 'auto' : 'none';
+      }
       if (phys.backFace && phys.backFace !== phys.frontFace) {
         phys.backFace.style.opacity = showFront ? '0' : '1';
+        phys.backFace.style.pointerEvents = showFront ? 'none' : 'auto';
       }
       resetFaceLighting(showFront ? phys.backFace : phys.frontFace);
     }
@@ -1252,7 +1351,7 @@
   }
 
   // =========================================================================
-  // ADAPTIVE 60-120FPS RIGID-BODY PHYSICS LOOP (HIGH-PRECISION DOMHighResTimeStamp dt)
+  // ADAPTIVE 60-120FPS RIGID-BODY PHYSICS LOOP (DOMHighResTimeStamp dt <= 0.05s)
   // =========================================================================
   const GIMBAL_IDLE_DELAY_MS = 0;
   const GIMBAL_RETURN_RATE = 3.4;
@@ -1314,7 +1413,6 @@
     tilt.inertiaRy *= inertiaDecay;
     tilt.inertiaZ *= inertiaDecay;
 
-    // Substep spring integration only if dt is unusually large (> 18ms on heavy frames), preserving 120fps precision
     const subSteps = dt > 0.018 ? 2 : 1;
     const subDt = dt / subSteps;
 
@@ -2157,26 +2255,39 @@
   }
 
   // =========================================================================
-  // VIEW SWITCHER & SCAN MODE
+  // REAL-TIME VIEW SWITCHER (0MS), SYNCHRONIZED ROTATE BUTTONS & SCAN MODE
   // =========================================================================
   const viewOrder = { bm: 0, photo: 1, en: 2 };
 
-  function switchToViewViaButton(targetView, triggerBtn) {
+  // BM / Photo / EN buttons execute IMMEDIATELY (0ms delay) for real-time card flipping
+  function switchToViewViaButton(targetView) {
     requestGyroPermissionOnce();
-    runWithButtonPolish(triggerBtn, () => {
-      if (targetView === state.view) {
-        if (phys.mode === 'flip') return;
-        triggerCentrePress();
-        return;
-      }
-      const dir = viewOrder[targetView] > viewOrder[state.view] ? 'right' : 'left';
-      triggerFlipToView(targetView, dir, 0, false);
+    if (targetView === state.view) {
+      if (phys.mode === 'flip') return;
+      triggerCentrePress();
+      return;
+    }
+    const dir = viewOrder[targetView] > viewOrder[state.view] ? 'right' : 'left';
+    triggerFlipToView(targetView, dir, 0, false);
+  }
+
+  if (btnBM) btnBM.addEventListener('click', () => switchToViewViaButton('bm'));
+  if (btnPhoto) btnPhoto.addEventListener('click', () => switchToViewViaButton('photo'));
+  if (btnEN) btnEN.addEventListener('click', () => switchToViewViaButton('en'));
+
+  if (rotateCardBtn) {
+    rotateCardBtn.addEventListener('click', () => {
+      requestGyroPermissionOnce();
+      runWithButtonPolish(rotateCardBtn, toggleManualRotation, BUTTON_POLISH_MS);
     });
   }
 
-  if (btnBM) btnBM.addEventListener('click', () => switchToViewViaButton('bm', btnBM));
-  if (btnPhoto) btnPhoto.addEventListener('click', () => switchToViewViaButton('photo', btnPhoto));
-  if (btnEN) btnEN.addEventListener('click', () => switchToViewViaButton('en', btnEN));
+  if (scanRotateBtn) {
+    scanRotateBtn.addEventListener('click', () => {
+      requestGyroPermissionOnce();
+      runWithButtonPolish(scanRotateBtn, toggleManualRotation, BUTTON_POLISH_MS);
+    });
+  }
 
   function setScanMode(enable) {
     state.isScanMode = Boolean(enable);
@@ -2197,6 +2308,8 @@
     if (actionsNav) actionsNav.classList.toggle('hidden', state.isScanMode);
     if (officialBioBar) officialBioBar.classList.toggle('hidden', state.isScanMode);
     if (shareCardBtn) shareCardBtn.classList.toggle('hidden', state.isScanMode);
+    if (rotateCardBtn) rotateCardBtn.classList.toggle('hidden', state.isScanMode);
+    if (scanRotateBtn) scanRotateBtn.classList.toggle('hidden', !state.isScanMode);
     if (exitScanModeBtn) exitScanModeBtn.classList.toggle('hidden', !state.isScanMode);
 
     if (state.isScanMode) {
@@ -2217,18 +2330,18 @@
   if (scanModeBtn) {
     scanModeBtn.addEventListener('click', () => {
       requestGyroPermissionOnce();
-      runWithButtonPolish(scanModeBtn, () => setScanMode(!state.isScanMode));
+      runWithButtonPolish(scanModeBtn, () => setScanMode(!state.isScanMode), BUTTON_POLISH_MS);
     });
   }
 
   if (exitScanModeBtn) {
     exitScanModeBtn.addEventListener('click', () => {
-      runWithButtonPolish(exitScanModeBtn, () => setScanMode(false));
+      runWithButtonPolish(exitScanModeBtn, () => setScanMode(false), BUTTON_POLISH_MS);
     });
   }
 
   // =========================================================================
-  // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS
+  // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS (220MS .tactile-btn-long)
   // =========================================================================
   let saveGlowTimer = null;
 
@@ -2275,7 +2388,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 15000);
 
         showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
-      });
+      }, BUTTON_POLISH_MS);
     });
   }
 
@@ -2302,6 +2415,30 @@
     }
   }
 
+  function openExternalUrlSafely(targetUrl, fallbackCopyValue, labelBM, labelEN) {
+    if (isIOSStandaloneApp() && targetUrl.startsWith('https://')) {
+      window.location.href = targetUrl.replace(/^https:\/\//i, 'x-safari-https://');
+      return;
+    }
+
+    let isInIframe = false;
+    try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
+
+    const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      if (isInIframe) {
+        copyTextToClipboard(fallbackCopyValue || targetUrl);
+        showToast(
+          state.lang === 'en'
+            ? `${labelEN} copied (Preview blocks external tabs — works live on GitHub)`
+            : `${labelBM} disalin (Pratonton menyekat tab luar — berfungsi di GitHub)`
+        );
+      } else {
+        window.location.assign(targetUrl);
+      }
+    }
+  }
+
   function handleIframeExternalClick(e, targetUrl, fallbackCopyValue, labelBM, labelEN, afterCloseFn) {
     let isInIframe = false;
     try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
@@ -2322,21 +2459,22 @@
     }
   }
 
-  function bindExternalLink(el, labelBM, labelEN) {
+  function bindExternalLongLink(el, labelBM, labelEN) {
     if (!el) return;
     const originalHref = el.getAttribute('href');
     if (!originalHref) return;
 
     applyExternalHref(el, originalHref);
-    if (isIOSStandaloneApp()) return;
 
     el.addEventListener('click', (e) => {
-      handleIframeExternalClick(e, originalHref, originalHref, `Pautan ${labelBM}`, `${labelEN} link`);
+      if (e.defaultPrevented) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
+      e.preventDefault();
+      runWithButtonPolish(el, () => {
+        openExternalUrlSafely(originalHref, originalHref, `Pautan ${labelBM}`, `${labelEN} link`);
+      }, BUTTON_POLISH_LONG_MS);
     });
   }
-
-  bindExternalLink(linktreeBtn, 'Linktree', 'Linktree');
-  bindExternalLink(cvBtn, 'CV/Resume', 'CV/Resume');
 
   // =========================================================================
   // I. SMART CALL CHOICE SHEET (PANGGILAN, WHATSAPP, TELEGRAM)
@@ -2370,7 +2508,7 @@
 
   if (contactChoiceClose) {
     contactChoiceClose.addEventListener('click', () => {
-      runWithButtonPolish(contactChoiceClose, closeContactChoiceModal);
+      runWithButtonPolish(contactChoiceClose, closeContactChoiceModal, BUTTON_POLISH_MS);
     });
   }
   if (contactChoiceModal) {
@@ -2463,7 +2601,7 @@
 
   if (chatChoiceClose) {
     chatChoiceClose.addEventListener('click', () => {
-      runWithButtonPolish(chatChoiceClose, closeChatChoiceModal);
+      runWithButtonPolish(chatChoiceClose, closeChatChoiceModal, BUTTON_POLISH_MS);
     });
   }
   if (chatChoiceModal) {
@@ -2527,7 +2665,7 @@
 
   if (emailChoiceClose) {
     emailChoiceClose.addEventListener('click', () => {
-      runWithButtonPolish(emailChoiceClose, closeEmailChoiceModal);
+      runWithButtonPolish(emailChoiceClose, closeEmailChoiceModal, BUTTON_POLISH_MS);
     });
   }
   if (emailChoiceModal) {
@@ -2650,12 +2788,12 @@
 
   if (officialBioBtn) {
     officialBioBtn.addEventListener('click', () => {
-      runWithButtonPolish(officialBioBtn, openOfficialBioModal);
+      runWithButtonPolish(officialBioBtn, openOfficialBioModal, BUTTON_POLISH_MS);
     });
   }
   if (officialBioClose) {
     officialBioClose.addEventListener('click', () => {
-      runWithButtonPolish(officialBioClose, closeOfficialBioModal);
+      runWithButtonPolish(officialBioClose, closeOfficialBioModal, BUTTON_POLISH_MS);
     });
   }
   if (officialBioModal) {
@@ -2669,7 +2807,7 @@
         const data = getActiveOfficialProfile();
         copyTextToClipboard(data.bio);
         showToast(data.toastBio);
-      });
+      }, BUTTON_POLISH_MS);
     });
   }
   if (copyAffiliationBtn) {
@@ -2678,7 +2816,7 @@
         const data = getActiveOfficialProfile();
         copyTextToClipboard(data.affiliationBlock);
         showToast(data.toastAffil);
-      });
+      }, BUTTON_POLISH_MS);
     });
   }
   if (copyBothBioBtn) {
@@ -2687,7 +2825,7 @@
         const data = getActiveOfficialProfile();
         copyTextToClipboard(`${data.affiliationBlock}\n\n${data.bio}`);
         showToast(data.toastBoth);
-      });
+      }, BUTTON_POLISH_MS);
     });
   }
 
@@ -2746,7 +2884,7 @@
     return rem;
   }
 
-  // ISO/IEC 18004 Version 1..6 ECC Level M table (uniform block sizes per version)
+  // ISO/IEC 18004 Version 1..6 ECC Level M table
   const QR_VERSION_M_TABLE = [
     null,
     { size: 21, total: 26, data: 16, ecPerBlock: 10, blocks: 1, align: [] },
@@ -2784,7 +2922,6 @@
   }
 
   function qrComputeFormatBitsM(mask) {
-    // ECC Level M indicator = 0b00
     const data5 = mask & 7;
     let rem = data5 << 10;
     for (let i = 14; i >= 10; i--) {
@@ -2796,23 +2933,20 @@
   }
 
   function qrWriteFormatBits(modules, size, formatBits) {
-    // Copy 1 around top-left finder (bit 0 at (0,8) -> bit 14 at (8,0))
     for (let i = 0; i <= 5; i++) modules[i][8] = (formatBits >> i) & 1;
     modules[7][8] = (formatBits >> 6) & 1;
     modules[8][8] = (formatBits >> 7) & 1;
     modules[8][7] = (formatBits >> 8) & 1;
     for (let i = 9; i < 15; i++) modules[8][14 - i] = (formatBits >> i) & 1;
 
-    // Copy 2 at top-right (bits 0..7) and bottom-left (bits 8..14)
     for (let i = 0; i < 8; i++) modules[8][size - 1 - i] = (formatBits >> i) & 1;
     for (let i = 8; i < 15; i++) modules[size - 15 + i][8] = (formatBits >> i) & 1;
-    modules[size - 8][8] = 1; // Mandatory dark module
+    modules[size - 8][8] = 1;
   }
 
   function qrPenaltyScore(modules, size) {
     let penalty = 0;
 
-    // Rule 1: Runs of 5+ identical modules in rows and columns
     for (let r = 0; r < size; r++) {
       let runColor = modules[r][0];
       let runLen = 1;
@@ -2843,7 +2977,6 @@
       if (runLen >= 5) penalty += 3 + (runLen - 5);
     }
 
-    // Rule 2: 2x2 blocks of same color
     for (let r = 0; r < size - 1; r++) {
       for (let c = 0; c < size - 1; c++) {
         const v = modules[r][c];
@@ -2853,7 +2986,6 @@
       }
     }
 
-    // Rule 3: Finder-like 1:1:3:1:1 patterns with 4-module quiet zone
     for (let r = 0; r < size; r++) {
       for (let c = 0; c <= size - 11; c++) {
         if (
@@ -2888,7 +3020,6 @@
       }
     }
 
-    // Rule 4: Dark/light ratio deviation from 50%
     let dark = 0;
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) dark += modules[r][c];
@@ -2915,7 +3046,6 @@
     const spec = QR_VERSION_M_TABLE[ver];
     const size = spec.size;
 
-    // 1. Build bit stream: Byte mode (0100) + 8-bit length + UTF-8 bytes + terminator + pad
     const bitBuf = [];
     const pushBits = (val, count) => {
       for (let i = count - 1; i >= 0; i--) bitBuf.push((val >> i) & 1);
@@ -2940,7 +3070,6 @@
       dataCodewords[i] = padBytes[p];
     }
 
-    // 2. Split into RS blocks & interleave codewords
     const blockDataLen = spec.data / spec.blocks;
     const dataBlocks = [];
     const ecBlocks = [];
@@ -2958,7 +3087,6 @@
       for (let b = 0; b < spec.blocks; b++) finalCodewords.push(ecBlocks[b][i]);
     }
 
-    // 3. Place function patterns (finders, separators, timing, alignment, format reserve)
     const base = Array.from({ length: size }, () => new Uint8Array(size));
     const reserved = Array.from({ length: size }, () => new Uint8Array(size));
 
@@ -2985,13 +3113,11 @@
     drawFinder(0, size - 7);
     drawFinder(size - 7, 0);
 
-    // Timing patterns
     for (let i = 8; i < size - 8; i++) {
       setFn(6, i, i % 2 === 0 ? 1 : 0);
       setFn(i, 6, i % 2 === 0 ? 1 : 0);
     }
 
-    // Alignment patterns
     for (let i = 0; i < spec.align.length; i++) {
       for (let j = 0; j < spec.align.length; j++) {
         const cr = spec.align[i];
@@ -3006,7 +3132,6 @@
       }
     }
 
-    // Reserve format info strips & dark module
     for (let i = 0; i < 9; i++) {
       if (i !== 6) {
         reserved[8][i] = 1;
@@ -3019,7 +3144,6 @@
     }
     setFn(size - 8, 8, 1);
 
-    // 4. Zig-zag data placement
     const totalDataBits = finalCodewords.length * 8;
     let bitIdx = 0;
     let upward = true;
@@ -3042,7 +3166,6 @@
       upward = !upward;
     }
 
-    // 5. Evaluate all 8 masks and choose lowest penalty score
     let bestMatrix = null;
     let bestPenalty = Infinity;
 
@@ -3163,7 +3286,7 @@
     shareCardBtn.addEventListener('click', () => {
       const canUseNativeDirectly = typeof navigator.share === 'function' && isMobileOrAirDropCapable();
       if (canUseNativeDirectly) {
-        // Call navigator.share synchronously inside user gesture stack so iOS Safari never blocks AirDrop/Share
+        // Call navigator.share directly inside user gesture stack so iOS Safari never blocks AirDrop/Share
         try {
           const sharePromise = navigator.share(getSharePayload());
           if (sharePromise && typeof sharePromise.catch === 'function') {
@@ -3178,13 +3301,13 @@
         }
       }
 
-      runWithButtonPolish(shareCardBtn, openShareQrModal);
+      runWithButtonPolish(shareCardBtn, openShareQrModal, BUTTON_POLISH_MS);
     });
   }
 
   if (shareQrClose) {
     shareQrClose.addEventListener('click', () => {
-      runWithButtonPolish(shareQrClose, closeShareQrModal);
+      runWithButtonPolish(shareQrClose, closeShareQrModal, BUTTON_POLISH_MS);
     });
   }
 
@@ -3200,7 +3323,7 @@
         const shareUrl = (offlineQrBox && offlineQrBox.getAttribute('data-qr-url')) || CARD_SHARE_URL;
         copyTextToClipboard(shareUrl);
         showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
-      });
+      }, BUTTON_POLISH_MS);
     });
   }
 
@@ -3225,8 +3348,10 @@
           if (err && err.name === 'AbortError') return;
         }
       }
-      copyTextToClipboard(shareUrl);
-      showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
+      runWithButtonPolish(nativeShareActionBtn, () => {
+        copyTextToClipboard(shareUrl);
+        showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
+      }, BUTTON_POLISH_MS);
     });
   }
 
@@ -3256,7 +3381,7 @@
 
   if (saveCardModalClose) {
     saveCardModalClose.addEventListener('click', () => {
-      runWithButtonPolish(saveCardModalClose, closeSaveCardModal);
+      runWithButtonPolish(saveCardModalClose, closeSaveCardModal, BUTTON_POLISH_MS);
     });
   }
   if (saveCardModal) {
@@ -3377,7 +3502,7 @@
       if (isIOSOrInApp && typeof navigator.share === 'function') {
         executeDownloadCard();
       } else {
-        runWithButtonPolish(downloadCardBtn, executeDownloadCard);
+        runWithButtonPolish(downloadCardBtn, executeDownloadCard, BUTTON_POLISH_MS);
       }
     });
   }
@@ -3423,31 +3548,36 @@
     });
   }
 
+  // Bind quick-copy BEFORE click handlers so long-press suppresses navigation/modals
   bindQuickCopy(callBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
   bindQuickCopy(chatBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
   bindQuickCopy(emailBtn, OFFICIAL_EMAIL, 'Alamat e-mel telah disalin', 'Email address copied');
   bindQuickCopy(linktreeBtn, 'https://linktr.ee/adibzakwanalqayyum', 'Pautan Linktree telah disalin', 'Linktree link copied');
   bindQuickCopy(cvBtn, 'https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full', 'Pautan CV/Resume telah disalin', 'CV/Resume link copied');
 
+  // Bind 220ms tactile-btn-long external links (CV/Resume & Linktree)
+  bindExternalLongLink(linktreeBtn, 'Linktree', 'Linktree');
+  bindExternalLongLink(cvBtn, 'CV/Resume', 'CV/Resume');
+
   if (callBtn) {
     callBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      runWithButtonPolish(callBtn, openContactChoiceModal);
+      runWithButtonPolish(callBtn, openContactChoiceModal, BUTTON_POLISH_MS);
     });
   }
   if (chatBtn) {
     chatBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      runWithButtonPolish(chatBtn, openChatChoiceModal);
+      runWithButtonPolish(chatBtn, openChatChoiceModal, BUTTON_POLISH_MS);
     });
   }
   if (emailBtn) {
     emailBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      runWithButtonPolish(emailBtn, openEmailChoiceModal);
+      runWithButtonPolish(emailBtn, openEmailChoiceModal, BUTTON_POLISH_MS);
     });
   }
 
@@ -3788,6 +3918,8 @@
         if (actionsNav) actionsNav.classList.add('hidden');
         if (officialBioBar) officialBioBar.classList.add('hidden');
         if (shareCardBtn) shareCardBtn.classList.add('hidden');
+        if (rotateCardBtn) rotateCardBtn.classList.add('hidden');
+        if (scanRotateBtn) scanRotateBtn.classList.remove('hidden');
         if (exitScanModeBtn) {
           exitScanModeBtn.classList.remove('hidden');
           exitScanModeBtn.setAttribute('aria-pressed', 'true');
