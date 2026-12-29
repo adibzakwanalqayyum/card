@@ -59,9 +59,7 @@
   const btnBM = document.getElementById('btnBM');
   const btnPhoto = document.getElementById('btnPhoto');
   const btnEN = document.getElementById('btnEN');
-  const rotateCardBtn = document.getElementById('rotateCardBtn');
   const shareCardBtn = document.getElementById('shareCardBtn');
-  const scanRotateBtn = document.getElementById('scanRotateBtn');
   const scanModeBtn = document.getElementById('scanModeBtn');
   const exitScanModeBtn = document.getElementById('exitScanModeBtn');
 
@@ -160,7 +158,6 @@
     view: 'bm',
     lang: 'bm',
     isScanMode: false,
-    manualRotated: false,
     isScanRotated: false,
     frontLoaded: false,
     backLoaded: false,
@@ -267,6 +264,7 @@
   let availabilityTimer = null;
   let wakeLockSentinel = null;
   const polishingButtons = new WeakSet();
+  const longPressVisualRafs = new WeakMap();
 
   // Prevent unintended pinch-zoom or drag-selection ghosts
   document.addEventListener('gesturestart', (e) => {
@@ -294,7 +292,7 @@
   });
 
   // =========================================================================
-  // MODERN WEB CAPABILITIES, DIFFERENTIATED BUTTON POLISH & MODAL HELPERS
+  // MODERN WEB CAPABILITIES, BUTTON POLISH & MODAL HELPERS
   // =========================================================================
   const CARD_SHARE_URL = 'https://adibzakwanalqayyum.github.io/card/';
   const PHONE_E164 = '+60105651694';
@@ -334,7 +332,7 @@
     modalEl.setAttribute('aria-hidden', 'false');
   }
 
-  // Blur focused descendant BEFORE setting aria-hidden="true" to avoid Chrome/Edge focus warnings
+  // Blur focused descendant BEFORE setting aria-hidden="true" to prevent Chrome/Edge focus warnings
   function closeModalBackdrop(modalEl) {
     if (!modalEl) return;
     try {
@@ -351,28 +349,16 @@
     return Boolean(modalEl && modalEl.classList.contains('is-open'));
   }
 
-  // Differentiated frame-synced press-and-release helper:
-  // - .tactile-btn: 115ms standard tactile finish
-  // - .tactile-btn-long: 220ms full press-and-rebound finish
+  // Standard .tactile-btn 115ms frame-synced press-and-release completion helper
   function runWithButtonPolish(btn, callback, customDurationMs) {
     if (typeof callback !== 'function') return;
-    if (prefersReducedMotion() || !btn || !btn.classList) {
+    if (prefersReducedMotion() || !btn || !btn.classList || !btn.classList.contains('tactile-btn')) {
       callback();
       return;
     }
-
-    const isLong = btn.classList.contains('tactile-btn-long');
-    const isStandard = btn.classList.contains('tactile-btn');
-    if (!isStandard && !isLong) {
-      callback();
-      return;
-    }
-
     if (polishingButtons.has(btn)) return;
 
-    const targetMs = typeof customDurationMs === 'number'
-      ? customDurationMs
-      : (isLong ? BUTTON_POLISH_LONG_MS : BUTTON_POLISH_MS);
+    const targetMs = typeof customDurationMs === 'number' ? customDurationMs : BUTTON_POLISH_MS;
 
     polishingButtons.add(btn);
     btn.classList.add('is-polishing');
@@ -412,6 +398,54 @@
     btn.addEventListener('transitionend', onMotionEnd);
     btn.addEventListener('animationend', onMotionEnd);
     rafHandle = requestAnimationFrame(tick);
+  }
+
+  // Non-blocking 220ms .is-pressing tactile visual feedback for native external <a class="tactile-btn-long"> links
+  function playLongLinkPressVisual(el) {
+    if (!el || !el.classList || prefersReducedMotion()) return;
+    const prevRaf = longPressVisualRafs.get(el);
+    if (prevRaf) cancelAnimationFrame(prevRaf);
+
+    el.classList.add('is-pressing');
+    let startTime = 0;
+
+    function step(now) {
+      if (startTime === 0) startTime = now;
+      if ((now - startTime) >= BUTTON_POLISH_LONG_MS) {
+        el.classList.remove('is-pressing');
+        longPressVisualRafs.delete(el);
+      } else {
+        longPressVisualRafs.set(el, requestAnimationFrame(step));
+      }
+    }
+
+    longPressVisualRafs.set(el, requestAnimationFrame(step));
+  }
+
+  function bindTactileLongExternalLink(el) {
+    if (!el) return;
+    // Never call preventDefault() or async window.open() — let native <a target="_blank" rel="noopener noreferrer"> work cleanly on Desktop & Home Screen PWAs
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      playLongLinkPressVisual(el);
+    }, { passive: true });
+
+    el.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
+      playLongLinkPressVisual(el);
+    }, { passive: true });
+  }
+
+  function clearStuckButtonVisuals() {
+    document.querySelectorAll('.tactile-btn-long.is-pressing').forEach((el) => {
+      const prevRaf = longPressVisualRafs.get(el);
+      if (prevRaf) {
+        cancelAnimationFrame(prevRaf);
+        longPressVisualRafs.delete(el);
+      }
+      el.classList.remove('is-pressing');
+    });
+    if (saveContactBtn) saveContactBtn.classList.remove('is-glowing');
   }
 
   function syncThemeColor() {
@@ -702,7 +736,7 @@
 
   if (copyrightNotice) {
     copyrightNotice.addEventListener('click', () => {
-      openCopyrightModal();
+      runWithButtonPolish(copyrightNotice, openCopyrightModal, BUTTON_POLISH_MS);
     });
   }
 
@@ -827,6 +861,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
+      clearStuckButtonVisuals();
       updateAvailabilityStatus();
       if (state.isScanMode && !wakeLockSentinel) {
         requestScreenWakeLock();
@@ -1034,46 +1069,14 @@
   }
 
   // =========================================================================
-  // 90% RESPONSIVE VIEWPORT AUTO-SCALER + SYNCHRONIZED MANUAL 90-DEG ROTATION
+  // 90% RESPONSIVE VIEWPORT AUTO-SCALER + AUTO-LANDSCAPE SCAN MODE
   // =========================================================================
-  function syncRotateButtons() {
-    const rotated = Boolean(state.isScanRotated);
-    const isEN = state.lang === 'en';
-
-    if (rotateCardBtn) {
-      rotateCardBtn.classList.toggle('is-rotated', rotated);
-      rotateCardBtn.classList.toggle('hidden', state.isScanMode);
-      rotateCardBtn.setAttribute('aria-pressed', String(rotated));
-      rotateCardBtn.setAttribute(
-        'title',
-        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Putar 90°')
-      );
-      rotateCardBtn.setAttribute(
-        'aria-label',
-        isEN ? (rotated ? 'Reset card rotation' : 'Rotate card 90 degrees') : (rotated ? 'Tetapkan semula putaran kad' : 'Putar kad 90 darjah')
-      );
-    }
-
-    if (scanRotateBtn) {
-      scanRotateBtn.classList.toggle('is-rotated', rotated);
-      scanRotateBtn.classList.toggle('hidden', !state.isScanMode);
-      scanRotateBtn.setAttribute('aria-pressed', String(rotated));
-      scanRotateBtn.setAttribute(
-        'title',
-        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Putar 90°')
-      );
-      scanRotateBtn.setAttribute(
-        'aria-label',
-        isEN ? (rotated ? 'Reset scan view rotation' : 'Rotate scan view 90 degrees') : (rotated ? 'Tetapkan semula putaran paparan imbasan' : 'Putar paparan imbasan 90 darjah')
-      );
-    }
-  }
-
-  function toggleManualRotation() {
-    state.manualRotated = !state.manualRotated;
-    resetGimbalBaseline();
-    updateViewportScale(true);
-    syncRotateButtons();
+  function shouldRotateScanToLandscape(rawW, rawH) {
+    if (!state.isScanMode) return false;
+    const isPortrait = rawH > rawW;
+    const isMobileOrTablet = Math.min(rawW, rawH) <= 1024 ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+    return isPortrait && isMobileOrTablet;
   }
 
   function updateViewportScale(forceImmediate) {
@@ -1093,13 +1096,12 @@
     document.documentElement.style.setProperty('--app-vw', `${rawW}px`);
     document.documentElement.style.setProperty('--app-vh', `${rawH}px`);
 
-    const rotateView = Boolean(state.manualRotated);
-    state.isScanRotated = rotateView;
-    document.body.classList.toggle('scan-rotated', rotateView);
-    document.body.classList.toggle('manual-rotated', rotateView);
+    const rotateScan = shouldRotateScanToLandscape(rawW, rawH);
+    state.isScanRotated = rotateScan;
+    document.body.classList.toggle('scan-rotated', rotateScan);
 
-    const vw = rotateView ? rawH : rawW;
-    const vh = rotateView ? rawW : rawH;
+    const vw = rotateScan ? rawH : rawW;
+    const vh = rotateScan ? rawW : rawH;
     const lRatio = state.landscapeRatio || (1064 / 638);
 
     const maxW90 = Math.floor(vw * 0.90);
@@ -1108,18 +1110,16 @@
 
     const controlsReserve = isShortLandscape ? 46 : 56;
     const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 66 : (vw < 440 ? 96 : 82));
-    const copyrightReserve = state.isScanMode ? 0 : 20;
-    const navReserve = state.isScanMode ? 0 : (rotateView ? 104 : (isShortLandscape ? 0 : 156));
+    const copyrightReserve = state.isScanMode ? 0 : 28;
+    const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 156);
     const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
     const scanAvailH = Math.max(135, maxH90 - controlsReserve - verticalFlipClearance);
     const scanWidth = Math.max(220, Math.min(1040, maxW90, Math.floor(scanAvailH * lRatio)));
 
-    const normalAvailH = rotateView
-      ? Math.max(120, maxH90 - headerReserve - copyrightReserve - controlsReserve - navReserve - verticalFlipClearance)
-      : (isShortLandscape
-        ? Math.max(135, maxH90 - headerReserve - copyrightReserve - controlsReserve - verticalFlipClearance)
-        : Math.max(165, maxH90 - headerReserve - copyrightReserve - controlsReserve - navReserve - verticalFlipClearance));
+    const normalAvailH = isShortLandscape
+      ? Math.max(135, maxH90 - headerReserve - copyrightReserve - controlsReserve - verticalFlipClearance)
+      : Math.max(165, maxH90 - headerReserve - copyrightReserve - controlsReserve - navReserve - verticalFlipClearance);
     const desktopCap = vw < 640 ? maxW90 : 820;
     const normalWidth = Math.max(220, Math.min(desktopCap, maxW90, Math.floor(normalAvailH * lRatio)));
 
@@ -1131,8 +1131,6 @@
       const activeBarWidth = state.isScanMode ? scanWidth : normalWidth;
       controlsBar.classList.toggle('is-wide-bar', activeBarWidth >= 600);
     }
-
-    syncRotateButtons();
   }
 
   function scheduleScaleUpdate(forceImmediate) {
@@ -1236,7 +1234,6 @@
     scheduleDocumentMetaSync(isEnglish);
     updateAvailabilityStatus();
     updateCopyrightDates(false);
-    syncRotateButtons();
 
     if (statusPill) {
       statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -2478,7 +2475,7 @@
   }
 
   // =========================================================================
-  // REAL-TIME VIEW SWITCHER (0MS), SYNCHRONIZED ROTATE BUTTONS & SCAN MODE
+  // REAL-TIME VIEW SWITCHER (0MS) & AUTO-LANDSCAPE SCAN MODE
   // =========================================================================
   const viewOrder = { bm: 0, photo: 1, en: 2 };
 
@@ -2497,20 +2494,6 @@
   if (btnBM) btnBM.addEventListener('click', () => switchToViewViaButton('bm'));
   if (btnPhoto) btnPhoto.addEventListener('click', () => switchToViewViaButton('photo'));
   if (btnEN) btnEN.addEventListener('click', () => switchToViewViaButton('en'));
-
-  if (rotateCardBtn) {
-    rotateCardBtn.addEventListener('click', () => {
-      requestGyroPermissionOnce();
-      runWithButtonPolish(rotateCardBtn, toggleManualRotation, BUTTON_POLISH_MS);
-    });
-  }
-
-  if (scanRotateBtn) {
-    scanRotateBtn.addEventListener('click', () => {
-      requestGyroPermissionOnce();
-      runWithButtonPolish(scanRotateBtn, toggleManualRotation, BUTTON_POLISH_MS);
-    });
-  }
 
   function setScanMode(enable) {
     state.isScanMode = Boolean(enable);
@@ -2533,8 +2516,6 @@
     if (actionsNav) actionsNav.classList.toggle('hidden', state.isScanMode);
     if (officialBioBar) officialBioBar.classList.toggle('hidden', state.isScanMode);
     if (shareCardBtn) shareCardBtn.classList.toggle('hidden', state.isScanMode);
-    if (rotateCardBtn) rotateCardBtn.classList.toggle('hidden', state.isScanMode);
-    if (scanRotateBtn) scanRotateBtn.classList.toggle('hidden', !state.isScanMode);
     if (exitScanModeBtn) exitScanModeBtn.classList.toggle('hidden', !state.isScanMode);
 
     if (state.isScanMode) {
@@ -2566,7 +2547,7 @@
   }
 
   // =========================================================================
-  // SAVE CONTACT (.VCF) & STAY-ON-CARD EXTERNAL LINKS (220MS .tactile-btn-long)
+  // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS
   // =========================================================================
   let saveGlowTimer = null;
 
@@ -2658,37 +2639,6 @@
     if (typeof afterCloseFn === 'function') {
       setTimeout(afterCloseFn, 120);
     }
-  }
-
-  // External .tactile-btn-long links (CV/Resume & Linktree): keep card tab open,
-  // complete full 220ms press-and-rebound polish, then open strictly in a new tab
-  function bindExternalLongLink(el, labelBM, labelEN) {
-    if (!el) return;
-    const originalHref = el.getAttribute('href');
-    if (!originalHref) return;
-
-    el.setAttribute('href', originalHref);
-    el.setAttribute('target', '_blank');
-    el.setAttribute('rel', 'noopener noreferrer');
-
-    el.addEventListener('click', (e) => {
-      if (e.defaultPrevented) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
-      e.preventDefault();
-      e.stopPropagation();
-
-      runWithButtonPolish(el, () => {
-        const win = window.open(originalHref, '_blank', 'noopener,noreferrer');
-        if (!win) {
-          copyTextToClipboard(originalHref);
-          showToast(
-            state.lang === 'en'
-              ? `${labelEN} link copied`
-              : `Pautan ${labelBM} telah disalin`
-          );
-        }
-      }, BUTTON_POLISH_LONG_MS);
-    });
   }
 
   // =========================================================================
@@ -3766,16 +3716,16 @@
     });
   }
 
-  // Bind quick-copy BEFORE click handlers so long-press suppresses navigation/modals
+  // Bind quick-copy BEFORE click handlers so long-press suppresses navigation/modals cleanly
   bindQuickCopy(callBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
   bindQuickCopy(chatBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
   bindQuickCopy(emailBtn, OFFICIAL_EMAIL, 'Alamat e-mel telah disalin', 'Email address copied');
   bindQuickCopy(linktreeBtn, 'https://linktr.ee/adibzakwanalqayyum', 'Pautan Linktree telah disalin', 'Linktree link copied');
   bindQuickCopy(cvBtn, 'https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full', 'Pautan CV/Resume telah disalin', 'CV/Resume link copied');
 
-  // Bind 220ms tactile-btn-long external links (CV/Resume & Linktree — stay on card tab)
-  bindExternalLongLink(linktreeBtn, 'Linktree', 'Linktree');
-  bindExternalLongLink(cvBtn, 'CV/Resume', 'CV/Resume');
+  // Native <a target="_blank" rel="noopener noreferrer"> external links with non-blocking 220ms .is-pressing visual polish
+  bindTactileLongExternalLink(cvBtn);
+  bindTactileLongExternalLink(linktreeBtn);
 
   if (callBtn) {
     callBtn.addEventListener('click', (e) => {
@@ -4138,8 +4088,6 @@
         if (actionsNav) actionsNav.classList.add('hidden');
         if (officialBioBar) officialBioBar.classList.add('hidden');
         if (shareCardBtn) shareCardBtn.classList.add('hidden');
-        if (rotateCardBtn) rotateCardBtn.classList.add('hidden');
-        if (scanRotateBtn) scanRotateBtn.classList.remove('hidden');
         if (exitScanModeBtn) {
           exitScanModeBtn.classList.remove('hidden');
           exitScanModeBtn.setAttribute('aria-pressed', 'true');
@@ -4183,7 +4131,7 @@
   window.addEventListener('pageshow', () => {
     drag.active = false;
     drag.pointerId = null;
-    if (saveContactBtn) saveContactBtn.classList.remove('is-glowing');
+    clearStuckButtonVisuals();
     resetGimbalBaseline();
     updateCopyrightDates(true);
     updateLabelsAndStyles();

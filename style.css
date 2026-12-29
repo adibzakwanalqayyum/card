@@ -311,7 +311,6 @@ img { max-width: 100%; height: auto; }
   --app-vw: 100vw;
   --app-vh: 100dvh;
   --paper-grain-image: none;
-  --switcher-pill-width: 148px;
 }
 
 html, body {
@@ -370,30 +369,17 @@ body.scan-bg {
   touch-action: manipulation;
 }
 
-body.scan-rotated,
-body.is-rotated {
-  overflow: hidden;
-}
-
-body.scan-rotated #appShell,
-body.is-rotated #appShell,
-#appShell.is-rotated {
+body.scan-rotated #appShell {
   position: fixed;
   top: 50%;
   left: 50%;
   width: var(--app-vh);
   height: var(--app-vw);
   min-height: 0;
-  padding: max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-top));
+  padding: 0.5rem;
   transform: translate(-50%, -50%) rotate(90deg);
   transform-origin: center center;
-  will-change: transform;
 }
-
-body.is-rotated:not(.scan-bg) #cardHeader { margin-bottom: 0.35rem; }
-body.is-rotated:not(.scan-bg) #controlsBar { margin-top: 0.4rem; }
-body.is-rotated:not(.scan-bg) #actionsNav { margin-top: 0.55rem; }
-body.is-rotated:not(.scan-bg) #officialBioBar { margin-top: 0.3rem; }
 
 /* Locked Header Sizing Across Mobile (<640px), Tablet (640px-1024px) & Desktop */
 .header-bar {
@@ -404,7 +390,6 @@ body.is-rotated:not(.scan-bg) #officialBioBar { margin-top: 0.3rem; }
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 0.55rem 0.75rem;
-  box-sizing: border-box;
 }
 
 .header-bar #statusPill {
@@ -413,9 +398,6 @@ body.is-rotated:not(.scan-bg) #officialBioBar { margin-top: 0.3rem; }
 }
 
 @media (min-width: 640px) and (max-width: 1024px) {
-  :root {
-    --switcher-pill-width: 176px;
-  }
   .header-bar {
     min-height: 2.75rem;
     gap: 0.6rem 0.85rem;
@@ -426,9 +408,6 @@ body.is-rotated:not(.scan-bg) #officialBioBar { margin-top: 0.3rem; }
 }
 
 @media (min-width: 1025px) {
-  :root {
-    --switcher-pill-width: 184px;
-  }
   .header-bar {
     min-height: 2.5rem;
     gap: 0.65rem 0.9rem;
@@ -779,8 +758,6 @@ body.scan-bg .card-contact-shadow {
   padding: 0;
   border-radius: 0;
   border-bottom: 1px solid rgba(32, 52, 106, 0.16);
-  min-width: var(--switcher-pill-width);
-  justify-content: center;
   gap: 0.125rem;
 }
 
@@ -793,8 +770,7 @@ body.scan-bg .card-contact-shadow {
 #contactChoiceModal .crystal-dock,
 #chatChoiceModal .crystal-dock,
 #emailChoiceModal .crystal-dock,
-#officialBioModal .crystal-dock,
-#copyrightModal .crystal-dock {
+#officialBioModal .crystal-dock {
   background-color: #FAF9F6;
   box-shadow:
     inset 0 0 0 1px rgba(32, 52, 106, 0.18),
@@ -1152,32 +1128,39 @@ body.scan-bg .card-contact-shadow {
 
 #statusPill .status-pill-text { color: #FFFFFF; }
 
-/* Centered Availability Status Pill Matching Rounded-[4px] Button Theme & Switcher Width */
+/* Centered Availability Status Badge Matching Rounded-[4px] Button Styling */
 #availabilityPill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  width: var(--switcher-pill-width);
-  min-width: var(--switcher-pill-width);
-  max-width: 100%;
+  width: fit-content;
+  max-width: var(--card-max-width);
+  min-height: 2rem;
   margin-left: auto;
   margin-right: auto;
+  align-self: center;
   justify-self: center;
-  padding: 0.3125rem 0.625rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(32, 52, 106, 0.18);
   border-radius: 4px;
-  font-size: clamp(10px, 2.25vw, 12px);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   color: #1E293B;
-  background-color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px rgba(32, 52, 106, 0.18),
-    0 1px 2px rgba(15, 23, 42, 0.06);
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  font-size: clamp(10px, 2.6vw, 12px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid;
+  place-items: center;
 }
 
 #availabilityDot {
@@ -1191,10 +1174,8 @@ body.scan-bg .card-contact-shadow {
 
 #availabilityPill.is-online {
   color: #065F46;
-  background-color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px rgba(16, 185, 129, 0.32),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  border-color: rgba(16, 185, 129, 0.32);
+  background-color: rgba(255, 255, 255, 0.90);
 }
 
 #availabilityDot.is-online,
@@ -1205,10 +1186,8 @@ body.scan-bg .card-contact-shadow {
 
 #availabilityPill.is-away {
   color: #475569;
-  background-color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px rgba(100, 116, 139, 0.24),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  border-color: rgba(100, 116, 139, 0.24);
+  background-color: rgba(255, 255, 255, 0.88);
 }
 
 #availabilityDot.is-away,
@@ -1217,50 +1196,19 @@ body.scan-bg .card-contact-shadow {
   box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
 }
 
-/* Dual-Mode Manual 90-Degree Rotation Button Active States */
-#rotateCardBtn.is-rotated,
-#rotateCardBtn[aria-pressed="true"],
-#scanRotateBtn.is-rotated,
-#scanRotateBtn[aria-pressed="true"] {
-  background-color: #20346A;
-  background-image: none;
-  color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px #182954,
-    0 1px 3px rgba(32, 52, 106, 0.24);
-}
-#rotateCardBtn.is-rotated svg,
-#rotateCardBtn[aria-pressed="true"] svg,
-#scanRotateBtn.is-rotated svg,
-#scanRotateBtn[aria-pressed="true"] svg {
-  color: #FFFFFF;
-}
-#rotateCardBtn.is-rotated:hover,
-#rotateCardBtn[aria-pressed="true"]:hover,
-#scanRotateBtn.is-rotated:hover,
-#scanRotateBtn[aria-pressed="true"]:hover {
-  background-color: #182954;
-  background-image: none;
-  color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px #122044,
-    0 2px 6px -1px rgba(32, 52, 106, 0.30);
-}
-
-/* Flush Right-Aligned Copyright Fine Print & Persistent Copyright Modal */
+/* Flush Right-Aligned Copyright Fine Print & High-Contrast Copyright Modal */
 #copyrightNotice {
   width: 100%;
   max-width: var(--actions-max-width);
-  text-align: right;
-  font-size: clamp(9px, 2.2vw, 10.5px);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #64748B;
+  margin-top: 0.85rem;
+  margin-bottom: 0.5rem;
   margin-left: auto;
   margin-right: auto;
-  transition: color 160ms ease, max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  text-align: right;
+  font-size: clamp(9.5px, 2.3vw, 11px);
+  line-height: 1.3;
+  color: #475569;
+  transition: color 160ms ease;
 }
 
 #copyrightNotice button,
@@ -1277,7 +1225,61 @@ body.scan-bg .card-contact-shadow {
 }
 
 #copyrightModal {
-  z-index: 60;
+  z-index: 9999;
+}
+
+#copyrightModal .modal-sheet,
+#copyrightModal .crystal-dock,
+body.scan-bg #copyrightModal .modal-sheet,
+body.scan-bg #copyrightModal .crystal-dock {
+  background-color: #FFFFFF !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  border: 1px solid rgba(32, 52, 106, 0.18) !important;
+  box-shadow: 0 20px 44px -12px rgba(2, 6, 23, 0.42) !important;
+}
+
+#copyrightModal .sheet-title,
+#copyrightModal h2,
+#copyrightModal h3,
+body.scan-bg #copyrightModal .sheet-title,
+body.scan-bg #copyrightModal h2,
+body.scan-bg #copyrightModal h3 {
+  color: #0F172A !important;
+}
+
+#copyrightModal p,
+#copyrightModal li,
+#copyrightModal .sheet-muted,
+#copyrightModal .dark\:text-slate-100,
+#copyrightModal .dark\:text-slate-300,
+body.scan-bg #copyrightModal p,
+body.scan-bg #copyrightModal li,
+body.scan-bg #copyrightModal .sheet-muted,
+body.scan-bg #copyrightModal .dark\:text-slate-100,
+body.scan-bg #copyrightModal .dark\:text-slate-300 {
+  color: #1E293B !important;
+}
+
+#copyrightModal .sheet-divider,
+body.scan-bg #copyrightModal .sheet-divider {
+  border-color: rgba(32, 52, 106, 0.16) !important;
+}
+
+#copyrightModal .crystal-clear,
+body.scan-bg #copyrightModal .crystal-clear {
+  background-color: #F8FAFC !important;
+  background-image: none !important;
+  color: #0F172A !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(32, 52, 106, 0.22),
+    0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+#copyrightModal .crystal-clear:hover,
+body.scan-bg #copyrightModal .crystal-clear:hover {
+  background-color: #EFF4FB !important;
+  color: #20346A !important;
 }
 
 /* Minimal Matte Obsidian Theme for Mod Imbas / Scan Mode */
@@ -1333,68 +1335,9 @@ body.scan-bg .crystal-clear-dark:hover {
     0 2px 6px rgba(0, 0, 0, 0.42);
 }
 
-body.scan-bg #availabilityPill {
-  color: #CBD5E1;
-  background-color: #161F33;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.20),
-    0 1px 3px rgba(0, 0, 0, 0.35);
-}
-
-body.scan-bg #rotateCardBtn.is-rotated,
-body.scan-bg #rotateCardBtn[aria-pressed="true"],
-body.scan-bg #scanRotateBtn.is-rotated,
-body.scan-bg #scanRotateBtn[aria-pressed="true"] {
-  background-color: #264185;
-  background-image: none;
-  color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px rgba(147, 197, 253, 0.55),
-    0 1px 4px rgba(0, 0, 0, 0.42);
-}
-body.scan-bg #rotateCardBtn.is-rotated svg,
-body.scan-bg #rotateCardBtn[aria-pressed="true"] svg,
-body.scan-bg #scanRotateBtn.is-rotated svg,
-body.scan-bg #scanRotateBtn[aria-pressed="true"] svg {
-  color: #93C5FD;
-}
-body.scan-bg #rotateCardBtn.is-rotated:hover,
-body.scan-bg #rotateCardBtn[aria-pressed="true"]:hover,
-body.scan-bg #scanRotateBtn.is-rotated:hover,
-body.scan-bg #scanRotateBtn[aria-pressed="true"]:hover {
-  background-color: #3050A1;
-  color: #FFFFFF;
-  box-shadow:
-    inset 0 0 0 1px rgba(191, 219, 254, 0.70),
-    0 2px 6px rgba(0, 0, 0, 0.48);
-}
-
+body.scan-bg #availabilityPill,
 body.scan-bg #copyrightNotice {
-  max-width: var(--scan-max-width);
-  color: rgba(203, 213, 225, 0.8);
-}
-body.scan-bg #copyrightNotice button:hover,
-body.scan-bg #copyrightNotice a:hover {
-  color: #F8FAFC;
-}
-
-body.scan-bg #copyrightModal .crystal-dock {
-  background-color: #131B2E;
-  box-shadow:
-    inset 0 0 0 1px rgba(148, 163, 184, 0.24),
-    0 16px 36px -12px rgba(2, 6, 23, 0.72);
-}
-body.scan-bg #copyrightModal .sheet-title { color: #F1F5F9; }
-body.scan-bg #copyrightModal .sheet-muted { color: #94A3B8; }
-body.scan-bg #copyrightModal .sheet-divider { border-color: rgba(148, 163, 184, 0.22); }
-body.scan-bg #copyrightModal .crystal-clear {
-  background-color: #182236;
-  color: #E2E8F0;
-  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.24);
-}
-body.scan-bg #copyrightModal .crystal-clear:hover {
-  background-color: #1F2C45;
-  color: #FFFFFF;
+  display: none !important;
 }
 
 .sheet-backdrop {
@@ -1527,8 +1470,7 @@ body.scan-bg #copyrightModal .crystal-clear:hover {
   body:not(.scan-bg) #contactChoiceModal .crystal-dock,
   body:not(.scan-bg) #chatChoiceModal .crystal-dock,
   body:not(.scan-bg) #emailChoiceModal .crystal-dock,
-  body:not(.scan-bg) #officialBioModal .crystal-dock,
-  body:not(.scan-bg) #copyrightModal .crystal-dock {
+  body:not(.scan-bg) #officialBioModal .crystal-dock {
     background-color: #131B2E;
     box-shadow:
       inset 0 0 0 1px rgba(148, 163, 184, 0.24),
@@ -1773,17 +1715,14 @@ body.scan-bg #copyrightModal .crystal-clear:hover {
   }
   body:not(.scan-bg) #availabilityPill {
     color: #E2E8F0;
-    background-color: #182236;
-    box-shadow:
-      inset 0 0 0 1px rgba(148, 163, 184, 0.24),
-      0 1px 2px rgba(2, 6, 23, 0.34);
+    border-color: rgba(148, 163, 184, 0.24);
+    background-color: rgba(24, 34, 54, 0.88);
+    box-shadow: 0 1px 2px rgba(2, 6, 23, 0.34);
   }
   body:not(.scan-bg) #availabilityPill.is-online {
     color: #A7F3D0;
-    background-color: #182236;
-    box-shadow:
-      inset 0 0 0 1px rgba(52, 211, 153, 0.36),
-      0 1px 2px rgba(2, 6, 23, 0.34);
+    border-color: rgba(52, 211, 153, 0.36);
+    background-color: rgba(24, 34, 54, 0.90);
   }
   body:not(.scan-bg) #availabilityDot.is-online,
   body:not(.scan-bg) #availabilityPill.is-online #availabilityDot {
@@ -1792,41 +1731,16 @@ body.scan-bg #copyrightModal .crystal-clear:hover {
   }
   body:not(.scan-bg) #availabilityPill.is-away {
     color: #94A3B8;
-    background-color: #182236;
-    box-shadow:
-      inset 0 0 0 1px rgba(148, 163, 184, 0.24),
-      0 1px 2px rgba(2, 6, 23, 0.34);
+    border-color: rgba(148, 163, 184, 0.24);
+    background-color: rgba(24, 34, 54, 0.88);
   }
   body:not(.scan-bg) #availabilityDot.is-away,
   body:not(.scan-bg) #availabilityPill.is-away #availabilityDot {
     background-color: #F59E0B;
     box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
   }
-  body:not(.scan-bg) #rotateCardBtn.is-rotated,
-  body:not(.scan-bg) #rotateCardBtn[aria-pressed="true"],
-  body:not(.scan-bg) #scanRotateBtn.is-rotated,
-  body:not(.scan-bg) #scanRotateBtn[aria-pressed="true"] {
-    background-color: #264185;
-    background-image: none;
-    color: #FFFFFF;
-    box-shadow:
-      inset 0 0 0 1px rgba(147, 197, 253, 0.45),
-      0 1px 3px rgba(2, 6, 23, 0.45);
-  }
-  body:not(.scan-bg) #rotateCardBtn.is-rotated svg,
-  body:not(.scan-bg) #rotateCardBtn[aria-pressed="true"] svg,
-  body:not(.scan-bg) #scanRotateBtn.is-rotated svg,
-  body:not(.scan-bg) #scanRotateBtn[aria-pressed="true"] svg {
-    color: #FFFFFF;
-  }
-  body:not(.scan-bg) #rotateCardBtn.is-rotated:hover,
-  body:not(.scan-bg) #rotateCardBtn[aria-pressed="true"]:hover,
-  body:not(.scan-bg) #scanRotateBtn.is-rotated:hover,
-  body:not(.scan-bg) #scanRotateBtn[aria-pressed="true"]:hover {
-    background-color: #3050A1;
-  }
   body:not(.scan-bg) #copyrightNotice {
-    color: rgba(148, 163, 184, 0.85);
+    color: #94A3B8;
   }
   body:not(.scan-bg) #copyrightNotice button:hover,
   body:not(.scan-bg) #copyrightNotice a:hover {

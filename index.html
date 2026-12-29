@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM</title>
+  <meta name="description" content="Pensyarah / Lecturer · Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)" />
 
   <!-- Open Graph Metadata for WhatsApp, Telegram & LinkedIn Previews -->
   <meta property="og:site_name" content="Kad Nama Digital UiTM — Adib Zakwan" />
@@ -97,16 +98,16 @@
 <body class="text-slate-900 antialiased">
 
   <main id="appShell">
-    <!-- Centered Live Malaysia Time (MY GMT+8) Availability Pill -->
+    <!-- Centered Rectangular-Pill Live Malaysia Time (MY GMT+8, 24h HH:MM:SS) Badge -->
     <div id="availabilityBar" class="availability-bar actions-container mb-2 sm:mb-2.5 flex items-center justify-center transition-opacity duration-300">
       <div
         id="availabilityPill"
-        class="availability-pill crystal-btn crystal-clear px-2.5 py-1.5 rounded-[4px] inline-flex items-center justify-center gap-2 shrink-0"
+        class="availability-pill crystal-btn crystal-clear px-2.5 py-1.5 rounded-[4px] inline-flex items-center justify-center gap-2 shrink-0 max-w-full"
         role="status"
         aria-live="polite"
       >
         <span id="availabilityDot" class="availability-dot w-2 h-2 rounded-[2px] shrink-0 transition-colors duration-300" aria-hidden="true"></span>
-        <span class="btn-stack text-[clamp(10.5px,2.5vw,12.5px)] font-bold">
+        <span class="btn-stack text-[clamp(10px,2.4vw,12.5px)] font-semibold">
           <span id="availabilityText" class="btn-layer">Waktu Pejabat · 00:00:00 MY GMT+8</span>
           <span class="btn-layer is-ghost" aria-hidden="true">Luar Waktu Pejabat · 00:00:00 MY GMT+8</span>
           <span class="btn-layer is-ghost" aria-hidden="true">After Hours · 00:00:00 MY GMT+8</span>
@@ -324,13 +325,13 @@
       </div>
     </div>
 
-    <!-- Right-Aligned Copyright Fine Print (Flush with Card Right Edge, Above Rotate & Share) -->
-    <div id="copyrightBar" class="copyright-bar actions-container mt-1.5 flex items-center justify-end">
+    <!-- Right-Aligned Copyright Fine Print (Flush with Card Right Edge, Generous Spacing Above Controls) -->
+    <div id="copyrightBar" class="copyright-bar actions-container mt-3 mb-2 sm:mt-3.5 sm:mb-2.5 flex items-center justify-end">
       <button
         id="copyrightNotice"
         type="button"
         aria-haspopup="dialog"
-        class="copyright-notice text-right text-[10.5px] leading-tight text-slate-500 dark:text-slate-300 whitespace-nowrap cursor-pointer"
+        class="tactile-btn copyright-notice text-right text-[clamp(9px,2.1vw,11px)] leading-tight text-slate-500 dark:text-slate-300 whitespace-nowrap cursor-pointer"
       >
         <span class="btn-stack">
           <span data-lang="bm" class="btn-layer w-full justify-end">© 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum. Hak cipta terpelihara.</span>
@@ -339,8 +340,8 @@
       </button>
     </div>
 
-    <!-- Upper Tier Controls Bar (Real-Time BM / Photo / EN + Dual Rotate & Kongsi/Share) -->
-    <div id="controlsBar" class="controls-bar mt-1.5 sm:mt-2">
+    <!-- Upper Tier Controls Bar (Real-Time BM / Photo / EN + Kongsi/Share / Exit Scan Mode) -->
+    <div id="controlsBar" class="controls-bar">
       <div id="viewToggleGroup" class="crystal-capsule inline-flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-[5px] shrink-0" role="group" aria-label="Pilih paparan kad">
         <button
           id="btnBM"
@@ -382,18 +383,6 @@
 
       <div id="utilityControls" class="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
-          id="rotateCardBtn"
-          type="button"
-          title="Putar kad"
-          aria-label="Putar kad / Rotate card"
-          class="tactile-btn crystal-btn crystal-clear w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-[4px] inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97]"
-        >
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
-
-        <button
           id="shareCardBtn"
           type="button"
           title="Kongsi kad"
@@ -408,18 +397,6 @@
             <span data-lang="bm" class="btn-layer">Kongsi</span>
             <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share</span>
           </span>
-        </button>
-
-        <button
-          id="scanRotateBtn"
-          type="button"
-          title="Putar paparan imbasan"
-          aria-label="Putar paparan imbasan / Rotate scan view"
-          class="hidden tactile-btn crystal-btn crystal-clear-dark w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10 rounded-[4px] inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97]"
-        >
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
         </button>
 
         <button
@@ -468,7 +445,7 @@
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
           rel="noopener noreferrer"
-          class="allow-context tactile-btn-long crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn-long allow-context crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -539,7 +516,7 @@
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          class="allow-context tactile-btn-long crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn-long allow-context crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
@@ -1048,7 +1025,7 @@
     </div>
   </div>
 
-  <!-- N. Persistent Copyright Notice Modal (Faham / Understand) -->
+  <!-- N. Persistent High-Contrast Copyright Notice Modal (Faham / Understand) -->
   <div
     id="copyrightModal"
     class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
@@ -1057,9 +1034,9 @@
     aria-hidden="true"
     aria-labelledby="copyrightModalTitle"
   >
-    <div class="modal-sheet crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
-        <h2 id="copyrightModalTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
+    <div class="modal-sheet bg-white text-slate-900 w-full max-w-[360px] p-4 rounded-[5px] border border-slate-300/80 shadow-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-300/80">
+        <h2 id="copyrightModalTitle" class="text-sm font-bold text-slate-900 leading-tight truncate">
           <span class="btn-stack-left">
             <span data-lang="bm" class="btn-layer">Notis Hak Cipta</span>
             <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Copyright Notice</span>
@@ -1067,8 +1044,8 @@
         </h2>
       </div>
 
-      <div id="copyrightModalText" class="bio-card-box text-left">
-        <span class="btn-stack-left text-xs leading-relaxed sheet-title">
+      <div id="copyrightModalText" class="bg-slate-50 border border-slate-300/80 rounded-[4px] p-3.5 text-left">
+        <span class="btn-stack-left text-xs leading-relaxed text-slate-800">
           <span data-lang="bm" class="btn-layer-wrap">
             © 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum bin Shahbuddin. Hak cipta terpelihara. Reka bentuk kad nama digital, karya visual, gambar profil, kod sumber, dan kandungan yang dipaparkan di halaman ini dilindungi di bawah undang-undang hak cipta dan tidak boleh disalin, diedarkan semula, diubah suai, atau digunakan semula tanpa kebenaran bertulis terlebih dahulu.
           </span>
