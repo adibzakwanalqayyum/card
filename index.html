@@ -23,15 +23,15 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM" />
   <meta name="twitter:description" content="Pensyarah / Lecturer · Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)" />
-  <meta name="twitter:image" content="https://adibzakwanalqayyum.github.io/card/front.png" />
-  <meta name="twitter:image:alt" content="Kad Nama Digital UiTM — Adib Zakwan Al-Qayyum bin Shahbuddin" />
-
-  <!-- Official Square UiTM Emblem Favicon (SVG), PWA Manifest & Crisp Square iOS Home Screen Icon -->
+  <!-- Official Square UiTM Emblem Favicon (SVG), PWA Manifest & Static Square iOS / Android App Icons -->
   <link rel="canonical" href="https://adibzakwanalqayyum.github.io/card/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2320346A'/%3E%3Crect width='44' height='9' fill='%23274082'/%3E%3Crect x='44' width='20' height='9' fill='%2390257F'/%3E%3Crect y='9' width='64' height='2.5' fill='%23D89800'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='22' fill='%23FFFFFF'%3EAZ%3C/text%3E%3Ctext x='32' y='53' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='9' letter-spacing='0.8' fill='%23FDBE12'%3EUiTM%3C/text%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="front.png" />
+  <link id="androidIcon192" rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link id="androidIcon512" rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#20346A" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kad UiTM" />
@@ -4272,8 +4272,7 @@
           `TEL;TYPE=CELL,VOICE:${PHONE_E164}`,
           'EMAIL;TYPE=WORK,INTERNET:adibzakwanalqayyum@uitm.edu.my',
           'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
-          `item1.URL:${CARD_SHARE_URL}`,
-          'item1.X-ABLabel:' + (isEnglish ? 'Digital Card' : 'Kad Digital'),
+          `URL:${CARD_SHARE_URL}`,
           'item2.URL:https://linktr.ee/adibzakwanalqayyum',
           'item2.X-ABLabel:Linktree',
           'item3.URL:https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full',
@@ -5136,30 +5135,30 @@
         startPhysicsLoop();
       }
 
-      function setupSquareAppIcons() {
+      function renderSquareEmblemDataUrl(size) {
         try {
-          const appleLink = document.getElementById('appleTouchIcon');
-          if (!appleLink) return;
-
-          const size = 180;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
-          if (!ctx) return;
+          if (!ctx) return '';
 
-          const bgGrad = ctx.createLinearGradient(0, 0, 0, size);
+          // Scale proportionally from the 180x180 master emblem geometry
+          const s = size / 180;
+          ctx.scale(s, s);
+
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, 180);
           bgGrad.addColorStop(0, '#20346A');
           bgGrad.addColorStop(1, '#142146');
           ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, size, size);
+          ctx.fillRect(0, 0, 180, 180);
 
           ctx.fillStyle = '#274082';
           ctx.fillRect(0, 0, 124, 23);
           ctx.fillStyle = '#90257F';
-          ctx.fillRect(124, 0, size - 124, 23);
+          ctx.fillRect(124, 0, 56, 23);
           ctx.fillStyle = '#D89800';
-          ctx.fillRect(0, 23, size, 4);
+          ctx.fillRect(0, 23, 180, 4);
 
           ctx.strokeStyle = 'rgba(253, 190, 18, 0.30)';
           ctx.lineWidth = 2.5;
@@ -5175,13 +5174,41 @@
           ctx.textBaseline = 'alphabetic';
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '700 60px Georgia, "Times New Roman", serif';
-          ctx.fillText('AZ', size * 0.5, 113);
+          ctx.fillText('AZ', 90, 113);
 
           ctx.fillStyle = '#FDBE12';
           ctx.font = '700 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
-          ctx.fillText('UiTM', size * 0.5, 146);
+          ctx.fillText('UiTM', 90, 146);
 
-          appleLink.href = canvas.toDataURL('image/png');
+          return canvas.toDataURL('image/png');
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function setupSquareAppIcons() {
+        try {
+          const iconSpecs = [
+            { id: 'appleTouchIcon', href: 'icon-180.png', size: 180 },
+            { id: 'androidIcon192', href: 'icon-192.png', size: 192 },
+            { id: 'androidIcon512', href: 'icon-512.png', size: 512 }
+          ];
+
+          iconSpecs.forEach(({ id, href, size }) => {
+            const linkEl = document.getElementById(id);
+            if (!linkEl) return;
+
+            // Preserve static PNG icons when present; only synthesize a canvas fallback if missing
+            const probe = new Image();
+            probe.onload = () => {
+              warmOfflineAssetCache(href);
+            };
+            probe.onerror = () => {
+              const fallbackDataUrl = renderSquareEmblemDataUrl(size);
+              if (fallbackDataUrl) linkEl.href = fallbackDataUrl;
+            };
+            probe.src = href;
+          });
         } catch (_) {}
       }
 
