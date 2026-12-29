@@ -1859,7 +1859,11 @@ body.scan-bg #copyrightNotice {
 body.scan-bg #controlsBar {
   margin-top: 1.5rem !important;
 }
-/* === Raise #availabilityPill Slightly Above #cardHeader === */
+/* === Raise #availabilityPill Higher Above #cardHeader === */
 #availabilityPill {
-  margin-bottom: 0.75rem !important;
+  margin-bottom: 1.35rem !important;
+}
+
+div:has(> #availabilityPill) {
+  margin-bottom: 1.35rem !important;
 }
