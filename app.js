@@ -1,6 +1,6 @@
 (function () {
   // =========================================================================
-  // DOM REFERENCES & CORE STATE
+  // DOM REFERENCES & CORE STATE (NULL-SAFE)
   // =========================================================================
   const cardStage = document.getElementById('cardStage');
   const cardInner = document.getElementById('cardInner');
@@ -13,12 +13,16 @@
   const officialBioBtn = document.getElementById('officialBioBtn');
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
+  const availabilityPill = document.getElementById('availabilityPill');
+  const availabilityDot = document.getElementById('availabilityDot');
+  const availabilityText = document.getElementById('availabilityText');
+
   const faceBM = document.getElementById('faceBM');
   const faceEN = document.getElementById('faceEN');
   const facePhoto = document.getElementById('facePhoto');
-  const allFaces = [faceBM, faceEN, facePhoto];
+  const allFaces = [faceBM, faceEN, facePhoto].filter(Boolean);
   const faceLayers = new Map(
-    allFaces.filter(Boolean).map((face) => [
+    allFaces.map((face) => [
       face,
       {
         spotUv: face.querySelector('.card-spot-uv'),
@@ -126,9 +130,18 @@
   const copyBothBioBtn = document.getElementById('copyBothBioBtn');
   const copyBothBioLabel = document.getElementById('copyBothBioLabel');
 
+  // M. Native Share & Offline QR Modal Elements
+  const shareQrModal = document.getElementById('shareQrModal');
+  const shareQrClose = document.getElementById('shareQrClose');
+  const offlineQrBox = document.getElementById('offlineQrBox');
+  const shareQrUrlText = document.getElementById('shareQrUrlText');
+  const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+  const nativeShareActionBtn = document.getElementById('nativeShareActionBtn');
+
   const CARD_HALF_Z = 0.75;
   const CENTER_RADIUS = 0.34;
   const CORNER_RADIUS = 0.60;
+  const BUTTON_POLISH_MS = 115;
 
   const state = {
     view: 'bm',
@@ -145,7 +158,8 @@
     photoSrc: '',
     probesFinished: 0,
     pendingResize: false,
-    landscapeRatio: 1064 / 638
+    landscapeRatio: 1064 / 638,
+    qrRenderedUrl: ''
   };
 
   const phys = {
@@ -177,7 +191,11 @@
     halfwayHapticFired: false,
     entranceActive: false,
     entranceStart: 0,
-    entranceDuration: 320
+    entranceDuration: 320,
+    glintPending: false,
+    glintActive: false,
+    glintStart: 0,
+    glintDuration: 920
   };
 
   const drag = {
@@ -231,7 +249,9 @@
 
   let toastTimer = null;
   let modeTransitionTimer = null;
+  let availabilityTimer = null;
   let wakeLockSentinel = null;
+  const polishingButtons = new WeakSet();
 
   // Prevent unintended pinch-zoom or drag-selection ghosts
   document.addEventListener('gesturestart', (e) => {
@@ -244,12 +264,14 @@
     }
   }, { passive: false });
 
-  cardStage.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-  });
-  cardStage.addEventListener('dragstart', (e) => {
-    e.preventDefault();
-  });
+  if (cardStage) {
+    cardStage.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+    cardStage.addEventListener('dragstart', (e) => {
+      e.preventDefault();
+    });
+  }
 
   document.addEventListener('selectstart', (e) => {
     const tag = e.target && e.target.tagName;
@@ -259,7 +281,7 @@
   });
 
   // =========================================================================
-  // MODERN WEB CAPABILITIES (Reduced Motion, Haptics, Theme-Color, Wake Lock, Cache, Smart vCard)
+  // MODERN WEB CAPABILITIES, BUTTON POLISH & MODAL HELPERS
   // =========================================================================
   const CARD_SHARE_URL = 'https://adibzakwanalqayyum.github.io/card/';
   const PHONE_E164 = '+60105651694';
@@ -285,6 +307,76 @@
         navigator.vibrate(durationMs);
       }
     } catch (_) {}
+  }
+
+  function setLocalPreviewVisible(visible) {
+    if (!localPreviewBar) return;
+    localPreviewBar.hidden = !visible;
+    localPreviewBar.classList.toggle('hidden', !visible);
+  }
+
+  function openModalBackdrop(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.add('is-open');
+    modalEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModalBackdrop(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.remove('is-open');
+    modalEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function isModalOpen(modalEl) {
+    return Boolean(modalEl && modalEl.classList.contains('is-open'));
+  }
+
+  // Buttery 115ms frame-synced press-and-release completion helper for .tactile-btn
+  function runWithButtonPolish(btn, callback) {
+    if (typeof callback !== 'function') return;
+    if (prefersReducedMotion() || !btn || !btn.classList || !btn.classList.contains('tactile-btn')) {
+      callback();
+      return;
+    }
+    if (polishingButtons.has(btn)) return;
+
+    polishingButtons.add(btn);
+    btn.classList.add('is-polishing');
+
+    let finished = false;
+    let startTime = 0;
+    let rafHandle = 0;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (rafHandle) cancelAnimationFrame(rafHandle);
+      btn.removeEventListener('transitionend', onMotionEnd);
+      btn.removeEventListener('animationend', onMotionEnd);
+      btn.classList.remove('is-polishing');
+      polishingButtons.delete(btn);
+      callback();
+    }
+
+    function onMotionEnd(e) {
+      if (e.target !== btn) return;
+      if (e.type === 'transitionend' && e.propertyName && e.propertyName !== 'transform') return;
+      finish();
+    }
+
+    function tick(now) {
+      if (finished) return;
+      if (startTime === 0) startTime = now;
+      if ((now - startTime) >= BUTTON_POLISH_MS) {
+        finish();
+      } else {
+        rafHandle = requestAnimationFrame(tick);
+      }
+    }
+
+    btn.addEventListener('transitionend', onMotionEnd);
+    btn.addEventListener('animationend', onMotionEnd);
+    rafHandle = requestAnimationFrame(tick);
   }
 
   function syncThemeColor() {
@@ -342,6 +434,101 @@
     return false;
   }
 
+  // =========================================================================
+  // LIVE SHAH ALAM / MALAYSIA TIME (ASIA/KUALA_LUMPUR) AVAILABILITY STATUS
+  // =========================================================================
+  let mytFormatter = null;
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+      mytFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+    }
+  } catch (_) {
+    mytFormatter = null;
+  }
+
+  function getMalaysiaTimeParts() {
+    const now = new Date();
+    if (mytFormatter && typeof mytFormatter.formatToParts === 'function') {
+      try {
+        const parts = mytFormatter.formatToParts(now);
+        let weekday = '';
+        let hour = 0;
+        let minute = 0;
+        let second = 0;
+        for (let i = 0; i < parts.length; i++) {
+          const p = parts[i];
+          if (p.type === 'weekday') weekday = p.value;
+          else if (p.type === 'hour') hour = parseInt(p.value, 10) % 24;
+          else if (p.type === 'minute') minute = parseInt(p.value, 10) % 60;
+          else if (p.type === 'second') second = parseInt(p.value, 10) % 60;
+        }
+        if (weekday) {
+          return { weekday, hour, minute, second };
+        }
+      } catch (_) {}
+    }
+
+    // Fallback UTC+8 calculation if Intl timeZone is unavailable
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    const myt = new Date(utcMs + 8 * 3600000);
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    return {
+      weekday: days[myt.getDay()],
+      hour: myt.getHours(),
+      minute: myt.getMinutes(),
+      second: myt.getSeconds()
+    };
+  }
+
+  function updateAvailabilityStatus() {
+    if (!availabilityPill || !availabilityText) return;
+
+    const { weekday, hour, minute, second } = getMalaysiaTimeParts();
+    const isWeekday = weekday === 'Mon' || weekday === 'Tue' || weekday === 'Wed' || weekday === 'Thu' || weekday === 'Fri';
+    const isOfficeHours = isWeekday && hour >= 8 && hour < 17;
+    const isEnglish = state.lang === 'en';
+
+    const label = isOfficeHours
+      ? (isEnglish ? 'Office Hours · Shah Alam' : 'Waktu Pejabat · Shah Alam')
+      : (isEnglish ? 'After Office Hours · MYT' : 'Luar Waktu Pejabat · MYT');
+
+    const hh = String(hour).padStart(2, '0');
+    const mm = String(minute).padStart(2, '0');
+
+    availabilityText.textContent = label;
+    availabilityPill.classList.toggle('is-online', isOfficeHours);
+    availabilityPill.classList.toggle('is-offline', !isOfficeHours);
+    availabilityPill.classList.toggle('is-office-hours', isOfficeHours);
+    availabilityPill.setAttribute('data-availability', isOfficeHours ? 'online' : 'offline');
+    availabilityPill.setAttribute(
+      'title',
+      isEnglish
+        ? `Shah Alam, Malaysia (${hh}:${mm} MYT · Mon–Fri 08:00–17:00)`
+        : `Shah Alam, Malaysia (${hh}:${mm} MYT · Isn–Jum 08:00–17:00)`
+    );
+
+    if (availabilityDot) {
+      availabilityDot.classList.toggle('is-online', isOfficeHours);
+      availabilityDot.classList.toggle('is-offline', !isOfficeHours);
+      availabilityDot.style.backgroundColor = isOfficeHours ? '#16A34A' : '#94A3B8';
+      availabilityDot.style.boxShadow = isOfficeHours
+        ? '0 0 0 2px rgba(22, 163, 74, 0.24)'
+        : 'none';
+    }
+
+    // Sync cleanly to the next minute boundary without setInterval
+    if (availabilityTimer) clearTimeout(availabilityTimer);
+    const msUntilNextMinute = Math.max(1000, (60 - second) * 1000 + 250);
+    availabilityTimer = setTimeout(updateAvailabilityStatus, msUntilNextMinute);
+  }
+
   async function requestScreenWakeLock() {
     if (!state.isScanMode) return;
     try {
@@ -365,8 +552,11 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.isScanMode && !wakeLockSentinel) {
-      requestScreenWakeLock();
+    if (document.visibilityState === 'visible') {
+      updateAvailabilityStatus();
+      if (state.isScanMode && !wakeLockSentinel) {
+        requestScreenWakeLock();
+      }
     }
   });
 
@@ -534,7 +724,7 @@
   function buildEmbeddedVCardPhotoField() {
     const sourceImg = (state.contactPhotoLoaded && state.contactPhotoImg)
       ? state.contactPhotoImg
-      : (state.photoLoaded ? photoImg : null);
+      : (state.photoLoaded && photoImg ? photoImg : null);
 
     if (!sourceImg || !sourceImg.naturalWidth || !sourceImg.naturalHeight) {
       return '';
@@ -607,7 +797,7 @@
     const isShortLandscape = vw > vh && vh < 540;
 
     const controlsReserve = isShortLandscape ? 48 : 56;
-    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 46 : (vw < 440 ? 64 : 52));
+    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 54 : (vw < 440 ? 78 : 66));
     const navReserve = state.isScanMode ? 0 : (isShortLandscape ? 0 : 140);
     const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
@@ -676,6 +866,7 @@
   }
 
   function getNormalizedCardPoint(clientX, clientY) {
+    if (!cardStage) return { nx: 0, ny: 0 };
     const rect = cardStage.getBoundingClientRect();
     const cx = rect.left + rect.width * 0.5;
     const cy = rect.top + rect.height * 0.5;
@@ -728,6 +919,7 @@
     const isEnglish = state.lang === 'en';
 
     scheduleDocumentMetaSync(isEnglish);
+    updateAvailabilityStatus();
 
     if (statusPill) {
       statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -769,24 +961,35 @@
       });
     }
 
-    btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
-    btnPhoto.setAttribute('aria-pressed', String(isPhoto));
-    btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
+    if (btnBM) {
+      btnBM.setAttribute('aria-pressed', String(state.view === 'bm'));
+      btnBM.classList.toggle('crystal-navy-active', state.view === 'bm');
+      btnBM.classList.toggle('crystal-navy-tint', state.view !== 'bm');
+    }
 
-    btnPhoto.setAttribute('title', isEnglish ? 'Photo' : 'Gambar');
-    btnPhoto.setAttribute('aria-label', isEnglish ? 'Photo' : 'Gambar');
+    if (btnPhoto) {
+      btnPhoto.setAttribute('aria-pressed', String(isPhoto));
+      btnPhoto.setAttribute('title', isEnglish ? 'Photo' : 'Gambar');
+      btnPhoto.setAttribute('aria-label', isEnglish ? 'Photo' : 'Gambar');
+      btnPhoto.classList.toggle('crystal-teal-active', isPhoto);
+      btnPhoto.classList.toggle('crystal-teal-tint', !isPhoto);
+    }
 
-    btnBM.classList.toggle('crystal-navy-active', state.view === 'bm');
-    btnBM.classList.toggle('crystal-navy-tint', state.view !== 'bm');
+    if (btnEN) {
+      btnEN.setAttribute('aria-pressed', String(state.view === 'en'));
+      btnEN.classList.toggle('crystal-purple-active', state.view === 'en');
+      btnEN.classList.toggle('crystal-purple-tint', state.view !== 'en');
+    }
 
-    btnPhoto.classList.toggle('crystal-teal-active', isPhoto);
-    btnPhoto.classList.toggle('crystal-teal-tint', !isPhoto);
+    if (saveContactBtn) {
+      saveContactBtn.classList.toggle('crystal-purple-active', isEnglish);
+      saveContactBtn.classList.toggle('crystal-navy-active', !isEnglish);
+    }
 
-    btnEN.classList.toggle('crystal-purple-active', state.view === 'en');
-    btnEN.classList.toggle('crystal-purple-tint', state.view !== 'en');
-
-    saveContactBtn.classList.toggle('crystal-purple-active', isEnglish);
-    saveContactBtn.classList.toggle('crystal-navy-active', !isEnglish);
+    if (copyShareLinkBtn) {
+      copyShareLinkBtn.classList.toggle('crystal-purple-active', isEnglish);
+      copyShareLinkBtn.classList.toggle('crystal-navy-active', !isEnglish);
+    }
 
     if (callBtn) {
       callBtn.setAttribute('title', isEnglish ? 'Call' : 'Panggilan');
@@ -819,12 +1022,12 @@
 
     if (shareCardBtn) {
       shareCardBtn.setAttribute('title', isEnglish ? 'Share card' : 'Kongsi kad');
-      shareCardBtn.setAttribute('aria-label', isEnglish ? 'Share digital card link' : 'Kongsi pautan kad digital');
+      shareCardBtn.setAttribute('aria-label', isEnglish ? 'Share card and QR code' : 'Kongsi kad dan kod QR');
     }
   }
 
   // =========================================================================
-  // PURE-GPU 3D FACE MOUNTING & TRANSFORM PIPELINE
+  // PURE-GPU 3D FACE MOUNTING & ADAPTIVE 60-120FPS TRANSFORM PIPELINE
   // =========================================================================
   let lastRenderedFront = null;
   let lastRenderedBack = null;
@@ -837,6 +1040,11 @@
     if (layers.spotUvBase) layers.spotUvBase.style.opacity = '0';
     if (layers.sheen) layers.sheen.style.opacity = '0';
     if (layers.shade) layers.shade.style.opacity = '0';
+  }
+
+  function cancelArrivalGlint() {
+    phys.glintPending = false;
+    phys.glintActive = false;
   }
 
   function syncFaceTransforms(force) {
@@ -866,7 +1074,7 @@
         face.style.visibility = 'visible';
         face.style.pointerEvents = 'none';
       } else {
-        face.style.transform = `translateZ(0px)`;
+        face.style.transform = 'translateZ(0px)';
         face.style.visibility = 'hidden';
         face.style.opacity = '0';
         face.style.pointerEvents = 'none';
@@ -875,7 +1083,10 @@
     });
   }
 
-  function applyCardTransform() {
+  function applyCardTransform(nowTimestamp) {
+    if (!cardInner) return;
+    const now = typeof nowTimestamp === 'number' ? nowTimestamp : performance.now();
+
     const rad = (phys.primaryDeg * Math.PI) / 180;
     const absRad = Math.abs(rad);
     const cosRad = Math.cos(absRad);
@@ -886,21 +1097,52 @@
     let entrancePitchX = 0;
     let entranceScale = 1;
     if (phys.entranceActive) {
-      const elapsed = Math.max(0, performance.now() - phys.entranceStart);
+      if (phys.entranceStart === 0) phys.entranceStart = now;
+      const elapsed = Math.max(0, now - phys.entranceStart);
       const progress = clamp(elapsed / phys.entranceDuration, 0, 1);
       const airEase = 1 - Math.pow(1 - progress, 3);
       const remain = 1 - airEase;
       entranceLiftZ = 22 * remain;
       entrancePitchX = 2.6 * remain;
       entranceScale = 1 + 0.016 * remain;
-      if (progress < 0.72) {
-        cardStage.style.opacity = clamp(0.18 + (progress / 0.72) * 0.82, 0.18, 1).toFixed(3);
-      } else if (cardStage.style.opacity) {
-        cardStage.style.opacity = '';
+      if (cardStage) {
+        if (progress < 0.72) {
+          cardStage.style.opacity = clamp(0.18 + (progress / 0.72) * 0.82, 0.18, 1).toFixed(3);
+        } else if (cardStage.style.opacity) {
+          cardStage.style.opacity = '';
+        }
       }
       if (progress >= 1) {
         phys.entranceActive = false;
-        cardStage.style.opacity = '';
+        if (cardStage) cardStage.style.opacity = '';
+        if (phys.glintPending && !prefersReducedMotion() && !drag.active && phys.mode === 'idle') {
+          phys.glintPending = false;
+          phys.glintActive = true;
+          phys.glintStart = now;
+        }
+      }
+    }
+
+    // Ultra-gentle single 3-degree arrival glint & spot-UV sweep right after entrance
+    let glintRx = 0;
+    let glintRy = 0;
+    let glintSheenBoost = 0;
+    let glintSheenShift = 0;
+    if (phys.glintActive) {
+      if (prefersReducedMotion() || drag.active || phys.mode !== 'idle') {
+        phys.glintActive = false;
+      } else {
+        const gElapsed = Math.max(0, now - phys.glintStart);
+        const gProg = clamp(gElapsed / phys.glintDuration, 0, 1);
+        const bell = Math.sin(Math.PI * gProg);
+        const smoothBell = bell * bell;
+        glintRy = 3.0 * Math.sin(Math.PI * gProg) * Math.cos(Math.PI * 0.12 * gProg);
+        glintRx = -1.2 * smoothBell;
+        glintSheenBoost = smoothBell;
+        glintSheenShift = -18 + 36 * gProg;
+        if (gProg >= 1) {
+          phys.glintActive = false;
+        }
       }
     }
 
@@ -908,8 +1150,8 @@
       ? (0.35 + 0.65 * cosRad * cosRad)
       : 1;
 
-    const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor + phys.pressRx + entrancePitchX;
-    const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor + phys.pressRy;
+    const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor + phys.pressRx + entrancePitchX + glintRx;
+    const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor + phys.pressRy + glintRy;
 
     const flipRotY = phys.axis === 'Y' ? phys.primaryDeg : phys.offDeg;
     const flipRotX = phys.axis === 'X' ? phys.primaryDeg : phys.offDeg;
@@ -924,7 +1166,7 @@
     const totalZ = phys.liftZ + entranceLiftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
     const scale = phys.pressScale * entranceScale;
 
-    // Exact 3D facing normal ensures strictly one face is composited on every frame (zero double-card ghosting)
+    // Exact 3D facing normal ensures strictly one face is composited on every frame
     const toRad = Math.PI / 180;
     const a = liveRy * toRad;
     const b = liveRx * toRad;
@@ -956,17 +1198,20 @@
 
     const airLift = Math.max(0, totalZ);
     const pressDepth = Math.max(0, -totalZ);
-    const shadowX = clamp(-visualTiltY * 1.38, -30, 30);
-    const shadowY = clamp(9.5 + visualTiltX * 1.18 + airLift * 0.34 - pressDepth * 0.28, -4, 38);
-    const castSpread = 0.955 + airLift * 0.0022 - pressDepth * 0.0014;
-    const shadowScaleX = castSpread * (phys.axis === 'Y' ? (0.40 + 0.60 * edgeThin) : 1) * scale;
-    const shadowScaleY = castSpread * (phys.axis === 'X' ? (0.40 + 0.60 * edgeThin) : 1) * scale;
-    const shadowAlpha = clamp((0.23 + airLift * 0.0036 - pressDepth * 0.003) * (0.56 + 0.44 * edgeThin), 0.10, 0.44);
 
-    cardShadow.style.transform =
-      `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) ` +
-      `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
-    cardShadow.style.opacity = shadowAlpha.toFixed(3);
+    if (cardShadow) {
+      const shadowX = clamp(-visualTiltY * 1.38, -30, 30);
+      const shadowY = clamp(9.5 + visualTiltX * 1.18 + airLift * 0.34 - pressDepth * 0.28, -4, 38);
+      const castSpread = 0.955 + airLift * 0.0022 - pressDepth * 0.0014;
+      const shadowScaleX = castSpread * (phys.axis === 'Y' ? (0.40 + 0.60 * edgeThin) : 1) * scale;
+      const shadowScaleY = castSpread * (phys.axis === 'X' ? (0.40 + 0.60 * edgeThin) : 1) * scale;
+      const shadowAlpha = clamp((0.23 + airLift * 0.0036 - pressDepth * 0.003) * (0.56 + 0.44 * edgeThin), 0.10, 0.44);
+
+      cardShadow.style.transform =
+        `translate3d(${shadowX.toFixed(1)}px, ${shadowY.toFixed(1)}px, 0) ` +
+        `scale(${shadowScaleX.toFixed(3)}, ${shadowScaleY.toFixed(3)})`;
+      cardShadow.style.opacity = shadowAlpha.toFixed(3);
+    }
 
     if (cardContactShadow) {
       const flatGrounding = Math.exp(-airLift * 0.088) * (0.28 + 0.72 * Math.pow(edgeThin, 1.6));
@@ -984,8 +1229,8 @@
     }
 
     const tiltMagnitude = Math.min(1, Math.hypot(visualTiltX, visualTiltY) / 17.5);
-    const spotBaseOpacity = Math.pow(tiltMagnitude, 0.85) * 0.55;
-    const spotSweepOpacity = Math.pow(tiltMagnitude, 0.78) * 0.72;
+    const spotBaseOpacity = Math.max(Math.pow(tiltMagnitude, 0.85) * 0.55, glintSheenBoost * 0.42);
+    const spotSweepOpacity = Math.max(Math.pow(tiltMagnitude, 0.78) * 0.72, glintSheenBoost * 0.66);
     const shadeOpacity = clamp((1 - edgeThin) * 0.11 + tiltMagnitude * 0.055, 0, 0.16);
 
     const activeFace = showFront ? phys.frontFace : phys.backFace;
@@ -994,7 +1239,9 @@
       const isBack = !showFront;
       const signedTiltY = (isBack && phys.axis === 'Y') ? -visualTiltY : visualTiltY;
       const signedTiltX = (isBack && phys.axis === 'X') ? -visualTiltX : visualTiltX;
-      const spotUvShiftX = clamp(-signedTiltY * 1.05 + signedTiltX * 0.42, -20, 20);
+      const spotUvShiftX = phys.glintActive
+        ? glintSheenShift
+        : clamp(-signedTiltY * 1.05 + signedTiltX * 0.42, -20, 20);
       if (activeLayers.spotUvBase) activeLayers.spotUvBase.style.opacity = spotBaseOpacity.toFixed(3);
       if (activeLayers.sheen) {
         activeLayers.sheen.style.transform = `translate3d(${spotUvShiftX.toFixed(2)}%, 0%, 0)`;
@@ -1005,19 +1252,21 @@
   }
 
   // =========================================================================
-  // CRITICALLY DAMPED 3D RIGID-BODY PHYSICS LOOP + 0ms GIMBAL SELF-CENTERING
+  // ADAPTIVE 60-120FPS RIGID-BODY PHYSICS LOOP (HIGH-PRECISION DOMHighResTimeStamp dt)
   // =========================================================================
   const GIMBAL_IDLE_DELAY_MS = 0;
   const GIMBAL_RETURN_RATE = 3.4;
 
   function startPhysicsLoop() {
     if (phys.rafId !== null) return;
-    phys.lastTime = performance.now();
+    phys.lastTime = 0;
     phys.rafId = requestAnimationFrame(stepPhysics);
   }
 
   function stepPhysics(now) {
-    const dt = clamp((now - phys.lastTime) / 1000, 0.001, 0.032);
+    const dt = phys.lastTime > 0
+      ? clamp((now - phys.lastTime) / 1000, 0.0005, 0.05)
+      : (1 / 120);
     phys.lastTime = now;
 
     if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
@@ -1038,7 +1287,7 @@
         rb[i] += (cm[i] - rb[i]) * matBlend;
       }
       orthonormalizeMatrix(rb);
-      updateGyroTargetAngles();
+      updateGyroTargetAngles(now);
     } else if (!tilt.hasGyro && tilt.usingCursor) {
       if (tilt.cursorMovedThisFrame) {
         tilt.cursorMovedThisFrame = false;
@@ -1065,72 +1314,79 @@
     tilt.inertiaRy *= inertiaDecay;
     tilt.inertiaZ *= inertiaDecay;
 
-    if (phys.mode === 'flip' || phys.mode === 'rebound') {
-      const stiffness = phys.mode === 'flip'
-        ? (phys.axis === 'X' ? 265 : 225)
-        : 280;
-      const damping = phys.mode === 'flip'
-        ? (phys.axis === 'X' ? 31.0 : 28.5)
-        : 23.0;
+    // Substep spring integration only if dt is unusually large (> 18ms on heavy frames), preserving 120fps precision
+    const subSteps = dt > 0.018 ? 2 : 1;
+    const subDt = dt / subSteps;
 
-      const displacement = phys.primaryDeg - phys.targetDeg;
-      const springAcc = -stiffness * displacement - damping * phys.primaryVel;
-      const airDrag = -0.00038 * phys.primaryVel * Math.abs(phys.primaryVel);
-      phys.primaryVel += (springAcc + airDrag) * dt;
-      phys.primaryDeg += phys.primaryVel * dt;
+    for (let s = 0; s < subSteps; s++) {
+      if (phys.mode === 'flip' || phys.mode === 'rebound') {
+        const stiffness = phys.mode === 'flip'
+          ? (phys.axis === 'X' ? 265 : 225)
+          : 280;
+        const damping = phys.mode === 'flip'
+          ? (phys.axis === 'X' ? 31.0 : 28.5)
+          : 23.0;
 
-      if (phys.mode === 'flip' && !phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
-        phys.halfwayHapticFired = true;
-        triggerHaptic(8);
-      }
+        const displacement = phys.primaryDeg - phys.targetDeg;
+        const springAcc = -stiffness * displacement - damping * phys.primaryVel;
+        const airDrag = -0.00038 * phys.primaryVel * Math.abs(phys.primaryVel);
+        phys.primaryVel += (springAcc + airDrag) * subDt;
+        phys.primaryDeg += phys.primaryVel * subDt;
 
-      const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.45 && Math.abs(phys.primaryVel) < 3.5;
-      if (closeEnough) {
-        if (phys.mode === 'flip' && Math.abs(phys.targetDeg) >= 179) {
-          phys.frontFace = phys.backFace;
-          phys.backFace = getWarmBackFace(phys.frontFace);
-          phys.primaryDeg = 0;
-          phys.targetDeg = 0;
-          phys.primaryVel = 0;
-          phys.pendingView = null;
-          phys.halfwayHapticFired = false;
-          phys.mode = 'idle';
-          syncFaceTransforms(true);
-        } else {
-          phys.primaryDeg = 0;
-          phys.targetDeg = 0;
-          phys.primaryVel = 0;
-          phys.halfwayHapticFired = false;
-          phys.mode = 'idle';
+        if (phys.mode === 'flip' && !phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
+          phys.halfwayHapticFired = true;
+          triggerHaptic(8);
         }
 
-        if (state.pendingResize) updateViewportScale(true);
+        const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.45 && Math.abs(phys.primaryVel) < 3.5;
+        if (closeEnough) {
+          if (phys.mode === 'flip' && Math.abs(phys.targetDeg) >= 179) {
+            phys.frontFace = phys.backFace;
+            phys.backFace = getWarmBackFace(phys.frontFace);
+            phys.primaryDeg = 0;
+            phys.targetDeg = 0;
+            phys.primaryVel = 0;
+            phys.pendingView = null;
+            phys.halfwayHapticFired = false;
+            phys.mode = 'idle';
+            syncFaceTransforms(true);
+          } else {
+            phys.primaryDeg = 0;
+            phys.targetDeg = 0;
+            phys.primaryVel = 0;
+            phys.halfwayHapticFired = false;
+            phys.mode = 'idle';
+          }
+
+          if (state.pendingResize) updateViewportScale(true);
+          break;
+        }
+      } else if (phys.mode === 'drag' && !drag.lockedAxis && Math.abs(phys.primaryDeg) > 0.05) {
+        phys.primaryDeg *= Math.exp(-10.0 * subDt);
       }
-    } else if (phys.mode === 'drag' && !drag.lockedAxis && Math.abs(phys.primaryDeg) > 0.05) {
-      phys.primaryDeg *= Math.exp(-10.0 * dt);
+
+      const offDisp = phys.offDeg - phys.targetOffDeg;
+      phys.offVel += (-280 * offDisp - 24 * phys.offVel) * subDt;
+      phys.offDeg += phys.offVel * subDt;
+
+      const prxDisp = phys.pressRx - phys.targetPressRx;
+      phys.pressRxVel += (-280 * prxDisp - 24 * phys.pressRxVel) * subDt;
+      phys.pressRx += phys.pressRxVel * subDt;
+
+      const pryDisp = phys.pressRy - phys.targetPressRy;
+      phys.pressRyVel += (-280 * pryDisp - 24 * phys.pressRyVel) * subDt;
+      phys.pressRy += phys.pressRyVel * subDt;
+
+      const liftDisp = phys.liftZ - phys.targetLiftZ;
+      phys.liftVel += (-280 * liftDisp - 24 * phys.liftVel) * subDt;
+      phys.liftZ += phys.liftVel * subDt;
+
+      const scaleDisp = phys.pressScale - phys.targetPressScale;
+      phys.pressScaleVel += (-300 * scaleDisp - 24 * phys.pressScaleVel) * subDt;
+      phys.pressScale += phys.pressScaleVel * subDt;
     }
 
-    const offDisp = phys.offDeg - phys.targetOffDeg;
-    phys.offVel += (-280 * offDisp - 24 * phys.offVel) * dt;
-    phys.offDeg += phys.offVel * dt;
-
-    const prxDisp = phys.pressRx - phys.targetPressRx;
-    phys.pressRxVel += (-280 * prxDisp - 24 * phys.pressRxVel) * dt;
-    phys.pressRx += phys.pressRxVel * dt;
-
-    const pryDisp = phys.pressRy - phys.targetPressRy;
-    phys.pressRyVel += (-280 * pryDisp - 24 * phys.pressRyVel) * dt;
-    phys.pressRy += phys.pressRyVel * dt;
-
-    const liftDisp = phys.liftZ - phys.targetLiftZ;
-    phys.liftVel += (-280 * liftDisp - 24 * phys.liftVel) * dt;
-    phys.liftZ += phys.liftVel * dt;
-
-    const scaleDisp = phys.pressScale - phys.targetPressScale;
-    phys.pressScaleVel += (-300 * scaleDisp - 24 * phys.pressScaleVel) * dt;
-    phys.pressScale += phys.pressScaleVel * dt;
-
-    applyCardTransform();
+    applyCardTransform(now);
 
     const gyroSettled = !tilt.hasGyro || (
       !tilt.isGyroMoving &&
@@ -1148,6 +1404,8 @@
 
     const isSettled =
       !phys.entranceActive &&
+      !phys.glintPending &&
+      !phys.glintActive &&
       phys.mode === 'idle' &&
       !drag.active &&
       Math.abs(phys.primaryDeg) < 0.05 &&
@@ -1177,8 +1435,9 @@
       if (tilt.hasGyro && tilt.baseMat && tilt.lastCurMat) {
         for (let i = 0; i < 9; i++) tilt.baseMat[i] = tilt.lastCurMat[i];
       }
-      applyCardTransform();
+      applyCardTransform(now);
       phys.rafId = null;
+      phys.lastTime = 0;
     } else {
       phys.rafId = requestAnimationFrame(stepPhysics);
     }
@@ -1213,6 +1472,7 @@
   }
 
   function triggerFlipToView(targetView, dirKey, injectedAngularVel = 0, fromDragRelease = false) {
+    cancelArrivalGlint();
     if (!fromDragRelease) promoteBackFaceIfPastHalfway();
 
     const nextFace = getFaceElement(targetView);
@@ -1221,7 +1481,6 @@
     phys.targetPressRx = 0;
     phys.targetPressRy = 0;
 
-    // If user reversed back to the face still facing them before crossing 90°, smoothly catch & lay it flat
     if (nextFace === phys.frontFace) {
       if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
       state.view = targetView;
@@ -1242,8 +1501,10 @@
     if (prefersReducedMotion()) {
       if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
       state.view = targetView;
-      cardInner.classList.add('reduced-fade');
-      cardInner.style.opacity = '0.68';
+      if (cardInner) {
+        cardInner.classList.add('reduced-fade');
+        cardInner.style.opacity = '0.68';
+      }
       phys.frontFace = nextFace;
       phys.backFace = getWarmBackFace(nextFace);
       phys.primaryDeg = 0;
@@ -1263,7 +1524,9 @@
       syncFaceTransforms(true);
       applyCardTransform();
       updateLabelsAndStyles();
-      requestAnimationFrame(() => { cardInner.style.opacity = '1'; });
+      if (cardInner) {
+        requestAnimationFrame(() => { cardInner.style.opacity = '1'; });
+      }
       return;
     }
 
@@ -1292,6 +1555,7 @@
 
   function triggerBlockedNudge(dirKey, leverStrength = 1) {
     if (phys.mode === 'flip') return;
+    cancelArrivalGlint();
     const { axis, sign } = getAxisAndSign(dirKey);
     switchPrimaryAxis(axis);
     phys.mode = 'rebound';
@@ -1308,6 +1572,7 @@
 
   function triggerCentrePress() {
     if (phys.mode === 'flip') return;
+    cancelArrivalGlint();
     phys.mode = 'rebound';
     phys.targetDeg = 0;
     phys.targetOffDeg = 0;
@@ -1324,6 +1589,7 @@
 
   function triggerCornerFlex(nx, ny) {
     if (phys.mode === 'flip') return;
+    cancelArrivalGlint();
     switchPrimaryAxis('Y');
     phys.mode = 'rebound';
     phys.targetDeg = 0;
@@ -1344,8 +1610,8 @@
   // =========================================================================
   // POINTER TAP, CENTRE/CORNER & LIVE 1:1 DRAG/FLICK HANDLERS
   // =========================================================================
-  function recordDragSample(deg) {
-    const now = performance.now();
+  function recordDragSample(deg, timestamp) {
+    const now = typeof timestamp === 'number' && timestamp > 0 ? timestamp : performance.now();
     drag.samples.push({ t: now, deg });
     const cutoff = now - 90;
     while (drag.samples.length > 2 && drag.samples[0].t < cutoff) {
@@ -1358,169 +1624,146 @@
     const first = drag.samples[0];
     const last = drag.samples[drag.samples.length - 1];
     const dt = (last.t - first.t) / 1000;
-    if (dt < 0.008) return 0;
+    if (dt < 0.004) return 0;
     return clamp((last.deg - first.deg) / dt, -900, 900);
   }
 
-  cardStage.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    if (e.isPrimary === false) return;
-    requestGyroPermissionOnce();
-    if (state.isScanMode && !wakeLockSentinel) requestScreenWakeLock();
+  if (cardStage) {
+    cardStage.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.isPrimary === false) return;
+      cancelArrivalGlint();
+      requestGyroPermissionOnce();
+      if (state.isScanMode && !wakeLockSentinel) requestScreenWakeLock();
 
-    const wasFlipping = phys.mode === 'flip';
-    const promoted = promoteBackFaceIfPastHalfway();
-    const interruptedBeforeHalfway = wasFlipping && !promoted;
+      const wasFlipping = phys.mode === 'flip';
+      const promoted = promoteBackFaceIfPastHalfway();
+      const interruptedBeforeHalfway = wasFlipping && !promoted;
 
-    drag.active = true;
-    drag.pointerId = e.pointerId;
-    drag.startX = e.clientX;
-    drag.startY = e.clientY;
-    drag.lockedAxis = null;
-    drag.lockedDir = null;
-    drag.originDelta = 0;
-    drag.samples = [];
-    drag.interruptedFlip = interruptedBeforeHalfway;
-    drag.savedTargetDeg = phys.targetDeg;
-    drag.savedAxis = phys.axis;
-    drag.baseDeg = interruptedBeforeHalfway ? phys.primaryDeg : 0;
+      drag.active = true;
+      drag.pointerId = e.pointerId;
+      drag.startX = e.clientX;
+      drag.startY = e.clientY;
+      drag.lockedAxis = null;
+      drag.lockedDir = null;
+      drag.originDelta = 0;
+      drag.samples = [];
+      drag.interruptedFlip = interruptedBeforeHalfway;
+      drag.savedTargetDeg = phys.targetDeg;
+      drag.savedAxis = phys.axis;
+      drag.baseDeg = interruptedBeforeHalfway ? phys.primaryDeg : 0;
 
-    const pt = getNormalizedCardPoint(e.clientX, e.clientY);
-    drag.normX = pt.nx;
-    drag.normY = pt.ny;
+      const pt = getNormalizedCardPoint(e.clientX, e.clientY);
+      drag.normX = pt.nx;
+      drag.normY = pt.ny;
 
-    if (e.pointerType === 'mouse' && !tilt.hasGyro) {
-      tilt.cursorEngage = 0;
-      tilt.usingCursor = false;
-      tilt.targetRx = 0;
-      tilt.targetRy = 0;
-    }
-
-    phys.mode = 'drag';
-    phys.primaryVel = 0;
-    phys.offVel = 0;
-    phys.halfwayHapticFired = Math.abs(phys.primaryDeg) >= 90;
-    phys.targetOffDeg = 0;
-    phys.targetPressRx = -pt.ny * 3.5;
-    phys.targetPressRy = pt.nx * 3.5;
-    phys.targetPressScale = 0.988;
-    phys.targetLiftZ = -4;
-
-    try {
-      if (cardStage.setPointerCapture) cardStage.setPointerCapture(e.pointerId);
-    } catch (_) {}
-
-    startPhysicsLoop();
-  });
-
-  cardStage.addEventListener('pointermove', (e) => {
-    if (!drag.active || e.pointerId !== drag.pointerId) return;
-
-    const rawDx = e.clientX - drag.startX;
-    const rawDy = e.clientY - drag.startY;
-    const local = toCardLocalDelta(rawDx, rawDy);
-
-    if (!drag.lockedAxis) {
-      if (Math.abs(local.x) < 8 && Math.abs(local.y) < 8) return;
-      if (Math.abs(local.x) >= Math.abs(local.y)) {
-        drag.lockedAxis = 'Y';
-        drag.originDelta = local.x;
-      } else {
-        drag.lockedAxis = 'X';
-        drag.originDelta = local.y;
+      if (e.pointerType === 'mouse' && !tilt.hasGyro) {
+        tilt.cursorEngage = 0;
+        tilt.usingCursor = false;
+        tilt.targetRx = 0;
+        tilt.targetRy = 0;
       }
-      if (drag.lockedAxis !== drag.savedAxis) {
-        drag.baseDeg = 0;
-      }
-      switchPrimaryAxis(drag.lockedAxis);
-      syncFaceTransforms(true);
-    }
 
-    const rect = cardStage.getBoundingClientRect();
-    const cardW = Math.max(160, state.isScanRotated ? rect.height : rect.width);
-    const cardH = Math.max(100, state.isScanRotated ? rect.width : rect.height);
+      phys.mode = 'drag';
+      phys.primaryVel = 0;
+      phys.offVel = 0;
+      phys.halfwayHapticFired = Math.abs(phys.primaryDeg) >= 90;
+      phys.targetOffDeg = 0;
+      phys.targetPressRx = -pt.ny * 3.5;
+      phys.targetPressRy = pt.nx * 3.5;
+      phys.targetPressScale = 0.988;
+      phys.targetLiftZ = -4;
 
-    const rawDelta = drag.lockedAxis === 'Y'
-      ? (local.x - drag.originDelta)
-      : (local.y - drag.originDelta);
+      try {
+        if (cardStage.setPointerCapture) cardStage.setPointerCapture(e.pointerId);
+      } catch (_) {}
 
-    const dirKey = drag.lockedAxis === 'Y'
-      ? (rawDelta >= 0 ? 'right' : 'left')
-      : (rawDelta >= 0 ? 'down' : 'up');
-    drag.lockedDir = dirKey;
+      startPhysicsLoop();
+    });
 
-    const visibleView = getViewFromFace(phys.frontFace);
-    const allowedTarget = getAllowedTarget(visibleView, dirKey);
-    const { sign } = getAxisAndSign(dirKey);
-    const span = drag.lockedAxis === 'Y' ? cardW : cardH;
-    const rawDeg = (Math.abs(rawDelta) / span) * 180;
+    cardStage.addEventListener('pointermove', (e) => {
+      if (!drag.active || e.pointerId !== drag.pointerId) return;
 
-    if (allowedTarget) {
-      const targetFace = getFaceElement(allowedTarget);
-      if (phys.backFace !== targetFace) {
-        phys.backFace = targetFace;
+      const rawDx = e.clientX - drag.startX;
+      const rawDy = e.clientY - drag.startY;
+      const local = toCardLocalDelta(rawDx, rawDy);
+
+      if (!drag.lockedAxis) {
+        if (Math.abs(local.x) < 8 && Math.abs(local.y) < 8) return;
+        if (Math.abs(local.x) >= Math.abs(local.y)) {
+          drag.lockedAxis = 'Y';
+          drag.originDelta = local.x;
+        } else {
+          drag.lockedAxis = 'X';
+          drag.originDelta = local.y;
+        }
+        if (drag.lockedAxis !== drag.savedAxis) {
+          drag.baseDeg = 0;
+        }
+        switchPrimaryAxis(drag.lockedAxis);
         syncFaceTransforms(true);
       }
-      const carryDeg = (drag.baseDeg * sign > 0) ? Math.abs(drag.baseDeg) : 0;
-      phys.primaryDeg = sign * clamp(carryDeg + rawDeg, 0, 174);
-      if (!phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
-        phys.halfwayHapticFired = true;
-        triggerHaptic(8);
-      }
-    } else {
-      const resisted = 26 * (1 - Math.exp(-rawDeg / 58));
-      phys.primaryDeg = sign * resisted;
-    }
 
-    phys.targetOffDeg = 0;
-    phys.targetPressRx = 0;
-    phys.targetPressRy = 0;
-    phys.targetLiftZ = 0;
-    phys.targetPressScale = 1;
-    recordDragSample(phys.primaryDeg);
-    startPhysicsLoop();
-  });
+      const rect = cardStage.getBoundingClientRect();
+      const cardW = Math.max(160, state.isScanRotated ? rect.height : rect.width);
+      const cardH = Math.max(100, state.isScanRotated ? rect.width : rect.height);
 
-  function finishPointerInteraction(e, wasCancelled) {
-    if (!drag.active) return;
-    drag.active = false;
-    drag.pointerId = null;
+      const rawDelta = drag.lockedAxis === 'Y'
+        ? (local.x - drag.originDelta)
+        : (local.y - drag.originDelta);
 
-    phys.targetPressRx = 0;
-    phys.targetPressRy = 0;
+      const dirKey = drag.lockedAxis === 'Y'
+        ? (rawDelta >= 0 ? 'right' : 'left')
+        : (rawDelta >= 0 ? 'down' : 'up');
+      drag.lockedDir = dirKey;
 
-    if (e && e.pointerType === 'mouse') {
-      tilt.lastCursorX = e.clientX;
-      tilt.lastCursorY = e.clientY;
-    }
-
-    if (wasCancelled) {
       const visibleView = getViewFromFace(phys.frontFace);
-      if (state.view !== visibleView) {
-        state.view = visibleView;
-        if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
-        updateLabelsAndStyles();
+      const allowedTarget = getAllowedTarget(visibleView, dirKey);
+      const { sign } = getAxisAndSign(dirKey);
+      const span = drag.lockedAxis === 'Y' ? cardW : cardH;
+      const rawDeg = (Math.abs(rawDelta) / span) * 180;
+
+      if (allowedTarget) {
+        const targetFace = getFaceElement(allowedTarget);
+        if (phys.backFace !== targetFace) {
+          phys.backFace = targetFace;
+          syncFaceTransforms(true);
+        }
+        const carryDeg = (drag.baseDeg * sign > 0) ? Math.abs(drag.baseDeg) : 0;
+        phys.primaryDeg = sign * clamp(carryDeg + rawDeg, 0, 174);
+        if (!phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
+          phys.halfwayHapticFired = true;
+          triggerHaptic(8);
+        }
+      } else {
+        const resisted = 26 * (1 - Math.exp(-rawDeg / 58));
+        phys.primaryDeg = sign * resisted;
       }
-      phys.mode = 'rebound';
-      phys.targetDeg = 0;
+
       phys.targetOffDeg = 0;
+      phys.targetPressRx = 0;
+      phys.targetPressRy = 0;
       phys.targetLiftZ = 0;
       phys.targetPressScale = 1;
+      recordDragSample(phys.primaryDeg, e.timeStamp);
       startPhysicsLoop();
-      return;
-    }
+    });
 
-    if (drag.lockedAxis && drag.lockedDir) {
-      const visibleView = getViewFromFace(phys.frontFace);
-      const allowedTarget = getAllowedTarget(visibleView, drag.lockedDir);
-      const { sign } = getAxisAndSign(drag.lockedDir);
-      const vel = computeDragVelocity();
-      const degAbs = Math.abs(phys.primaryDeg);
-      const flickForward = (vel * sign) > 210 && degAbs > 16;
+    function finishPointerInteraction(e, wasCancelled) {
+      if (!drag.active) return;
+      drag.active = false;
+      drag.pointerId = null;
 
-      if (allowedTarget && (degAbs > 48 || flickForward)) {
-        triggerFlipToView(allowedTarget, drag.lockedDir, vel, true);
-      } else {
+      phys.targetPressRx = 0;
+      phys.targetPressRy = 0;
+
+      if (e && e.pointerType === 'mouse') {
+        tilt.lastCursorX = e.clientX;
+        tilt.lastCursorY = e.clientY;
+      }
+
+      if (wasCancelled) {
+        const visibleView = getViewFromFace(phys.frontFace);
         if (state.view !== visibleView) {
           state.view = visibleView;
           if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
@@ -1532,84 +1775,109 @@
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         startPhysicsLoop();
+        return;
       }
-      return;
-    }
 
-    const nx = drag.normX;
-    const ny = drag.normY;
-    const absX = Math.abs(nx);
-    const absY = Math.abs(ny);
-    const dist = Math.hypot(nx, ny);
+      if (drag.lockedAxis && drag.lockedDir) {
+        const visibleView = getViewFromFace(phys.frontFace);
+        const allowedTarget = getAllowedTarget(visibleView, drag.lockedDir);
+        const { sign } = getAxisAndSign(drag.lockedDir);
+        const vel = computeDragVelocity();
+        const degAbs = Math.abs(phys.primaryDeg);
+        const flickForward = (vel * sign) > 210 && degAbs > 16;
 
-    if (dist <= CENTER_RADIUS) {
-      if (drag.interruptedFlip) {
+        if (allowedTarget && (degAbs > 48 || flickForward)) {
+          triggerFlipToView(allowedTarget, drag.lockedDir, vel, true);
+        } else {
+          if (state.view !== visibleView) {
+            state.view = visibleView;
+            if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
+            updateLabelsAndStyles();
+          }
+          phys.mode = 'rebound';
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.targetPressScale = 1;
+          startPhysicsLoop();
+        }
+        return;
+      }
+
+      const nx = drag.normX;
+      const ny = drag.normY;
+      const absX = Math.abs(nx);
+      const absY = Math.abs(ny);
+      const dist = Math.hypot(nx, ny);
+
+      if (dist <= CENTER_RADIUS) {
+        if (drag.interruptedFlip) {
+          phys.mode = 'flip';
+          phys.targetDeg = drag.savedTargetDeg;
+          phys.targetLiftZ = 0;
+          phys.targetPressScale = 1;
+          startPhysicsLoop();
+          return;
+        }
+        triggerCentrePress();
+        return;
+      }
+
+      if (absX >= CORNER_RADIUS && absY >= CORNER_RADIUS) {
+        if (drag.interruptedFlip) {
+          phys.mode = 'flip';
+          phys.targetDeg = drag.savedTargetDeg;
+          phys.targetLiftZ = 0;
+          phys.targetPressScale = 1;
+          startPhysicsLoop();
+          return;
+        }
+        triggerCornerFlex(nx, ny);
+        return;
+      }
+
+      const tapDir = absX >= absY
+        ? (nx >= 0 ? 'right' : 'left')
+        : (ny >= 0 ? 'down' : 'up');
+
+      const targetView = getAllowedTarget(state.view, tapDir);
+      if (targetView) {
+        triggerFlipToView(targetView, tapDir, 0, false);
+      } else if (drag.interruptedFlip) {
         phys.mode = 'flip';
         phys.targetDeg = drag.savedTargetDeg;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         startPhysicsLoop();
-        return;
+      } else {
+        const lever = clamp(Math.max(absX, absY), 0.7, 1.2);
+        triggerBlockedNudge(tapDir, lever);
       }
-      triggerCentrePress();
-      return;
     }
 
-    if (absX >= CORNER_RADIUS && absY >= CORNER_RADIUS) {
-      if (drag.interruptedFlip) {
-        phys.mode = 'flip';
-        phys.targetDeg = drag.savedTargetDeg;
-        phys.targetLiftZ = 0;
-        phys.targetPressScale = 1;
-        startPhysicsLoop();
-        return;
+    cardStage.addEventListener('pointerup', (e) => finishPointerInteraction(e, false));
+    cardStage.addEventListener('pointercancel', (e) => finishPointerInteraction(e, true));
+
+    cardStage.addEventListener('touchmove', (e) => {
+      if (drag.active || (e.touches && e.touches.length > 1)) e.preventDefault();
+    }, { passive: false });
+
+    cardStage.addEventListener('keydown', (e) => {
+      const keyMap = { ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up' };
+      if (keyMap[e.key]) {
+        e.preventDefault();
+        const dir = keyMap[e.key];
+        const target = getAllowedTarget(state.view, dir);
+        if (target) triggerFlipToView(target, dir, 0, false);
+        else triggerBlockedNudge(dir, 1);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const fallbackDir = state.view === 'bm' ? 'right' : (state.view === 'en' ? 'left' : (state.lang === 'en' ? 'right' : 'left'));
+        const target = getAllowedTarget(state.view, fallbackDir);
+        if (target) triggerFlipToView(target, fallbackDir, 0, false);
       }
-      triggerCornerFlex(nx, ny);
-      return;
-    }
-
-    const tapDir = absX >= absY
-      ? (nx >= 0 ? 'right' : 'left')
-      : (ny >= 0 ? 'down' : 'up');
-
-    const targetView = getAllowedTarget(state.view, tapDir);
-    if (targetView) {
-      triggerFlipToView(targetView, tapDir, 0, false);
-    } else if (drag.interruptedFlip) {
-      // Rapid second tap in the same direction lets the active flip finish smoothly
-      phys.mode = 'flip';
-      phys.targetDeg = drag.savedTargetDeg;
-      phys.targetLiftZ = 0;
-      phys.targetPressScale = 1;
-      startPhysicsLoop();
-    } else {
-      const lever = clamp(Math.max(absX, absY), 0.7, 1.2);
-      triggerBlockedNudge(tapDir, lever);
-    }
+    });
   }
-
-  cardStage.addEventListener('pointerup', (e) => finishPointerInteraction(e, false));
-  cardStage.addEventListener('pointercancel', (e) => finishPointerInteraction(e, true));
-
-  cardStage.addEventListener('touchmove', (e) => {
-    if (drag.active || (e.touches && e.touches.length > 1)) e.preventDefault();
-  }, { passive: false });
-
-  cardStage.addEventListener('keydown', (e) => {
-    const keyMap = { ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up' };
-    if (keyMap[e.key]) {
-      e.preventDefault();
-      const dir = keyMap[e.key];
-      const target = getAllowedTarget(state.view, dir);
-      if (target) triggerFlipToView(target, dir, 0, false);
-      else triggerBlockedNudge(dir, 1);
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      const fallbackDir = state.view === 'bm' ? 'right' : (state.view === 'en' ? 'left' : (state.lang === 'en' ? 'right' : 'left'));
-      const target = getAllowedTarget(state.view, fallbackDir);
-      if (target) triggerFlipToView(target, fallbackDir, 0, false);
-    }
-  });
 
   // =========================================================================
   // GYROSCOPE, ACCELEROMETER & FULL-VIEWPORT DESKTOP CURSOR GIMBAL
@@ -1658,8 +1926,9 @@
     m[6] = c0z; m[7] = c1z; m[8] = c2z;
   }
 
-  function updateGyroTargetAngles() {
+  function updateGyroTargetAngles(nowTimestamp) {
     if (!tilt.baseMat || !tilt.lastCurMat) return;
+    const now = typeof nowTimestamp === 'number' ? nowTimestamp : performance.now();
     const rb = tilt.baseMat;
     const curMat = tilt.lastCurMat;
 
@@ -1689,7 +1958,7 @@
       dPitch = tmp;
     }
 
-    if (!tilt.isGyroMoving && (performance.now() - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
+    if (!tilt.isGyroMoving && (now - tilt.lastActiveGyroMoveTime) >= GIMBAL_IDLE_DELAY_MS) {
       const mag = Math.hypot(dRoll, dPitch);
       if (mag < 1.2) {
         const taper = (mag / 1.2) * (mag / 1.2);
@@ -1711,7 +1980,7 @@
     tilt.hasGyro = true;
     tilt.usingCursor = false;
     const now = performance.now();
-    const dtGyro = tilt.lastGyroTime > 0 ? clamp((now - tilt.lastGyroTime) / 1000, 0.004, 0.25) : 0.016;
+    const dtGyro = tilt.lastGyroTime > 0 ? clamp((now - tilt.lastGyroTime) / 1000, 0.002, 0.25) : (1 / 120);
     tilt.lastGyroTime = now;
 
     const curMat = buildOrientationMatrix(e.alpha, e.beta, e.gamma);
@@ -1732,11 +2001,13 @@
         pm[6] * curMat[6] + pm[7] * curMat[7] + pm[8] * curMat[8];
       const dThetaDeg = (Math.acos(clamp((dotSum - 1) * 0.5, -1, 1)) * 180) / Math.PI;
       const instSpeed = dThetaDeg / dtGyro;
-      const speedBlend = instSpeed < tilt.gyroSpeed ? 0.78 : 0.55;
+      const blendRate = instSpeed < tilt.gyroSpeed ? 90 : 48;
+      const speedBlend = 1 - Math.exp(-blendRate * dtGyro);
       tilt.gyroSpeed += (instSpeed - tilt.gyroSpeed) * speedBlend;
       if (instSpeed > 6.5 && tilt.gyroSpeed > 6.0) {
         tilt.isGyroMoving = true;
         tilt.lastActiveGyroMoveTime = now;
+        cancelArrivalGlint();
       } else {
         tilt.isGyroMoving = false;
       }
@@ -1744,7 +2015,7 @@
       tilt.lastCurMat = curMat;
     }
 
-    updateGyroTargetAngles();
+    updateGyroTargetAngles(now);
     startPhysicsLoop();
   }
 
@@ -1810,13 +2081,14 @@
   } catch (_) {}
 
   function updateDesktopViewportCursor(clientX, clientY) {
-    if (tilt.hasGyro || drag.active || prefersReducedMotion()) return;
+    if (!cardStage || tilt.hasGyro || drag.active || prefersReducedMotion()) return;
 
     let moveDist = 16;
     if (tilt.lastCursorX !== null && tilt.lastCursorY !== null) {
       moveDist = Math.hypot(clientX - tilt.lastCursorX, clientY - tilt.lastCursorY);
       if (moveDist < 0.4) return;
     }
+    cancelArrivalGlint();
     tilt.lastCursorX = clientX;
     tilt.lastCursorY = clientY;
     tilt.lastCursorMoveTime = performance.now();
@@ -1889,49 +2161,51 @@
   // =========================================================================
   const viewOrder = { bm: 0, photo: 1, en: 2 };
 
-  function switchToViewViaButton(targetView) {
+  function switchToViewViaButton(targetView, triggerBtn) {
     requestGyroPermissionOnce();
-    if (targetView === state.view) {
-      if (phys.mode === 'flip') return;
-      triggerCentrePress();
-      return;
-    }
-    const dir = viewOrder[targetView] > viewOrder[state.view] ? 'right' : 'left';
-    triggerFlipToView(targetView, dir, 0, false);
+    runWithButtonPolish(triggerBtn, () => {
+      if (targetView === state.view) {
+        if (phys.mode === 'flip') return;
+        triggerCentrePress();
+        return;
+      }
+      const dir = viewOrder[targetView] > viewOrder[state.view] ? 'right' : 'left';
+      triggerFlipToView(targetView, dir, 0, false);
+    });
   }
 
-  btnBM.addEventListener('click', () => switchToViewViaButton('bm'));
-  btnPhoto.addEventListener('click', () => switchToViewViaButton('photo'));
-  btnEN.addEventListener('click', () => switchToViewViaButton('en'));
+  if (btnBM) btnBM.addEventListener('click', () => switchToViewViaButton('bm', btnBM));
+  if (btnPhoto) btnPhoto.addEventListener('click', () => switchToViewViaButton('photo', btnPhoto));
+  if (btnEN) btnEN.addEventListener('click', () => switchToViewViaButton('en', btnEN));
 
   function setScanMode(enable) {
     state.isScanMode = Boolean(enable);
 
-    cardStage.classList.add('mode-animating');
-    controlsBar.classList.add('mode-animating');
+    if (cardStage) cardStage.classList.add('mode-animating');
+    if (controlsBar) controlsBar.classList.add('mode-animating');
     if (modeTransitionTimer) clearTimeout(modeTransitionTimer);
     modeTransitionTimer = setTimeout(() => {
-      cardStage.classList.remove('mode-animating');
-      controlsBar.classList.remove('mode-animating');
+      if (cardStage) cardStage.classList.remove('mode-animating');
+      if (controlsBar) controlsBar.classList.remove('mode-animating');
     }, 380);
 
-    cardStage.classList.toggle('scan-mode', state.isScanMode);
-    controlsBar.classList.toggle('scan-mode', state.isScanMode);
+    if (cardStage) cardStage.classList.toggle('scan-mode', state.isScanMode);
+    if (controlsBar) controlsBar.classList.toggle('scan-mode', state.isScanMode);
     document.body.classList.toggle('scan-bg', state.isScanMode);
 
-    cardHeader.classList.toggle('hidden', state.isScanMode);
-    actionsNav.classList.toggle('hidden', state.isScanMode);
+    if (cardHeader) cardHeader.classList.toggle('hidden', state.isScanMode);
+    if (actionsNav) actionsNav.classList.toggle('hidden', state.isScanMode);
     if (officialBioBar) officialBioBar.classList.toggle('hidden', state.isScanMode);
     if (shareCardBtn) shareCardBtn.classList.toggle('hidden', state.isScanMode);
     if (exitScanModeBtn) exitScanModeBtn.classList.toggle('hidden', !state.isScanMode);
 
     if (state.isScanMode) {
       requestScreenWakeLock();
-      if (localPreviewBar) localPreviewBar.classList.add('hidden');
+      setLocalPreviewVisible(false);
     } else {
       releaseScreenWakeLock();
       if (state.probesFinished >= 2 && !state.frontLoaded && !state.backLoaded) {
-        if (localPreviewBar) localPreviewBar.classList.remove('hidden');
+        setLocalPreviewVisible(true);
       }
     }
 
@@ -1943,67 +2217,67 @@
   if (scanModeBtn) {
     scanModeBtn.addEventListener('click', () => {
       requestGyroPermissionOnce();
-      setScanMode(!state.isScanMode);
+      runWithButtonPolish(scanModeBtn, () => setScanMode(!state.isScanMode));
     });
   }
 
   if (exitScanModeBtn) {
     exitScanModeBtn.addEventListener('click', () => {
-      setScanMode(false);
+      runWithButtonPolish(exitScanModeBtn, () => setScanMode(false));
     });
   }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.isScanMode) setScanMode(false);
-  });
 
   // =========================================================================
   // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS
   // =========================================================================
   let saveGlowTimer = null;
 
-  saveContactBtn.addEventListener('click', () => {
-    triggerHaptic(10);
-    saveContactBtn.classList.add('is-glowing');
-    if (saveGlowTimer) clearTimeout(saveGlowTimer);
-    saveGlowTimer = setTimeout(() => {
-      saveContactBtn.classList.remove('is-glowing');
-    }, 280);
+  if (saveContactBtn) {
+    saveContactBtn.addEventListener('click', () => {
+      triggerHaptic(10);
+      saveContactBtn.classList.add('is-glowing');
+      if (saveGlowTimer) clearTimeout(saveGlowTimer);
+      saveGlowTimer = setTimeout(() => {
+        saveContactBtn.classList.remove('is-glowing');
+      }, 280);
 
-    const isEnglish = state.lang === 'en';
-    const vcfLines = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
-      'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
-      'ORG:Universiti Teknologi MARA (UiTM);' + (isEnglish ? 'Academy of Language Studies' : 'Akademi Pengajian Bahasa'),
-      'TITLE:' + (isEnglish ? 'Lecturer - Department of Malay Studies' : 'Pensyarah - Jabatan Pengajian Melayu'),
-      `TEL;TYPE=CELL,VOICE:${PHONE_E164}`,
-      'EMAIL;TYPE=WORK,INTERNET:adibzakwanalqayyum@uitm.edu.my',
-      'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
-      `URL:${CARD_SHARE_URL}`,
-      'item2.URL:https://linktr.ee/adibzakwanalqayyum',
-      'item2.X-ABLabel:Linktree',
-      'item3.URL:https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full',
-      'item3.X-ABLabel:UiTM Expert CV'
-    ];
+      runWithButtonPolish(saveContactBtn, () => {
+        const isEnglish = state.lang === 'en';
+        const vcfLines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Shahbuddin;Adib Zakwan Al-Qayyum bin;;;',
+          'FN:Adib Zakwan Al-Qayyum bin Shahbuddin',
+          'ORG:Universiti Teknologi MARA (UiTM);' + (isEnglish ? 'Academy of Language Studies' : 'Akademi Pengajian Bahasa'),
+          'TITLE:' + (isEnglish ? 'Lecturer - Department of Malay Studies' : 'Pensyarah - Jabatan Pengajian Melayu'),
+          `TEL;TYPE=CELL,VOICE:${PHONE_E164}`,
+          'EMAIL;TYPE=WORK,INTERNET:adibzakwanalqayyum@uitm.edu.my',
+          'ADR;TYPE=WORK:;;Universiti Teknologi MARA;Shah Alam;Selangor;40450;Malaysia',
+          `URL:${CARD_SHARE_URL}`,
+          'item2.URL:https://linktr.ee/adibzakwanalqayyum',
+          'item2.X-ABLabel:Linktree',
+          'item3.URL:https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full',
+          'item3.X-ABLabel:UiTM Expert CV'
+        ];
 
-    const photoField = buildEmbeddedVCardPhotoField();
-    if (photoField) vcfLines.push(photoField);
-    vcfLines.push('END:VCARD');
+        const photoField = buildEmbeddedVCardPhotoField();
+        if (photoField) vcfLines.push(photoField);
+        vcfLines.push('END:VCARD');
 
-    const blob = new Blob([vcfLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Adib_Zakwan_UiTM.vcf';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 15000);
+        const blob = new Blob([vcfLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Adib_Zakwan_UiTM.vcf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
 
-    showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
-  });
+        showToast(isEnglish ? 'Contact file downloaded' : 'Fail kenalan telah dimuat turun');
+      });
+    });
+  }
 
   function isIOSStandaloneApp() {
     const ua = navigator.userAgent || '';
@@ -2087,14 +2361,18 @@
   function openContactChoiceModal() {
     if (!contactChoiceModal) return;
     renderContactChoiceModal();
-    contactChoiceModal.classList.remove('hidden');
+    openModalBackdrop(contactChoiceModal);
   }
 
   function closeContactChoiceModal() {
-    if (contactChoiceModal) contactChoiceModal.classList.add('hidden');
+    closeModalBackdrop(contactChoiceModal);
   }
 
-  if (contactChoiceClose) contactChoiceClose.addEventListener('click', closeContactChoiceModal);
+  if (contactChoiceClose) {
+    contactChoiceClose.addEventListener('click', () => {
+      runWithButtonPolish(contactChoiceClose, closeContactChoiceModal);
+    });
+  }
   if (contactChoiceModal) {
     contactChoiceModal.addEventListener('click', (e) => {
       if (e.target === contactChoiceModal) closeContactChoiceModal();
@@ -2176,14 +2454,18 @@
   function openChatChoiceModal() {
     if (!chatChoiceModal) return;
     renderChatChoiceModal();
-    chatChoiceModal.classList.remove('hidden');
+    openModalBackdrop(chatChoiceModal);
   }
 
   function closeChatChoiceModal() {
-    if (chatChoiceModal) chatChoiceModal.classList.add('hidden');
+    closeModalBackdrop(chatChoiceModal);
   }
 
-  if (chatChoiceClose) chatChoiceClose.addEventListener('click', closeChatChoiceModal);
+  if (chatChoiceClose) {
+    chatChoiceClose.addEventListener('click', () => {
+      runWithButtonPolish(chatChoiceClose, closeChatChoiceModal);
+    });
+  }
   if (chatChoiceModal) {
     chatChoiceModal.addEventListener('click', (e) => {
       if (e.target === chatChoiceModal) closeChatChoiceModal();
@@ -2236,14 +2518,18 @@
   function openEmailChoiceModal() {
     if (!emailChoiceModal) return;
     renderEmailChoiceModal();
-    emailChoiceModal.classList.remove('hidden');
+    openModalBackdrop(emailChoiceModal);
   }
 
   function closeEmailChoiceModal() {
-    if (emailChoiceModal) emailChoiceModal.classList.add('hidden');
+    closeModalBackdrop(emailChoiceModal);
   }
 
-  if (emailChoiceClose) emailChoiceClose.addEventListener('click', closeEmailChoiceModal);
+  if (emailChoiceClose) {
+    emailChoiceClose.addEventListener('click', () => {
+      runWithButtonPolish(emailChoiceClose, closeEmailChoiceModal);
+    });
+  }
   if (emailChoiceModal) {
     emailChoiceModal.addEventListener('click', (e) => {
       if (e.target === emailChoiceModal) closeEmailChoiceModal();
@@ -2355,15 +2641,23 @@
   function openOfficialBioModal() {
     if (!officialBioModal) return;
     renderOfficialBioModal();
-    officialBioModal.classList.remove('hidden');
+    openModalBackdrop(officialBioModal);
   }
 
   function closeOfficialBioModal() {
-    if (officialBioModal) officialBioModal.classList.add('hidden');
+    closeModalBackdrop(officialBioModal);
   }
 
-  if (officialBioBtn) officialBioBtn.addEventListener('click', openOfficialBioModal);
-  if (officialBioClose) officialBioClose.addEventListener('click', closeOfficialBioModal);
+  if (officialBioBtn) {
+    officialBioBtn.addEventListener('click', () => {
+      runWithButtonPolish(officialBioBtn, openOfficialBioModal);
+    });
+  }
+  if (officialBioClose) {
+    officialBioClose.addEventListener('click', () => {
+      runWithButtonPolish(officialBioClose, closeOfficialBioModal);
+    });
+  }
   if (officialBioModal) {
     officialBioModal.addEventListener('click', (e) => {
       if (e.target === officialBioModal) closeOfficialBioModal();
@@ -2371,53 +2665,568 @@
   }
   if (copyOfficialBioBtn) {
     copyOfficialBioBtn.addEventListener('click', () => {
-      const data = getActiveOfficialProfile();
-      copyTextToClipboard(data.bio);
-      showToast(data.toastBio);
+      runWithButtonPolish(copyOfficialBioBtn, () => {
+        const data = getActiveOfficialProfile();
+        copyTextToClipboard(data.bio);
+        showToast(data.toastBio);
+      });
     });
   }
   if (copyAffiliationBtn) {
     copyAffiliationBtn.addEventListener('click', () => {
-      const data = getActiveOfficialProfile();
-      copyTextToClipboard(data.affiliationBlock);
-      showToast(data.toastAffil);
+      runWithButtonPolish(copyAffiliationBtn, () => {
+        const data = getActiveOfficialProfile();
+        copyTextToClipboard(data.affiliationBlock);
+        showToast(data.toastAffil);
+      });
     });
   }
   if (copyBothBioBtn) {
     copyBothBioBtn.addEventListener('click', () => {
-      const data = getActiveOfficialProfile();
-      copyTextToClipboard(`${data.affiliationBlock}\n\n${data.bio}`);
-      showToast(data.toastBoth);
+      runWithButtonPolish(copyBothBioBtn, () => {
+        const data = getActiveOfficialProfile();
+        copyTextToClipboard(`${data.affiliationBlock}\n\n${data.bio}`);
+        showToast(data.toastBoth);
+      });
     });
   }
 
   // =========================================================================
-  // DIRECT SHARE CARD (ORIGINAL LINK ONLY, NO QR)
+  // M. SELF-CONTAINED OFFLINE QR CODE ENGINE (ISO/IEC 18004, ECC-M, ZERO EXTERNAL APIS)
   // =========================================================================
-  if (shareCardBtn) {
-    shareCardBtn.addEventListener('click', async () => {
-      const isEN = state.lang === 'en';
-      const shareData = {
-        title: isEN
-          ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Card'
-          : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM',
-        text: isEN
-          ? 'Lecturer, Academy of Language Studies, Universiti Teknologi MARA (UiTM)'
-          : 'Pensyarah, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)',
-        url: CARD_SHARE_URL
-      };
+  const QR_GF_EXP = new Uint8Array(512);
+  const QR_GF_LOG = new Uint8Array(256);
+  (function initQrGaloisField() {
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      QR_GF_EXP[i] = x;
+      QR_GF_LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) {
+      QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+    }
+  })();
 
-      if (navigator.share && typeof navigator.share === 'function') {
+  function qrGfMul(a, b) {
+    if (a === 0 || b === 0) return 0;
+    return QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+  }
+
+  function qrRsGeneratorPoly(ecCount) {
+    let poly = [1];
+    for (let i = 0; i < ecCount; i++) {
+      const next = new Array(poly.length + 1).fill(0);
+      const root = QR_GF_EXP[i];
+      for (let j = 0; j < poly.length; j++) {
+        next[j] ^= poly[j];
+        next[j + 1] ^= qrGfMul(poly[j], root);
+      }
+      poly = next;
+    }
+    return poly;
+  }
+
+  function qrRsRemainder(dataBytes, ecCount) {
+    const gen = qrRsGeneratorPoly(ecCount);
+    const rem = new Uint8Array(ecCount);
+    for (let i = 0; i < dataBytes.length; i++) {
+      const factor = dataBytes[i] ^ rem[0];
+      for (let j = 0; j < ecCount - 1; j++) {
+        rem[j] = rem[j + 1];
+      }
+      rem[ecCount - 1] = 0;
+      if (factor !== 0) {
+        for (let j = 0; j < ecCount; j++) {
+          rem[j] ^= qrGfMul(gen[j + 1], factor);
+        }
+      }
+    }
+    return rem;
+  }
+
+  // ISO/IEC 18004 Version 1..6 ECC Level M table (uniform block sizes per version)
+  const QR_VERSION_M_TABLE = [
+    null,
+    { size: 21, total: 26, data: 16, ecPerBlock: 10, blocks: 1, align: [] },
+    { size: 25, total: 44, data: 28, ecPerBlock: 16, blocks: 1, align: [6, 18] },
+    { size: 29, total: 70, data: 44, ecPerBlock: 26, blocks: 1, align: [6, 22] },
+    { size: 33, total: 100, data: 64, ecPerBlock: 18, blocks: 2, align: [6, 26] },
+    { size: 37, total: 134, data: 86, ecPerBlock: 24, blocks: 2, align: [6, 30] },
+    { size: 41, total: 172, data: 108, ecPerBlock: 16, blocks: 4, align: [6, 34] }
+  ];
+
+  function encodeUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return Array.from(new TextEncoder().encode(str));
+    }
+    const utf8 = unescape(encodeURIComponent(str));
+    const bytes = [];
+    for (let i = 0; i < utf8.length; i++) {
+      bytes.push(utf8.charCodeAt(i) & 0xff);
+    }
+    return bytes;
+  }
+
+  function qrApplyMaskBit(mask, r, c) {
+    switch (mask) {
+      case 0: return ((r + c) % 2) === 0;
+      case 1: return (r % 2) === 0;
+      case 2: return (c % 3) === 0;
+      case 3: return ((r + c) % 3) === 0;
+      case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+      case 5: return (((r * c) % 2) + ((r * c) % 3)) === 0;
+      case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+      case 7: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+      default: return false;
+    }
+  }
+
+  function qrComputeFormatBitsM(mask) {
+    // ECC Level M indicator = 0b00
+    const data5 = mask & 7;
+    let rem = data5 << 10;
+    for (let i = 14; i >= 10; i--) {
+      if ((rem >> i) & 1) {
+        rem ^= 0x537 << (i - 10);
+      }
+    }
+    return ((data5 << 10) | rem) ^ 0x5412;
+  }
+
+  function qrWriteFormatBits(modules, size, formatBits) {
+    // Copy 1 around top-left finder (bit 0 at (0,8) -> bit 14 at (8,0))
+    for (let i = 0; i <= 5; i++) modules[i][8] = (formatBits >> i) & 1;
+    modules[7][8] = (formatBits >> 6) & 1;
+    modules[8][8] = (formatBits >> 7) & 1;
+    modules[8][7] = (formatBits >> 8) & 1;
+    for (let i = 9; i < 15; i++) modules[8][14 - i] = (formatBits >> i) & 1;
+
+    // Copy 2 at top-right (bits 0..7) and bottom-left (bits 8..14)
+    for (let i = 0; i < 8; i++) modules[8][size - 1 - i] = (formatBits >> i) & 1;
+    for (let i = 8; i < 15; i++) modules[size - 15 + i][8] = (formatBits >> i) & 1;
+    modules[size - 8][8] = 1; // Mandatory dark module
+  }
+
+  function qrPenaltyScore(modules, size) {
+    let penalty = 0;
+
+    // Rule 1: Runs of 5+ identical modules in rows and columns
+    for (let r = 0; r < size; r++) {
+      let runColor = modules[r][0];
+      let runLen = 1;
+      for (let c = 1; c < size; c++) {
+        if (modules[r][c] === runColor) {
+          runLen++;
+        } else {
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+          runColor = modules[r][c];
+          runLen = 1;
+        }
+      }
+      if (runLen >= 5) penalty += 3 + (runLen - 5);
+    }
+
+    for (let c = 0; c < size; c++) {
+      let runColor = modules[0][c];
+      let runLen = 1;
+      for (let r = 1; r < size; r++) {
+        if (modules[r][c] === runColor) {
+          runLen++;
+        } else {
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+          runColor = modules[r][c];
+          runLen = 1;
+        }
+      }
+      if (runLen >= 5) penalty += 3 + (runLen - 5);
+    }
+
+    // Rule 2: 2x2 blocks of same color
+    for (let r = 0; r < size - 1; r++) {
+      for (let c = 0; c < size - 1; c++) {
+        const v = modules[r][c];
+        if (v === modules[r][c + 1] && v === modules[r + 1][c] && v === modules[r + 1][c + 1]) {
+          penalty += 3;
+        }
+      }
+    }
+
+    // Rule 3: Finder-like 1:1:3:1:1 patterns with 4-module quiet zone
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c <= size - 11; c++) {
+        if (
+          modules[r][c] === 1 && modules[r][c + 1] === 0 && modules[r][c + 2] === 1 &&
+          modules[r][c + 3] === 1 && modules[r][c + 4] === 1 && modules[r][c + 5] === 0 &&
+          modules[r][c + 6] === 1 && modules[r][c + 7] === 0 && modules[r][c + 8] === 0 &&
+          modules[r][c + 9] === 0 && modules[r][c + 10] === 0
+        ) penalty += 40;
+        if (
+          modules[r][c] === 0 && modules[r][c + 1] === 0 && modules[r][c + 2] === 0 &&
+          modules[r][c + 3] === 0 && modules[r][c + 4] === 1 && modules[r][c + 5] === 0 &&
+          modules[r][c + 6] === 1 && modules[r][c + 7] === 1 && modules[r][c + 8] === 1 &&
+          modules[r][c + 9] === 0 && modules[r][c + 10] === 1
+        ) penalty += 40;
+      }
+    }
+
+    for (let c = 0; c < size; c++) {
+      for (let r = 0; r <= size - 11; r++) {
+        if (
+          modules[r][c] === 1 && modules[r + 1][c] === 0 && modules[r + 2][c] === 1 &&
+          modules[r + 3][c] === 1 && modules[r + 4][c] === 1 && modules[r + 5][c] === 0 &&
+          modules[r + 6][c] === 1 && modules[r + 7][c] === 0 && modules[r + 8][c] === 0 &&
+          modules[r + 9][c] === 0 && modules[r + 10][c] === 0
+        ) penalty += 40;
+        if (
+          modules[r][c] === 0 && modules[r + 1][c] === 0 && modules[r + 2][c] === 0 &&
+          modules[r + 3][c] === 0 && modules[r + 4][c] === 1 && modules[r + 5][c] === 0 &&
+          modules[r + 6][c] === 1 && modules[r + 7][c] === 1 && modules[r + 8][c] === 1 &&
+          modules[r + 9][c] === 0 && modules[r + 10][c] === 1
+        ) penalty += 40;
+      }
+    }
+
+    // Rule 4: Dark/light ratio deviation from 50%
+    let dark = 0;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) dark += modules[r][c];
+    }
+    const pct = (dark * 100) / (size * size);
+    const diff = Math.floor(Math.abs(pct - 50) / 5);
+    penalty += diff * 10;
+
+    return penalty;
+  }
+
+  function generateOfflineQrMatrix(text) {
+    const bytes = encodeUtf8Bytes(text);
+    const totalBitsNeeded = 4 + 8 + bytes.length * 8;
+    let ver = 0;
+    for (let v = 1; v <= 6; v++) {
+      if (totalBitsNeeded <= QR_VERSION_M_TABLE[v].data * 8) {
+        ver = v;
+        break;
+      }
+    }
+    if (!ver) return null;
+
+    const spec = QR_VERSION_M_TABLE[ver];
+    const size = spec.size;
+
+    // 1. Build bit stream: Byte mode (0100) + 8-bit length + UTF-8 bytes + terminator + pad
+    const bitBuf = [];
+    const pushBits = (val, count) => {
+      for (let i = count - 1; i >= 0; i--) bitBuf.push((val >> i) & 1);
+    };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+    const dataCapacityBits = spec.data * 8;
+    const termBits = Math.min(4, dataCapacityBits - bitBuf.length);
+    for (let i = 0; i < termBits; i++) bitBuf.push(0);
+    while (bitBuf.length % 8 !== 0) bitBuf.push(0);
+
+    const dataCodewords = new Uint8Array(spec.data);
+    for (let i = 0; i < bitBuf.length / 8; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bitBuf[i * 8 + j];
+      dataCodewords[i] = b;
+    }
+    const padBytes = [0xec, 0x11];
+    for (let i = bitBuf.length / 8, p = 0; i < spec.data; i++, p ^= 1) {
+      dataCodewords[i] = padBytes[p];
+    }
+
+    // 2. Split into RS blocks & interleave codewords
+    const blockDataLen = spec.data / spec.blocks;
+    const dataBlocks = [];
+    const ecBlocks = [];
+    for (let b = 0; b < spec.blocks; b++) {
+      const slice = dataCodewords.subarray(b * blockDataLen, (b + 1) * blockDataLen);
+      dataBlocks.push(slice);
+      ecBlocks.push(qrRsRemainder(slice, spec.ecPerBlock));
+    }
+
+    const finalCodewords = [];
+    for (let i = 0; i < blockDataLen; i++) {
+      for (let b = 0; b < spec.blocks; b++) finalCodewords.push(dataBlocks[b][i]);
+    }
+    for (let i = 0; i < spec.ecPerBlock; i++) {
+      for (let b = 0; b < spec.blocks; b++) finalCodewords.push(ecBlocks[b][i]);
+    }
+
+    // 3. Place function patterns (finders, separators, timing, alignment, format reserve)
+    const base = Array.from({ length: size }, () => new Uint8Array(size));
+    const reserved = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const setFn = (r, c, val) => {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      base[r][c] = val ? 1 : 0;
+      reserved[r][c] = 1;
+    };
+
+    const drawFinder = (top, left) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = top + dr;
+          const c = left + dc;
+          if (r < 0 || c < 0 || r >= size || c >= size) continue;
+          const isOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6);
+          const isCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          setFn(r, c, isOuter || isCore ? 1 : 0);
+        }
+      }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      setFn(6, i, i % 2 === 0 ? 1 : 0);
+      setFn(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+
+    // Alignment patterns
+    for (let i = 0; i < spec.align.length; i++) {
+      for (let j = 0; j < spec.align.length; j++) {
+        const cr = spec.align[i];
+        const cc = spec.align[j];
+        if (reserved[cr][cc]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dist = Math.max(Math.abs(dr), Math.abs(dc));
+            setFn(cr + dr, cc + dc, dist === 2 || dist === 0 ? 1 : 0);
+          }
+        }
+      }
+    }
+
+    // Reserve format info strips & dark module
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) {
+        reserved[8][i] = 1;
+        reserved[i][8] = 1;
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[8][size - 1 - i] = 1;
+      reserved[size - 1 - i][8] = 1;
+    }
+    setFn(size - 8, 8, 1);
+
+    // 4. Zig-zag data placement
+    const totalDataBits = finalCodewords.length * 8;
+    let bitIdx = 0;
+    let upward = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < size; step++) {
+        const r = upward ? (size - 1 - step) : step;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = col - dx;
+          if (!reserved[r][c]) {
+            let bit = 0;
+            if (bitIdx < totalDataBits) {
+              bit = (finalCodewords[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+            }
+            base[r][c] = bit;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    // 5. Evaluate all 8 masks and choose lowest penalty score
+    let bestMatrix = null;
+    let bestPenalty = Infinity;
+
+    for (let mask = 0; mask < 8; mask++) {
+      const candidate = base.map((row) => new Uint8Array(row));
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (!reserved[r][c] && qrApplyMaskBit(mask, r, c)) {
+            candidate[r][c] ^= 1;
+          }
+        }
+      }
+      qrWriteFormatBits(candidate, size, qrComputeFormatBitsM(mask));
+      const score = qrPenaltyScore(candidate, size);
+      if (score < bestPenalty) {
+        bestPenalty = score;
+        bestMatrix = candidate;
+      }
+    }
+
+    return bestMatrix;
+  }
+
+  function renderOfflineQrCode(targetUrl) {
+    if (!offlineQrBox) return;
+    const url = targetUrl || offlineQrBox.getAttribute('data-qr-url') || CARD_SHARE_URL;
+    if (state.qrRenderedUrl === url && offlineQrBox.childElementCount > 0) return;
+
+    const matrix = generateOfflineQrMatrix(url);
+    if (!matrix) return;
+
+    const size = matrix.length;
+    const quiet = 4;
+    const dim = size + quiet * 2;
+    const pathParts = [];
+
+    for (let r = 0; r < size; r++) {
+      let c = 0;
+      while (c < size) {
+        if (matrix[r][c]) {
+          const startC = c;
+          while (c < size && matrix[r][c]) c++;
+          const runLen = c - startC;
+          pathParts.push(`M${startC + quiet},${r + quiet}h${runLen}v1h-${runLen}z`);
+        } else {
+          c++;
+        }
+      }
+    }
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${dim} ${dim}`);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('height', '100%');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const bg = document.createElementNS(svgNS, 'rect');
+    bg.setAttribute('width', String(dim));
+    bg.setAttribute('height', String(dim));
+    bg.setAttribute('fill', '#FFFFFF');
+    svg.appendChild(bg);
+
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', pathParts.join(''));
+    path.setAttribute('fill', '#0F172A');
+    svg.appendChild(path);
+
+    offlineQrBox.textContent = '';
+    offlineQrBox.appendChild(svg);
+    state.qrRenderedUrl = url;
+  }
+
+  // =========================================================================
+  // NATIVE WEB SHARE API + OFFLINE QR MODAL
+  // =========================================================================
+  function getSharePayload() {
+    const isEN = state.lang === 'en';
+    const shareUrl = (offlineQrBox && offlineQrBox.getAttribute('data-qr-url')) || CARD_SHARE_URL;
+    return {
+      title: isEN
+        ? 'Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM Digital Card'
+        : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM',
+      text: isEN
+        ? 'Lecturer, Academy of Language Studies, Universiti Teknologi MARA (UiTM)'
+        : 'Pensyarah, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)',
+      url: shareUrl
+    };
+  }
+
+  function isMobileOrAirDropCapable() {
+    const ua = navigator.userAgent || '';
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
+    const isMacSafari = /Macintosh/i.test(ua) && /Safari/i.test(ua) && !/Chrome|Chromium|Edg|OPR|Firefox/i.test(ua);
+    return isMobile || isMacSafari;
+  }
+
+  function openShareQrModal() {
+    if (!shareQrModal) return;
+    const shareUrl = (offlineQrBox && offlineQrBox.getAttribute('data-qr-url')) || CARD_SHARE_URL;
+    renderOfflineQrCode(shareUrl);
+    if (shareQrUrlText) shareQrUrlText.textContent = shareUrl;
+    if (nativeShareActionBtn) {
+      const hasNativeShare = typeof navigator.share === 'function';
+      nativeShareActionBtn.classList.toggle('hidden', !hasNativeShare);
+    }
+    openModalBackdrop(shareQrModal);
+  }
+
+  function closeShareQrModal() {
+    closeModalBackdrop(shareQrModal);
+  }
+
+  if (shareCardBtn) {
+    shareCardBtn.addEventListener('click', () => {
+      const canUseNativeDirectly = typeof navigator.share === 'function' && isMobileOrAirDropCapable();
+      if (canUseNativeDirectly) {
+        // Call navigator.share synchronously inside user gesture stack so iOS Safari never blocks AirDrop/Share
         try {
-          await navigator.share(shareData);
+          const sharePromise = navigator.share(getSharePayload());
+          if (sharePromise && typeof sharePromise.catch === 'function') {
+            sharePromise.catch((err) => {
+              if (err && err.name === 'AbortError') return;
+              openShareQrModal();
+            });
+          }
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
         }
       }
 
-      copyTextToClipboard(CARD_SHARE_URL);
-      showToast(isEN ? 'Card link copied' : 'Pautan kad telah disalin');
+      runWithButtonPolish(shareCardBtn, openShareQrModal);
+    });
+  }
+
+  if (shareQrClose) {
+    shareQrClose.addEventListener('click', () => {
+      runWithButtonPolish(shareQrClose, closeShareQrModal);
+    });
+  }
+
+  if (shareQrModal) {
+    shareQrModal.addEventListener('click', (e) => {
+      if (e.target === shareQrModal) closeShareQrModal();
+    });
+  }
+
+  if (copyShareLinkBtn) {
+    copyShareLinkBtn.addEventListener('click', () => {
+      runWithButtonPolish(copyShareLinkBtn, () => {
+        const shareUrl = (offlineQrBox && offlineQrBox.getAttribute('data-qr-url')) || CARD_SHARE_URL;
+        copyTextToClipboard(shareUrl);
+        showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
+      });
+    });
+  }
+
+  if (nativeShareActionBtn) {
+    nativeShareActionBtn.addEventListener('click', () => {
+      const shareUrl = (offlineQrBox && offlineQrBox.getAttribute('data-qr-url')) || CARD_SHARE_URL;
+      if (typeof navigator.share === 'function') {
+        // Keep navigator.share directly inside click gesture stack for iOS Safari / AirDrop
+        try {
+          const sharePromise = navigator.share(getSharePayload());
+          if (sharePromise && typeof sharePromise.then === 'function') {
+            sharePromise
+              .then(() => closeShareQrModal())
+              .catch((err) => {
+                if (err && err.name === 'AbortError') return;
+                copyTextToClipboard(shareUrl);
+                showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
+              });
+          }
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyTextToClipboard(shareUrl);
+      showToast(state.lang === 'en' ? 'Card link copied' : 'Pautan kad telah disalin');
     });
   }
 
@@ -2438,27 +3247,34 @@
         ? 'Press and hold the card image above to save it to your phone gallery.'
         : 'Tekan lama pada gambar kad di atas untuk menyimpannya ke galeri telefon anda.');
     }
-    saveCardModal.classList.remove('hidden');
+    openModalBackdrop(saveCardModal);
   }
 
   function closeSaveCardModal() {
-    if (saveCardModal) saveCardModal.classList.add('hidden');
+    closeModalBackdrop(saveCardModal);
   }
 
-  if (saveCardModalClose) saveCardModalClose.addEventListener('click', closeSaveCardModal);
+  if (saveCardModalClose) {
+    saveCardModalClose.addEventListener('click', () => {
+      runWithButtonPolish(saveCardModalClose, closeSaveCardModal);
+    });
+  }
   if (saveCardModal) {
     saveCardModal.addEventListener('click', (e) => {
       if (e.target === saveCardModal) closeSaveCardModal();
     });
   }
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (saveCardModal && !saveCardModal.classList.contains('hidden')) closeSaveCardModal();
-      if (contactChoiceModal && !contactChoiceModal.classList.contains('hidden')) closeContactChoiceModal();
-      if (chatChoiceModal && !chatChoiceModal.classList.contains('hidden')) closeChatChoiceModal();
-      if (emailChoiceModal && !emailChoiceModal.classList.contains('hidden')) closeEmailChoiceModal();
-      if (officialBioModal && !officialBioModal.classList.contains('hidden')) closeOfficialBioModal();
-    }
+    if (e.key !== 'Escape') return;
+    let closedAnyModal = false;
+    if (isModalOpen(saveCardModal)) { closeSaveCardModal(); closedAnyModal = true; }
+    if (isModalOpen(contactChoiceModal)) { closeContactChoiceModal(); closedAnyModal = true; }
+    if (isModalOpen(chatChoiceModal)) { closeChatChoiceModal(); closedAnyModal = true; }
+    if (isModalOpen(emailChoiceModal)) { closeEmailChoiceModal(); closedAnyModal = true; }
+    if (isModalOpen(officialBioModal)) { closeOfficialBioModal(); closedAnyModal = true; }
+    if (isModalOpen(shareQrModal)) { closeShareQrModal(); closedAnyModal = true; }
+    if (!closedAnyModal && state.isScanMode) setScanMode(false);
   });
 
   async function fetchCardImageBlob(src, imgEl) {
@@ -2485,72 +3301,84 @@
     return null;
   }
 
-  if (downloadCardBtn) {
-    downloadCardBtn.addEventListener('click', async () => {
-      if (state.view === 'photo') return;
-      const isEnglish = state.lang === 'en';
-      const isENCard = state.view === 'en';
-      const activeSrc = isENCard ? state.backSrc : state.frontSrc;
-      const activeImgEl = isENCard ? backImg : frontImg;
-      const downloadName = isENCard
-        ? 'Adib_Zakwan_UiTM_Card_EN.png'
-        : 'Adib_Zakwan_UiTM_Card_BM.png';
+  async function executeDownloadCard() {
+    if (state.view === 'photo') return;
+    const isEnglish = state.lang === 'en';
+    const isENCard = state.view === 'en';
+    const activeSrc = isENCard ? state.backSrc : state.frontSrc;
+    const activeImgEl = isENCard ? backImg : frontImg;
+    const downloadName = isENCard
+      ? 'Adib_Zakwan_UiTM_Card_EN.png'
+      : 'Adib_Zakwan_UiTM_Card_BM.png';
 
-      if (!activeSrc) {
-        showToast(
-          isEnglish
-            ? 'Upload front.png & back.png to GitHub to enable card download'
-            : 'Muat naik front.png dan back.png ke GitHub untuk memuat turun kad'
-        );
-        return;
-      }
+    if (!activeSrc) {
+      showToast(
+        isEnglish
+          ? 'Upload front.png & back.png to GitHub to enable card download'
+          : 'Muat naik front.png dan back.png ke GitHub untuk memuat turun kad'
+      );
+      return;
+    }
 
-      const ua = navigator.userAgent || '';
-      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Telegram|LinkedInApp|Twitter|Snapchat|TikTok|\bwv\b/i.test(ua);
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|WhatsApp|Telegram|LinkedInApp|Twitter|Snapchat|TikTok|\bwv\b/i.test(ua);
 
-      const blob = await fetchCardImageBlob(activeSrc, activeImgEl);
+    const blob = await fetchCardImageBlob(activeSrc, activeImgEl);
 
-      if (blob && (isIOS || isInAppBrowser)) {
-        try {
-          const file = new File([blob], downloadName, { type: blob.type || 'image/png' });
-          if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: isENCard
-                ? 'Adib Zakwan UiTM Business Card (English)'
-                : 'Kad Nama UiTM Adib Zakwan (Bahasa Melayu)'
-            });
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
+    if (blob && (isIOS || isInAppBrowser)) {
+      try {
+        const file = new File([blob], downloadName, { type: blob.type || 'image/png' });
+        if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: isENCard
+              ? 'Adib Zakwan UiTM Business Card (English)'
+              : 'Kad Nama UiTM Adib Zakwan (Bahasa Melayu)'
+          });
+          return;
         }
-
-        openSaveCardModal(activeSrc, isEnglish);
-        return;
-      }
-
-      if (blob) {
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = downloadName;
-        link.rel = 'noopener';
-        link.style.display = 'none';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-        showToast(
-          isEnglish
-            ? (isENCard ? 'English card downloaded' : 'Malay card downloaded')
-            : (isENCard ? 'Kad bahasa Inggeris telah dimuat turun' : 'Kad bahasa Melayu telah dimuat turun')
-        );
-        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
       }
 
       openSaveCardModal(activeSrc, isEnglish);
+      return;
+    }
+
+    if (blob) {
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = downloadName;
+      link.rel = 'noopener';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+      showToast(
+        isEnglish
+          ? (isENCard ? 'English card downloaded' : 'Malay card downloaded')
+          : (isENCard ? 'Kad bahasa Inggeris telah dimuat turun' : 'Kad bahasa Melayu telah dimuat turun')
+      );
+      return;
+    }
+
+    openSaveCardModal(activeSrc, isEnglish);
+  }
+
+  if (downloadCardBtn) {
+    downloadCardBtn.addEventListener('click', () => {
+      if (state.view === 'photo') return;
+      const ua = navigator.userAgent || '';
+      const isIOSOrInApp = /iPad|iPhone|iPod|FBAN|FBAV|Instagram|WhatsApp|Telegram|LinkedInApp|\bwv\b/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOSOrInApp && typeof navigator.share === 'function') {
+        executeDownloadCard();
+      } else {
+        runWithButtonPolish(downloadCardBtn, executeDownloadCard);
+      }
     });
   }
 
@@ -2595,9 +3423,9 @@
     });
   }
 
-  bindQuickCopy(callBtn, '+60 10 565 1694', 'Nombor telefon telah disalin', 'Phone number copied');
-  bindQuickCopy(chatBtn, '+60 10 565 1694', 'Nombor telefon telah disalin', 'Phone number copied');
-  bindQuickCopy(emailBtn, 'adibzakwanalqayyum@uitm.edu.my', 'Alamat e-mel telah disalin', 'Email address copied');
+  bindQuickCopy(callBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
+  bindQuickCopy(chatBtn, PHONE_DISPLAY, 'Nombor telefon telah disalin', 'Phone number copied');
+  bindQuickCopy(emailBtn, OFFICIAL_EMAIL, 'Alamat e-mel telah disalin', 'Email address copied');
   bindQuickCopy(linktreeBtn, 'https://linktr.ee/adibzakwanalqayyum', 'Pautan Linktree telah disalin', 'Linktree link copied');
   bindQuickCopy(cvBtn, 'https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full', 'Pautan CV/Resume telah disalin', 'CV/Resume link copied');
 
@@ -2605,21 +3433,21 @@
     callBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      openContactChoiceModal();
+      runWithButtonPolish(callBtn, openContactChoiceModal);
     });
   }
   if (chatBtn) {
     chatBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      openChatChoiceModal();
+      runWithButtonPolish(chatBtn, openChatChoiceModal);
     });
   }
   if (emailBtn) {
     emailBtn.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       e.preventDefault();
-      openEmailChoiceModal();
+      runWithButtonPolish(emailBtn, openEmailChoiceModal);
     });
   }
 
@@ -2631,14 +3459,16 @@
     const r = imgEl.naturalWidth / imgEl.naturalHeight;
 
     if (kind === 'photo') {
-      if (r >= 1.45 && r <= 1.85) {
-        photoImg.classList.add('fit-card');
-        if (!state.frontLoaded && !state.backLoaded) {
-          state.landscapeRatio = r;
-          document.documentElement.style.setProperty('--landscape-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
+      if (photoImg) {
+        if (r >= 1.45 && r <= 1.85) {
+          photoImg.classList.add('fit-card');
+          if (!state.frontLoaded && !state.backLoaded) {
+            state.landscapeRatio = r;
+            document.documentElement.style.setProperty('--landscape-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
+          }
+        } else {
+          photoImg.classList.remove('fit-card');
         }
-      } else {
-        photoImg.classList.remove('fit-card');
       }
     } else if (r >= 1.2) {
       state.landscapeRatio = r;
@@ -2678,7 +3508,7 @@
         const barDelay = Math.max(0, SILHOUETTE_HOLD_MS - (performance.now() - probeOpenedAt));
         setTimeout(() => {
           if (!state.frontLoaded && !state.backLoaded && !state.isScanMode) {
-            if (localPreviewBar) localPreviewBar.classList.remove('hidden');
+            setLocalPreviewVisible(true);
             scheduleScaleUpdate(true);
           }
         }, barDelay);
@@ -2703,19 +3533,19 @@
             state.frontLoaded = true;
             state.frontSrc = candidate;
             syncImageRatio(probe, 'landscape');
-            calibrateSpotUvBand(probe, faceBM);
+            if (faceBM) calibrateSpotUvBand(probe, faceBM);
           } else if (side === 'back') {
             state.backLoaded = true;
             state.backSrc = candidate;
             if (!state.frontLoaded) syncImageRatio(probe, 'landscape');
-            calibrateSpotUvBand(probe, faceEN);
+            if (faceEN) calibrateSpotUvBand(probe, faceEN);
           } else {
             state.photoLoaded = true;
             state.photoSrc = candidate;
             syncImageRatio(probe, 'photo');
           }
           warmOfflineAssetCache(candidate);
-          if (localPreviewBar) localPreviewBar.classList.add('hidden');
+          setLocalPreviewVisible(false);
           finishProbe(true);
         };
         if (typeof probe.decode === 'function') {
@@ -2769,8 +3599,8 @@
       if (!imgEl || !fallbackEl) return;
       imgEl.onload = () => {
         syncImageRatio(imgEl, side === 'photo' ? 'photo' : 'landscape');
-        if (side === 'front') calibrateSpotUvBand(imgEl, faceBM);
-        if (side === 'back') calibrateSpotUvBand(imgEl, faceEN);
+        if (side === 'front' && faceBM) calibrateSpotUvBand(imgEl, faceBM);
+        if (side === 'back' && faceEN) calibrateSpotUvBand(imgEl, faceEN);
       };
       imgEl.src = objectUrl;
       imgEl.classList.remove('hidden');
@@ -2840,7 +3670,9 @@
   function startLayOnTableEntrance() {
     if (prefersReducedMotion()) return;
     phys.entranceActive = true;
-    phys.entranceStart = performance.now();
+    phys.entranceStart = 0;
+    phys.glintPending = true;
+    phys.glintActive = false;
     startPhysicsLoop();
   }
 
@@ -2852,7 +3684,6 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return '';
 
-      // Scale proportionally from the 180x180 master emblem geometry
       const s = size / 180;
       ctx.scale(s, s);
 
@@ -2898,16 +3729,15 @@
   function setupSquareAppIcons() {
     try {
       const iconSpecs = [
-        { id: 'appleTouchIcon', href: 'icon-180.png', size: 180 },
-        { id: 'androidIcon192', href: 'icon-192.png', size: 192 },
-        { id: 'androidIcon512', href: 'icon-512.png', size: 512 }
+        { id: 'appleTouchIcon', href: './icon-180.png', size: 180 },
+        { id: 'androidIcon192', href: './icon-192.png', size: 192 },
+        { id: 'androidIcon512', href: './icon-512.png', size: 512 }
       ];
 
       iconSpecs.forEach(({ id, href, size }) => {
         const linkEl = document.getElementById(id);
         if (!linkEl) return;
 
-        // Preserve static PNG icons when present; only synthesize a canvas fallback if missing
         const probe = new Image();
         probe.onload = () => {
           warmOfflineAssetCache(href);
@@ -2951,11 +3781,11 @@
 
       if (modeParam === 'scan' || modeParam === 'imbas' || modeParam === '1') {
         state.isScanMode = true;
-        cardStage.classList.add('scan-mode');
-        controlsBar.classList.add('scan-mode');
+        if (cardStage) cardStage.classList.add('scan-mode');
+        if (controlsBar) controlsBar.classList.add('scan-mode');
         document.body.classList.add('scan-bg');
-        cardHeader.classList.add('hidden');
-        actionsNav.classList.add('hidden');
+        if (cardHeader) cardHeader.classList.add('hidden');
+        if (actionsNav) actionsNav.classList.add('hidden');
         if (officialBioBar) officialBioBar.classList.add('hidden');
         if (shareCardBtn) shareCardBtn.classList.add('hidden');
         if (exitScanModeBtn) {
@@ -2989,8 +3819,12 @@
           })
           .catch(() => {});
       };
-      if (document.readyState === 'complete') startReg();
-      else window.addEventListener('load', startReg, { once: true, passive: true });
+
+      if (document.readyState === 'complete') {
+        startReg();
+      } else {
+        window.addEventListener('load', startReg, { once: true, passive: true });
+      }
     } catch (_) {}
   }
 
@@ -3031,17 +3865,17 @@
     }
   } catch (_) {}
 
-  loadHostedImage(frontImg, frontFallback, ['front.png', 'front.jpg', 'front.jpeg'], 'front');
-  loadHostedImage(backImg, backFallback, ['back.png', 'back.jpg', 'back.jpeg'], 'back');
+  loadHostedImage(frontImg, frontFallback, ['./front.png', './front.jpg', './front.jpeg'], 'front');
+  loadHostedImage(backImg, backFallback, ['./back.png', './back.jpg', './back.jpeg'], 'back');
   loadHostedImage(
     photoImg,
     photoFallback,
-    ['photo.png', 'photo.jpg', 'photo.jpeg', 'gambar.png', 'gambar.jpg', 'gambar.jpeg', 'id.png', 'id.jpg'],
+    ['./photo.png', './photo.jpg', './photo.jpeg', './gambar.png', './gambar.jpg', './gambar.jpeg', './id.png', './id.jpg'],
     'photo'
   );
   loadHostedContactPortrait([
-    'contact.jpg', 'contact.png', 'contact.jpeg',
-    'portrait.jpg', 'portrait.png', 'portrait.jpeg',
-    'avatar.jpg', 'avatar.png'
+    './contact.jpg', './contact.png', './contact.jpeg',
+    './portrait.jpg', './portrait.png', './portrait.jpeg',
+    './avatar.jpg', './avatar.png'
   ]);
 })();

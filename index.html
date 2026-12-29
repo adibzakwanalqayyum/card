@@ -23,13 +23,19 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Adib Zakwan Al-Qayyum bin Shahbuddin — UiTM" />
   <meta name="twitter:description" content="Pensyarah / Lecturer · Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)" />
+  <meta name="twitter:image" content="https://adibzakwanalqayyum.github.io/card/front.png" />
+  <meta name="twitter:image:alt" content="Kad Nama Digital UiTM — Adib Zakwan Al-Qayyum bin Shahbuddin, Pensyarah Akademi Pengajian Bahasa" />
+
+  <!-- Priority Preload for Primary Card Face -->
+  <link rel="preload" as="image" href="./front.png" fetchpriority="high" />
+
   <!-- Official Square UiTM Emblem Favicon (SVG), PWA Manifest & Static Square iOS / Android App Icons -->
   <link rel="canonical" href="https://adibzakwanalqayyum.github.io/card/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2320346A'/%3E%3Crect width='44' height='9' fill='%23274082'/%3E%3Crect x='44' width='20' height='9' fill='%2390257F'/%3E%3Crect y='9' width='64' height='2.5' fill='%23D89800'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='22' fill='%23FFFFFF'%3EAZ%3C/text%3E%3Ctext x='32' y='53' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='9' letter-spacing='0.8' fill='%23FDBE12'%3EUiTM%3C/text%3E%3C/svg%3E" />
-  <link id="androidIcon192" rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link id="androidIcon512" rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link id="androidIcon192" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link id="androidIcon512" rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#20346A" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -85,22 +91,34 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet" />
 
-  <!-- Zero-Dependency Built-In CSS (Replaces Tailwind Play CDN for 0ms Blocking & Offline Support) -->
+  <!-- Zero-Dependency Built-In CSS -->
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body class="text-slate-900 antialiased">
 
   <main id="appShell">
-    <!-- Top Status Indicator + Bounded Wrapped Bilingual Description -->
+    <!-- Top Status Indicator, Live Shah Alam / MYT Availability Badge + Bilingual Flip Hint -->
     <header id="cardHeader" class="header-bar mb-3 sm:mb-3.5 transition-opacity duration-300">
-      <div id="statusPill" class="crystal-btn crystal-navy-active px-2.5 py-1.5 rounded-[4px] inline-flex items-center gap-2 shrink-0">
-        <span id="statusDot" class="w-2 h-2 rounded-[2px] bg-[#93C5FD] shrink-0 transition-colors duration-300"></span>
-        <span class="btn-stack-left text-[clamp(10.5px,2.5vw,12.5px)] font-semibold status-pill-text text-white">
-          <span data-status="bm" class="btn-layer">Bahasa Melayu</span>
-          <span data-status="en" class="btn-layer is-ghost" aria-hidden="true">English</span>
-          <span data-status="photo-bm" class="btn-layer is-ghost" aria-hidden="true">Gambar</span>
-          <span data-status="photo-en" class="btn-layer is-ghost" aria-hidden="true">Photo</span>
-        </span>
+      <div class="flex flex-col items-start gap-1.5 shrink-0">
+        <div id="statusPill" class="crystal-btn crystal-navy-active px-2.5 py-1.5 rounded-[4px] inline-flex items-center gap-2 shrink-0">
+          <span id="statusDot" class="w-2 h-2 rounded-[2px] bg-[#93C5FD] shrink-0 transition-colors duration-300" aria-hidden="true"></span>
+          <span class="btn-stack-left text-[clamp(10.5px,2.5vw,12.5px)] font-semibold status-pill-text text-white">
+            <span data-status="bm" class="btn-layer">Bahasa Melayu</span>
+            <span data-status="en" class="btn-layer is-ghost" aria-hidden="true">English</span>
+            <span data-status="photo-bm" class="btn-layer is-ghost" aria-hidden="true">Gambar</span>
+            <span data-status="photo-en" class="btn-layer is-ghost" aria-hidden="true">Photo</span>
+          </span>
+        </div>
+
+        <div
+          id="availabilityPill"
+          class="availability-pill inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10.5px] font-medium text-slate-600 dark:text-slate-300 shrink-0"
+          role="status"
+          aria-live="polite"
+        >
+          <span id="availabilityDot" class="availability-dot w-2 h-2 rounded-[2px] shrink-0" aria-hidden="true"></span>
+          <span id="availabilityText" class="whitespace-nowrap">Shah Alam · MYT</span>
+        </div>
       </div>
 
       <div id="flipHintStack" class="btn-stack-left text-[clamp(10.5px,2.4vw,12.5px)] text-slate-700 font-medium min-w-0">
@@ -130,7 +148,7 @@
           <div class="card-edge card-edge-right"></div>
         </div>
 
-        <!-- FACE 1: Bahasa Melayu Business Card (front.png) -->
+        <!-- FACE 1: Bahasa Melayu Business Card (./front.png) -->
         <div id="faceBM" class="card-face">
           <img
             id="frontImg"
@@ -192,7 +210,7 @@
           <div class="card-crystal-rim" aria-hidden="true"></div>
         </div>
 
-        <!-- FACE 2: English Business Card (back.png) -->
+        <!-- FACE 2: English Business Card (./back.png) -->
         <div id="faceEN" class="card-face">
           <img
             id="backImg"
@@ -254,7 +272,7 @@
           <div class="card-crystal-rim" aria-hidden="true"></div>
         </div>
 
-        <!-- FACE 3: Landscape Standard NFC / Profile Photo Card (photo.png / gambar.png) -->
+        <!-- FACE 3: Landscape Standard NFC / Profile Photo Card (./photo.png) -->
         <div id="facePhoto" class="card-face">
           <img
             id="photoImg"
@@ -276,7 +294,7 @@
             <div class="flex-1 grid grid-cols-12 items-center px-[5%] py-[3%] gap-3">
               <div class="col-span-4 flex items-center justify-center">
                 <div class="w-[78%] aspect-[3/3.6] rounded-[4px] bg-white/15 border border-teal-200/50 flex items-center justify-center shadow-inner">
-                  <svg class="w-[48%] h-[48%] text-teal-100" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <svg class="w-[48%] h-[48%] text-teal-100" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                   </svg>
                 </div>
@@ -289,7 +307,7 @@
                 <p class="text-teal-200/90 text-[clamp(7.5px,1.15vw,12px)]">Jabatan Pengajian Melayu · Akademi Pengajian Bahasa</p>
                 <p class="text-teal-200/80 text-[clamp(7px,1.05vw,11px)] mt-0.5">40450 Shah Alam, Selangor, MALAYSIA</p>
                 <div class="mt-2 inline-flex self-start rounded-[3px] bg-black/25 px-2 py-0.5 text-[clamp(7px,1vw,10.5px)] text-teal-100/95">
-                  Muat naik <span class="font-semibold text-white mx-1">photo.png</span> ke GitHub
+                  Muat naik <span class="font-semibold text-white mx-1">./photo.png</span> ke GitHub
                 </div>
               </div>
             </div>
@@ -301,14 +319,14 @@
       </div>
     </div>
 
-    <!-- Upper Tier Controls Bar (BM / Photo / EN / Share — Elevated Above Action Buttons) -->
+    <!-- Upper Tier Controls Bar (BM / Photo / EN / Kongsi-Share — Elevated Above Action Buttons) -->
     <div id="controlsBar" class="controls-bar mt-2.5 sm:mt-3">
       <div id="viewToggleGroup" class="crystal-capsule inline-flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-[5px] shrink-0" role="group" aria-label="Pilih paparan kad">
         <button
           id="btnBM"
           type="button"
           aria-pressed="true"
-          class="crystal-btn crystal-navy-active h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="tactile-btn crystal-btn crystal-navy-active h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">BM</span>
@@ -322,7 +340,7 @@
           aria-pressed="false"
           title="Gambar"
           aria-label="Gambar"
-          class="crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="tactile-btn crystal-btn crystal-teal-tint h-7 sm:h-8 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -333,7 +351,7 @@
           id="btnEN"
           type="button"
           aria-pressed="false"
-          class="crystal-btn crystal-purple-tint h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
+          class="tactile-btn crystal-btn crystal-purple-tint h-7 sm:h-8 px-2 min-[400px]:px-3 sm:px-4 rounded-[3px] text-[clamp(9.5px,2.35vw,13px)] font-semibold inline-flex items-center justify-center cursor-pointer"
         >
           <span class="btn-stack">
             <span class="btn-layer">EN</span>
@@ -347,19 +365,24 @@
           id="shareCardBtn"
           type="button"
           title="Kongsi kad"
-          aria-label="Kongsi pautan kad"
-          class="crystal-btn crystal-clear w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-[4px] inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-[0.97]"
+          aria-label="Kongsi kad dan kod QR"
+          aria-haspopup="dialog"
+          class="tactile-btn crystal-btn crystal-clear h-8 min-[400px]:h-9 px-2.5 sm:px-3 rounded-[4px] inline-flex items-center justify-center gap-1.5 shrink-0 text-[clamp(9.5px,2.35vw,12.5px)] font-semibold cursor-pointer active:scale-[0.97]"
         >
-          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-current shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer">Kongsi</span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share</span>
+          </span>
         </button>
 
         <button
           id="exitScanModeBtn"
           type="button"
           aria-pressed="true"
-          class="hidden crystal-btn crystal-clear-dark h-8 min-[400px]:h-9 sm:h-10 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[4px] inline-flex items-center justify-center shrink-0 text-[clamp(9.5px,2.35vw,12.5px)] font-semibold cursor-pointer"
+          class="hidden tactile-btn crystal-btn crystal-clear-dark h-8 min-[400px]:h-9 sm:h-10 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[4px] inline-flex items-center justify-center shrink-0 text-[clamp(9.5px,2.35vw,12.5px)] font-semibold cursor-pointer"
         >
           <span class="btn-stack">
             <span data-lang="bm" class="btn-layer">
@@ -385,7 +408,7 @@
         <button
           id="saveContactBtn"
           type="button"
-          class="crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          class="tactile-btn crystal-btn crystal-navy-active min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
@@ -401,7 +424,7 @@
           href="https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn crystal-btn crystal-amber min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -413,7 +436,7 @@
           id="scanModeBtn"
           type="button"
           aria-pressed="false"
-          class="crystal-btn crystal-clear min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          class="tactile-btn crystal-btn crystal-clear min-w-0 w-full h-9 sm:h-10 px-1.5 sm:px-3 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
@@ -432,7 +455,8 @@
             type="button"
             title="Panggilan"
             aria-label="Panggilan"
-            class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center cursor-pointer"
+            aria-haspopup="dialog"
+            class="tactile-btn crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center cursor-pointer"
           >
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -444,7 +468,8 @@
             type="button"
             title="Mesej / Chat"
             aria-label="Mesej / Chat"
-            class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center cursor-pointer"
+            aria-haspopup="dialog"
+            class="tactile-btn crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center cursor-pointer"
           >
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -456,7 +481,8 @@
             href="mailto:adibzakwanalqayyum@uitm.edu.my"
             title="E-mel"
             aria-label="E-mel"
-            class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center"
+            aria-haspopup="dialog"
+            class="tactile-btn crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1 rounded-[3px] active:scale-[0.98] inline-flex items-center justify-center"
           >
             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -469,7 +495,7 @@
           href="https://linktr.ee/adibzakwanalqayyum"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
+          class="tactile-btn crystal-btn crystal-linktree min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5"
         >
           <svg class="w-3.5 h-3.5 max-[345px]:hidden shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M13.51 5.85V1h-3.02v4.85L7.1 2.46 4.96 4.6l3.39 3.39H3.5v3.02h4.85L4.96 14.4l2.14 2.14 3.39-3.39V23h3.02v-9.85l3.39 3.39 2.14-2.14-3.39-3.39h4.85V7.99h-4.85l3.39-3.39-2.14-2.14-3.39 3.39z" />
@@ -480,7 +506,7 @@
         <button
           id="downloadCardBtn"
           type="button"
-          class="crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          class="tactile-btn crystal-btn crystal-clear min-w-0 w-full h-[34px] sm:h-9 px-1.5 sm:px-2.5 rounded-[3px] active:scale-[0.98] text-[clamp(10px,2.4vw,12.5px)] font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -498,7 +524,7 @@
       <button
         id="officialBioBtn"
         type="button"
-        class="official-footer-btn"
+        class="tactile-btn official-footer-btn"
         aria-haspopup="dialog"
       >
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -511,23 +537,23 @@
       </button>
     </div>
 
-    <!-- Local Sandbox Preview Loader (Auto-hidden on GitHub Pages once front.png or back.png exists) -->
-    <div id="localPreviewBar" class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
+    <!-- Local Sandbox Preview Loader (Hidden by Default) -->
+    <div id="localPreviewBar" hidden class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
       <span>Local preview:</span>
       <label class="px-2 py-0.5 rounded-[3px] bg-[#FCFBF9] border border-slate-300/80 text-slate-700 font-medium cursor-pointer hover:bg-white">
-        front.png
+        ./front.png
         <input id="uploadFrontInput" type="file" accept="image/*" class="hidden" />
       </label>
       <label class="px-2 py-0.5 rounded-[3px] bg-[#FCFBF9] border border-slate-300/80 text-slate-700 font-medium cursor-pointer hover:bg-white">
-        back.png
+        ./back.png
         <input id="uploadBackInput" type="file" accept="image/*" class="hidden" />
       </label>
       <label class="px-2 py-0.5 rounded-[3px] bg-[#FCFBF9] border border-slate-300/80 text-slate-700 font-medium cursor-pointer hover:bg-white">
-        photo.png
+        ./photo.png
         <input id="uploadPhotoInput" type="file" accept="image/*" class="hidden" />
       </label>
       <label class="px-2 py-0.5 rounded-[3px] bg-[#FCFBF9] border border-slate-300/80 text-slate-700 font-medium cursor-pointer hover:bg-white">
-        contact.jpg
+        ./contact.jpg
         <input id="uploadContactInput" type="file" accept="image/*" class="hidden" />
       </label>
     </div>
@@ -536,12 +562,13 @@
   <!-- Save-Card / Save-QR Image Fallback Sheet (iOS / In-App WebViews) -->
   <div
     id="saveCardModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
     role="dialog"
     aria-modal="true"
+    aria-hidden="true"
     aria-labelledby="saveCardModalTitle"
   >
-    <div class="crystal-dock w-full max-w-md p-3.5 rounded-[5px] flex flex-col gap-3">
+    <div class="modal-sheet crystal-dock w-full max-w-md p-3.5 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <h2 id="saveCardModalTitle" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
           Simpan Kad Nama
@@ -549,7 +576,7 @@
         <button
           id="saveCardModalClose"
           type="button"
-          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer"
         >
           <span id="saveCardModalCloseLabel">Tutup</span>
         </button>
@@ -568,12 +595,13 @@
   <!-- I. Compact Smart Call Choice Sheet (Regular, WhatsApp, Telegram) -->
   <div
     id="contactChoiceModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
     role="dialog"
     aria-modal="true"
+    aria-hidden="true"
     aria-labelledby="contactChoicePhone"
   >
-    <div class="crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
+    <div class="modal-sheet crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
         <h2 id="contactChoicePhone" class="sheet-title text-sm font-semibold leading-tight">
           +60 10 565 1694
@@ -581,7 +609,7 @@
         <button
           id="contactChoiceClose"
           type="button"
-          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
           <span id="contactChoiceCloseLabel">Tutup</span>
         </button>
@@ -591,7 +619,7 @@
         <a
           id="directCallAction"
           href="tel:+60105651694"
-          class="crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -606,7 +634,7 @@
           href="https://wa.me/60105651694"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-linktree w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-linktree w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -621,7 +649,7 @@
           href="https://t.me/+60105651694"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-telegram w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-telegram w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -637,12 +665,13 @@
   <!-- J. Smart Message / Chat Choice Sheet (SMS, WhatsApp, Telegram + Auto BM/EN Official Message) -->
   <div
     id="chatChoiceModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
     role="dialog"
     aria-modal="true"
+    aria-hidden="true"
     aria-labelledby="chatChoicePhone"
   >
-    <div class="crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
+    <div class="modal-sheet crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
         <h2 id="chatChoicePhone" class="sheet-title text-sm font-semibold leading-tight">
           +60 10 565 1694
@@ -650,7 +679,7 @@
         <button
           id="chatChoiceClose"
           type="button"
-          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
           <span id="chatChoiceCloseLabel">Tutup</span>
         </button>
@@ -660,7 +689,7 @@
         <a
           id="smsChatAction"
           href="sms:+60105651694"
-          class="crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -675,7 +704,7 @@
           href="https://wa.me/60105651694"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-linktree w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-linktree w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -690,7 +719,7 @@
           href="https://t.me/+60105651694"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-telegram w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-telegram w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -718,12 +747,13 @@
   <!-- K. Smart Email Choice Sheet (E-mel, Gmail, Outlook) -->
   <div
     id="emailChoiceModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
     role="dialog"
     aria-modal="true"
+    aria-hidden="true"
     aria-labelledby="emailChoiceAddress"
   >
-    <div class="crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
+    <div class="modal-sheet crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
         <h2 id="emailChoiceAddress" class="sheet-title text-xs sm:text-[13px] font-semibold leading-tight truncate min-w-0">
           adibzakwanalqayyum@uitm.edu.my
@@ -731,7 +761,7 @@
         <button
           id="emailChoiceClose"
           type="button"
-          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
           <span id="emailChoiceCloseLabel">Tutup</span>
         </button>
@@ -741,7 +771,7 @@
         <a
           id="mailAppAction"
           href="mailto:adibzakwanalqayyum@uitm.edu.my"
-          class="crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -756,7 +786,7 @@
           href="https://mail.google.com/mail/?view=cm&fs=1&to=adibzakwanalqayyum@uitm.edu.my"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-gmail w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-gmail w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -771,7 +801,7 @@
           href="https://outlook.office.com/mail/deeplink/compose?to=adibzakwanalqayyum@uitm.edu.my"
           target="_blank"
           rel="noopener noreferrer"
-          class="crystal-btn crystal-outlook w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
+          class="tactile-btn crystal-btn crystal-outlook w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center"
         >
           <span class="sheet-action-inner">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -787,12 +817,13 @@
   <!-- L. Official Profile & Biodata Quick-Copy Sheet (Auto-Synced with Card BM / EN) -->
   <div
     id="officialBioModal"
-    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
     role="dialog"
     aria-modal="true"
+    aria-hidden="true"
     aria-labelledby="officialBioTitle"
   >
-    <div class="crystal-dock bio-sheet-panel p-4 rounded-[5px] flex flex-col gap-3">
+    <div class="modal-sheet crystal-dock bio-sheet-panel p-4 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
         <h2 id="officialBioTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
           Profil Rasmi
@@ -800,7 +831,7 @@
         <button
           id="officialBioClose"
           type="button"
-          class="crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
           <span id="officialBioCloseLabel">Tutup</span>
         </button>
@@ -843,7 +874,7 @@
           <button
             id="copyAffiliationBtn"
             type="button"
-            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            class="tactile-btn crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -854,7 +885,7 @@
           <button
             id="copyOfficialBioBtn"
             type="button"
-            class="crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            class="tactile-btn crystal-btn crystal-clear w-full h-9 px-2.5 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -866,12 +897,94 @@
         <button
           id="copyBothBioBtn"
           type="button"
-          class="crystal-btn crystal-navy-active w-full h-9 px-3 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          class="tactile-btn crystal-btn crystal-navy-active w-full h-9 px-3 rounded-[3px] active:scale-[0.98] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
           </svg>
           <span id="copyBothBioLabel">Salin Kedua-duanya</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- M. Native Share & Offline QR Modal -->
+  <div
+    id="shareQrModal"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sheet-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="shareQrModalTitle"
+  >
+    <div class="modal-sheet crystal-dock w-full max-w-[360px] p-4 rounded-[5px] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
+        <h2 id="shareQrModalTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
+          <span class="btn-stack-left">
+            <span data-lang="bm" class="btn-layer">Kongsi Kad</span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share Card</span>
+          </span>
+        </h2>
+        <button
+          id="shareQrClose"
+          type="button"
+          class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
+        >
+          <span id="shareQrCloseLabel" class="btn-stack">
+            <span data-lang="bm" class="btn-layer">Tutup</span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Close</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-2.5">
+        <div
+          id="offlineQrBox"
+          data-qr-url="https://adibzakwanalqayyum.github.io/card/"
+          role="img"
+          aria-label="Kod QR Kad Nama Digital UiTM — https://adibzakwanalqayyum.github.io/card/"
+          class="w-[204px] h-[204px] p-2.5 bg-white rounded-[4px] border border-slate-300/80 shadow-inner flex items-center justify-center"
+        ></div>
+
+        <p id="shareQrUrlText" class="sheet-url-pill w-full px-2.5 py-1.5 rounded-[3px] font-mono text-[11px] text-center truncate select-auto">
+          https://adibzakwanalqayyum.github.io/card/
+        </p>
+
+        <p id="shareQrHint" class="sheet-muted text-[11px] text-center leading-snug">
+          <span class="btn-stack">
+            <span data-lang="bm" class="btn-layer-wrap text-center">Imbas kod QR ini secara luar talian atau salin pautan kad di bawah.</span>
+            <span data-lang="en" class="btn-layer-wrap text-center is-ghost" aria-hidden="true">Scan this QR code offline or copy the card link below.</span>
+          </span>
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button
+          id="copyShareLinkBtn"
+          type="button"
+          class="tactile-btn crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copyShareLinkLabel" class="btn-stack">
+            <span data-lang="bm" class="btn-layer">Salin Pautan</span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Copy Link</span>
+          </span>
+        </button>
+
+        <button
+          id="nativeShareActionBtn"
+          type="button"
+          class="tactile-btn crystal-btn crystal-clear w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span id="nativeShareActionLabel" class="btn-stack">
+            <span data-lang="bm" class="btn-layer">Kongsi Melalui Aplikasi</span>
+            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share via App</span>
+          </span>
         </button>
       </div>
     </div>
