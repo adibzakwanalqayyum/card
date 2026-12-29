@@ -37,7 +37,7 @@
   <link id="androidIcon512" rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#20346A" />
+  <meta name="theme-color" id="themeColorMeta" content="#F7F5F0" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -559,8 +559,8 @@
 
       <p id="officeHoursFootnote" class="text-[10.5px] text-center text-slate-500 dark:text-slate-300 leading-snug px-2">
         <span class="btn-stack">
-          <span data-lang="bm" class="btn-layer-wrap text-center">* Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
-          <span data-lang="en" class="btn-layer-wrap text-center is-ghost" aria-hidden="true">* Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
+          <span data-lang="bm" class="btn-layer-wrap text-center"><span class="availability-asterisk">*</span> Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
+          <span data-lang="en" class="btn-layer-wrap text-center is-ghost" aria-hidden="true"><span class="availability-asterisk">*</span> Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
         </span>
       </p>
     </footer>
@@ -936,8 +936,8 @@
 
       <p id="officialBioOfficeHoursNote" class="sheet-muted text-[10.5px] leading-snug pt-2 border-t sheet-divider">
         <span class="btn-stack-left">
-          <span data-lang="bm" class="btn-layer-wrap">* Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
-          <span data-lang="en" class="btn-layer-wrap is-ghost" aria-hidden="true">* Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
+          <span data-lang="bm" class="btn-layer-wrap"><span class="availability-asterisk">*</span> Waktu pejabat (Isnin–Jumaat, 08:00–17:00 MY GMT+8) adalah anggaran dan tidak termasuk cuti umum atau cuti rehat.</span>
+          <span data-lang="en" class="btn-layer-wrap is-ghost" aria-hidden="true"><span class="availability-asterisk">*</span> Office hours (Mon–Fri, 08:00–17:00 MY GMT+8) are indicative and exclude public holidays or leave.</span>
         </span>
       </p>
     </div>
