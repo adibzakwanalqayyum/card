@@ -6,7 +6,10 @@
   const cardInner = document.getElementById('cardInner');
   const cardShadow = document.getElementById('cardShadow');
   const cardContactShadow = document.getElementById('cardContactShadow');
+  const availabilityBar = document.getElementById('availabilityBar');
   const cardHeader = document.getElementById('cardHeader');
+  const copyrightBar = document.getElementById('copyrightBar');
+  const copyrightNotice = document.getElementById('copyrightNotice');
   const controlsBar = document.getElementById('controlsBar');
   const actionsNav = document.getElementById('actionsNav');
   const officialBioBar = document.getElementById('officialBioBar');
@@ -140,11 +143,18 @@
   const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
   const nativeShareActionBtn = document.getElementById('nativeShareActionBtn');
 
+  // N. Persistent Copyright Protection Modal Elements
+  const copyrightModal = document.getElementById('copyrightModal');
+  const copyrightModalText = document.getElementById('copyrightModalText');
+  const copyrightAcknowledgeBtn = document.getElementById('copyrightAcknowledgeBtn');
+
   const CARD_HALF_Z = 1;
   const CENTER_RADIUS = 0.34;
   const CORNER_RADIUS = 0.60;
   const BUTTON_POLISH_MS = 115;
   const BUTTON_POLISH_LONG_MS = 220;
+  const COPYRIGHT_LONG_PRESS_MS = 450;
+  const COPYRIGHT_MOVE_TOLERANCE_PX = 10;
 
   const state = {
     view: 'bm',
@@ -163,7 +173,8 @@
     probesFinished: 0,
     pendingResize: false,
     landscapeRatio: 1064 / 638,
-    qrRenderedUrl: ''
+    qrRenderedUrl: '',
+    lastCopyrightDateKey: ''
   };
 
   const phys = {
@@ -269,19 +280,17 @@
   }, { passive: false });
 
   if (cardStage) {
-    cardStage.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-    });
     cardStage.addEventListener('dragstart', (e) => {
       e.preventDefault();
     });
   }
 
   document.addEventListener('selectstart', (e) => {
-    const tag = e.target && e.target.tagName;
-    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-      e.preventDefault();
-    }
+    const target = e.target;
+    const tag = target && target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (target && typeof target.closest === 'function' && target.closest('.allow-context')) return;
+    e.preventDefault();
   });
 
   // =========================================================================
@@ -461,13 +470,27 @@
   }
 
   // =========================================================================
-  // LIVE MALAYSIA TIME (MY GMT+8, 24H HH:MM:SS) AVAILABILITY INDICATOR
+  // LIVE MALAYSIA TIME (MY GMT+8, 24H HH:MM:SS) & DAILY COPYRIGHT DATE ENGINE
   // =========================================================================
+  const EN_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const BM_MONTHS_SHORT = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+  const EN_MONTHS_FULL = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const BM_MONTHS_FULL = [
+    'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+    'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+  ];
+
   let mytFormatter = null;
   try {
     if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
       mytFormatter = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
         weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
@@ -479,6 +502,9 @@
     try {
       mytFormatter = new Intl.DateTimeFormat('en-US', {
         timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
         weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
@@ -494,24 +520,30 @@
     availabilityText.style.fontVariantNumeric = 'tabular-nums';
   }
 
-  function getMalaysiaTimeParts() {
+  function getMalaysiaDateTimeParts() {
     const now = new Date();
     if (mytFormatter && typeof mytFormatter.formatToParts === 'function') {
       try {
         const parts = mytFormatter.formatToParts(now);
+        let year = 0;
+        let month = 0;
+        let day = 0;
         let weekday = '';
         let hour = 0;
         let minute = 0;
         let second = 0;
         for (let i = 0; i < parts.length; i++) {
           const p = parts[i];
-          if (p.type === 'weekday') weekday = p.value;
+          if (p.type === 'year') year = parseInt(p.value, 10);
+          else if (p.type === 'month') month = parseInt(p.value, 10);
+          else if (p.type === 'day') day = parseInt(p.value, 10);
+          else if (p.type === 'weekday') weekday = p.value;
           else if (p.type === 'hour') hour = parseInt(p.value, 10) % 24;
           else if (p.type === 'minute') minute = parseInt(p.value, 10) % 60;
           else if (p.type === 'second') second = parseInt(p.value, 10) % 60;
         }
-        if (weekday) {
-          return { weekday, hour, minute, second };
+        if (weekday && year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          return { year, month, day, weekday, hour, minute, second };
         }
       } catch (_) {}
     }
@@ -521,11 +553,56 @@
     const myt = new Date(utcMs + 8 * 3600000);
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     return {
+      year: myt.getFullYear(),
+      month: myt.getMonth() + 1,
+      day: myt.getDate(),
       weekday: days[myt.getDay()],
       hour: myt.getHours(),
       minute: myt.getMinutes(),
       second: myt.getSeconds()
     };
+  }
+
+  function updateCopyrightDates(force, precomputedParts) {
+    const parts = precomputedParts || getMalaysiaDateTimeParts();
+    const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+    if (!force && state.lastCopyrightDateKey === dateKey) return;
+    state.lastCopyrightDateKey = dateKey;
+
+    const dd = String(parts.day).padStart(2, '0');
+    const mIdx = clamp(parts.month - 1, 0, 11);
+    const yyyy = String(parts.year);
+
+    const shortDateEN = `${dd} ${EN_MONTHS_SHORT[mIdx]} ${yyyy}`;
+    const shortDateBM = `${dd} ${BM_MONTHS_SHORT[mIdx]} ${yyyy}`;
+    const fullDateEN = `${dd} ${EN_MONTHS_FULL[mIdx]} ${yyyy}`;
+    const fullDateBM = `${dd} ${BM_MONTHS_FULL[mIdx]} ${yyyy}`;
+
+    const shortNoticeEN = `© 26 Dec 2026 – ${shortDateEN} Adib Zakwan Al-Qayyum. All rights reserved.`;
+    const shortNoticeBM = `© 26 Dis 2026 – ${shortDateBM} Adib Zakwan Al-Qayyum. Hak cipta terpelihara.`;
+
+    const fullModalEN = `© Designed, developed, and all rights reserved by Adib Zakwan Al-Qayyum bin Shahbuddin, 26 December 2026 – ${fullDateEN}.`;
+    const fullModalBM = `© Direka, dibangunkan, dan hak cipta terpelihara oleh Adib Zakwan Al-Qayyum bin Shahbuddin, 26 Disember 2026 – ${fullDateBM}.`;
+
+    if (copyrightNotice) {
+      const bmShortSpan = copyrightNotice.querySelector('[data-lang="bm"]');
+      const enShortSpan = copyrightNotice.querySelector('[data-lang="en"]');
+      if (bmShortSpan) bmShortSpan.textContent = shortNoticeBM;
+      if (enShortSpan) enShortSpan.textContent = shortNoticeEN;
+      if (!bmShortSpan && !enShortSpan) {
+        copyrightNotice.textContent = state.lang === 'en' ? shortNoticeEN : shortNoticeBM;
+      }
+    }
+
+    if (copyrightModalText) {
+      const bmFullSpan = copyrightModalText.querySelector('[data-lang="bm"]');
+      const enFullSpan = copyrightModalText.querySelector('[data-lang="en"]');
+      if (bmFullSpan) bmFullSpan.textContent = fullModalBM;
+      if (enFullSpan) enFullSpan.textContent = fullModalEN;
+      if (!bmFullSpan && !enFullSpan) {
+        copyrightModalText.textContent = state.lang === 'en' ? fullModalEN : fullModalBM;
+      }
+    }
   }
 
   function scheduleNextAvailabilityTick() {
@@ -539,9 +616,15 @@
   }
 
   function updateAvailabilityStatus() {
-    if (!availabilityPill || !availabilityText) return;
+    const parts = getMalaysiaDateTimeParts();
+    updateCopyrightDates(false, parts);
 
-    const { weekday, hour, minute, second } = getMalaysiaTimeParts();
+    if (!availabilityPill || !availabilityText) {
+      scheduleNextAvailabilityTick();
+      return;
+    }
+
+    const { weekday, hour, minute, second } = parts;
     const isWeekday = weekday === 'Mon' || weekday === 'Tue' || weekday === 'Wed' || weekday === 'Thu' || weekday === 'Fri';
     const isOfficeHours = isWeekday && hour >= 8 && hour < 17;
     const isEnglish = state.lang === 'en';
@@ -583,6 +666,142 @@
 
     scheduleNextAvailabilityTick();
   }
+
+  // =========================================================================
+  // PERSISTENT COPYRIGHT PROTECTION MODAL (GLOBAL RIGHT-CLICK + LONG-PRESS)
+  // =========================================================================
+  let suppressNextProtectedClick = false;
+  let suppressClickResetTimer = null;
+
+  function isCopyrightExemptTarget(target) {
+    if (!target || target.nodeType !== 1) return false;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return true;
+    if (typeof target.closest === 'function') {
+      if (target.closest('.allow-context, input, textarea, #saveCardModalImg, #copyAffiliationBtn, #copyOfficialBioBtn, #copyBothBioBtn, #copyShareLinkBtn')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openCopyrightModal() {
+    if (!copyrightModal) return;
+    updateCopyrightDates(true);
+    if (copyrightAcknowledgeBtn) {
+      const isEN = state.lang === 'en';
+      copyrightAcknowledgeBtn.classList.toggle('crystal-purple-active', isEN);
+      copyrightAcknowledgeBtn.classList.toggle('crystal-navy-active', !isEN);
+    }
+    openModalBackdrop(copyrightModal);
+  }
+
+  function closeCopyrightModal() {
+    closeModalBackdrop(copyrightModal);
+  }
+
+  if (copyrightNotice) {
+    copyrightNotice.addEventListener('click', () => {
+      openCopyrightModal();
+    });
+  }
+
+  if (copyrightAcknowledgeBtn) {
+    copyrightAcknowledgeBtn.addEventListener('click', () => {
+      runWithButtonPolish(copyrightAcknowledgeBtn, closeCopyrightModal, BUTTON_POLISH_MS);
+    });
+  }
+
+  // Global right-click (contextmenu) protection across the entire document (including scan mode)
+  document.addEventListener('contextmenu', (e) => {
+    if (isCopyrightExemptTarget(e.target)) return;
+    e.preventDefault();
+    if (!isModalOpen(copyrightModal)) {
+      triggerHaptic(10);
+      openCopyrightModal();
+    }
+  }, true);
+
+  // Global touch long-press (>450ms without moving >10px) protection outside exempt elements
+  const longPressGuard = {
+    timer: null,
+    active: false,
+    startX: 0,
+    startY: 0
+  };
+
+  function cancelCopyrightLongPress() {
+    if (longPressGuard.timer) {
+      clearTimeout(longPressGuard.timer);
+      longPressGuard.timer = null;
+    }
+    longPressGuard.active = false;
+  }
+
+  function abortActiveCardDragCleanly() {
+    if (!drag.active) return;
+    drag.active = false;
+    drag.pointerId = null;
+    phys.targetPressRx = 0;
+    phys.targetPressRy = 0;
+    phys.mode = 'rebound';
+    phys.targetDeg = 0;
+    phys.targetOffDeg = 0;
+    phys.targetLiftZ = 0;
+    phys.targetPressScale = 1;
+    startPhysicsLoop();
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    cancelCopyrightLongPress();
+    if (!e.touches || e.touches.length !== 1) return;
+    if (isModalOpen(copyrightModal)) return;
+    if (isCopyrightExemptTarget(e.target)) return;
+
+    const touch = e.touches[0];
+    longPressGuard.active = true;
+    longPressGuard.startX = touch.clientX;
+    longPressGuard.startY = touch.clientY;
+    longPressGuard.timer = setTimeout(() => {
+      if (!longPressGuard.active) return;
+      longPressGuard.active = false;
+      longPressGuard.timer = null;
+
+      abortActiveCardDragCleanly();
+      suppressNextProtectedClick = true;
+      if (suppressClickResetTimer) clearTimeout(suppressClickResetTimer);
+      suppressClickResetTimer = setTimeout(() => {
+        suppressNextProtectedClick = false;
+      }, 450);
+
+      triggerHaptic(10);
+      openCopyrightModal();
+    }, COPYRIGHT_LONG_PRESS_MS);
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!longPressGuard.active) return;
+    if (!e.touches || e.touches.length !== 1) {
+      cancelCopyrightLongPress();
+      return;
+    }
+    const touch = e.touches[0];
+    const moved = Math.hypot(touch.clientX - longPressGuard.startX, touch.clientY - longPressGuard.startY);
+    if (moved > COPYRIGHT_MOVE_TOLERANCE_PX) {
+      cancelCopyrightLongPress();
+    }
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchend', cancelCopyrightLongPress, { passive: true, capture: true });
+  document.addEventListener('touchcancel', cancelCopyrightLongPress, { passive: true, capture: true });
+
+  document.addEventListener('click', (e) => {
+    if (!suppressNextProtectedClick) return;
+    if (copyrightModal && copyrightModal.contains(e.target)) return;
+    suppressNextProtectedClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   async function requestScreenWakeLock() {
     if (!state.isScanMode) return;
@@ -817,11 +1036,6 @@
   // =========================================================================
   // 90% RESPONSIVE VIEWPORT AUTO-SCALER + SYNCHRONIZED MANUAL 90-DEG ROTATION
   // =========================================================================
-  function isMobileOrTabletViewport(rawW, rawH) {
-    return Math.min(rawW, rawH) <= 1024 ||
-      (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
-  }
-
   function syncRotateButtons() {
     const rotated = Boolean(state.isScanRotated);
     const isEN = state.lang === 'en';
@@ -832,11 +1046,11 @@
       rotateCardBtn.setAttribute('aria-pressed', String(rotated));
       rotateCardBtn.setAttribute(
         'title',
-        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Pusing 90°')
+        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Putar 90°')
       );
       rotateCardBtn.setAttribute(
         'aria-label',
-        isEN ? (rotated ? 'Reset card rotation' : 'Rotate card 90 degrees') : (rotated ? 'Tetapkan semula putaran kad' : 'Pusingkan kad 90 darjah')
+        isEN ? (rotated ? 'Reset card rotation' : 'Rotate card 90 degrees') : (rotated ? 'Tetapkan semula putaran kad' : 'Putar kad 90 darjah')
       );
     }
 
@@ -846,11 +1060,11 @@
       scanRotateBtn.setAttribute('aria-pressed', String(rotated));
       scanRotateBtn.setAttribute(
         'title',
-        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Pusing 90°')
+        isEN ? (rotated ? 'Reset rotation' : 'Rotate 90°') : (rotated ? 'Tetapkan semula putaran' : 'Putar 90°')
       );
       scanRotateBtn.setAttribute(
         'aria-label',
-        isEN ? (rotated ? 'Reset scan view rotation' : 'Rotate scan view 90 degrees') : (rotated ? 'Tetapkan semula putaran paparan imbasan' : 'Pusingkan paparan imbasan 90 darjah')
+        isEN ? (rotated ? 'Reset scan view rotation' : 'Rotate scan view 90 degrees') : (rotated ? 'Tetapkan semula putaran paparan imbasan' : 'Putar paparan imbasan 90 darjah')
       );
     }
   }
@@ -879,8 +1093,7 @@
     document.documentElement.style.setProperty('--app-vw', `${rawW}px`);
     document.documentElement.style.setProperty('--app-vh', `${rawH}px`);
 
-    const canRotate = isMobileOrTabletViewport(rawW, rawH);
-    const rotateView = Boolean(state.manualRotated && canRotate);
+    const rotateView = Boolean(state.manualRotated);
     state.isScanRotated = rotateView;
     document.body.classList.toggle('scan-rotated', rotateView);
     document.body.classList.toggle('manual-rotated', rotateView);
@@ -894,18 +1107,19 @@
     const isShortLandscape = vw > vh && vh < 540;
 
     const controlsReserve = isShortLandscape ? 46 : 56;
-    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 54 : (vw < 440 ? 84 : 70));
-    const navReserve = state.isScanMode ? 0 : (rotateView ? 98 : (isShortLandscape ? 0 : 148));
+    const headerReserve = state.isScanMode ? 0 : (isShortLandscape ? 66 : (vw < 440 ? 96 : 82));
+    const copyrightReserve = state.isScanMode ? 0 : 20;
+    const navReserve = state.isScanMode ? 0 : (rotateView ? 104 : (isShortLandscape ? 0 : 156));
     const verticalFlipClearance = state.isScanMode ? 10 : 14;
 
     const scanAvailH = Math.max(135, maxH90 - controlsReserve - verticalFlipClearance);
     const scanWidth = Math.max(220, Math.min(1040, maxW90, Math.floor(scanAvailH * lRatio)));
 
     const normalAvailH = rotateView
-      ? Math.max(120, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance)
+      ? Math.max(120, maxH90 - headerReserve - copyrightReserve - controlsReserve - navReserve - verticalFlipClearance)
       : (isShortLandscape
-        ? Math.max(135, maxH90 - headerReserve - controlsReserve - verticalFlipClearance)
-        : Math.max(165, maxH90 - headerReserve - controlsReserve - navReserve - verticalFlipClearance));
+        ? Math.max(135, maxH90 - headerReserve - copyrightReserve - controlsReserve - verticalFlipClearance)
+        : Math.max(165, maxH90 - headerReserve - copyrightReserve - controlsReserve - navReserve - verticalFlipClearance));
     const desktopCap = vw < 640 ? maxW90 : 820;
     const normalWidth = Math.max(220, Math.min(desktopCap, maxW90, Math.floor(normalAvailH * lRatio)));
 
@@ -1021,6 +1235,7 @@
 
     scheduleDocumentMetaSync(isEnglish);
     updateAvailabilityStatus();
+    updateCopyrightDates(false);
     syncRotateButtons();
 
     if (statusPill) {
@@ -1091,6 +1306,11 @@
     if (copyShareLinkBtn) {
       copyShareLinkBtn.classList.toggle('crystal-purple-active', isEnglish);
       copyShareLinkBtn.classList.toggle('crystal-navy-active', !isEnglish);
+    }
+
+    if (copyrightAcknowledgeBtn) {
+      copyrightAcknowledgeBtn.classList.toggle('crystal-purple-active', isEnglish);
+      copyrightAcknowledgeBtn.classList.toggle('crystal-navy-active', !isEnglish);
     }
 
     if (callBtn) {
@@ -1249,8 +1469,8 @@
       }
     }
 
-    // Smoothly taper live tilt to zero right at the 90-degree midpoint so CSS backface culling
-    // and the JS 90-degree face swap stay perfectly aligned (zero blank mid-flip flash on desktop)
+    // Taper live tilt cleanly at the 90-degree midpoint so CSS backface culling
+    // and JS 90-degree face swap stay aligned with zero blank mid-flip flash
     const flipAttenuation = (phys.mode === 'flip' || drag.active)
       ? (cosRad * cosRad)
       : 1;
@@ -1271,7 +1491,7 @@
     const totalZ = phys.liftZ + entranceLiftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * flipAttenuation;
     const scale = phys.pressScale * entranceScale;
 
-    // Cleanly toggle active vs inactive card faces at the exact 90-degree midpoint
+    // Toggle active vs inactive card faces cleanly at the 90-degree midpoint
     const showFront = Math.abs(phys.primaryDeg) < 90;
 
     if (showFront !== lastShowFront) {
@@ -1730,6 +1950,7 @@
     cardStage.addEventListener('pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       if (e.isPrimary === false) return;
+      if (isModalOpen(copyrightModal)) return;
       cancelArrivalGlint();
       requestGyroPermissionOnce();
       if (state.isScanMode && !wakeLockSentinel) requestScreenWakeLock();
@@ -1788,6 +2009,7 @@
 
       if (!drag.lockedAxis) {
         if (Math.abs(local.x) < 8 && Math.abs(local.y) < 8) return;
+        cancelCopyrightLongPress();
         if (Math.abs(local.x) >= Math.abs(local.y)) {
           drag.lockedAxis = 'Y';
           drag.originDelta = local.x;
@@ -1961,6 +2183,7 @@
     }, { passive: false });
 
     cardStage.addEventListener('keydown', (e) => {
+      if (isModalOpen(copyrightModal)) return;
       const keyMap = { ArrowRight: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up' };
       if (keyMap[e.key]) {
         e.preventDefault();
@@ -2304,7 +2527,9 @@
     if (controlsBar) controlsBar.classList.toggle('scan-mode', state.isScanMode);
     document.body.classList.toggle('scan-bg', state.isScanMode);
 
+    if (availabilityBar) availabilityBar.classList.toggle('hidden', state.isScanMode);
     if (cardHeader) cardHeader.classList.toggle('hidden', state.isScanMode);
+    if (copyrightBar) copyrightBar.classList.toggle('hidden', state.isScanMode);
     if (actionsNav) actionsNav.classList.toggle('hidden', state.isScanMode);
     if (officialBioBar) officialBioBar.classList.toggle('hidden', state.isScanMode);
     if (shareCardBtn) shareCardBtn.classList.toggle('hidden', state.isScanMode);
@@ -2341,7 +2566,7 @@
   }
 
   // =========================================================================
-  // SAVE CONTACT (.VCF) & EXTERNAL LINK HELPERS (220MS .tactile-btn-long)
+  // SAVE CONTACT (.VCF) & STAY-ON-CARD EXTERNAL LINKS (220MS .tactile-btn-long)
   // =========================================================================
   let saveGlowTimer = null;
 
@@ -2415,30 +2640,6 @@
     }
   }
 
-  function openExternalUrlSafely(targetUrl, fallbackCopyValue, labelBM, labelEN) {
-    if (isIOSStandaloneApp() && targetUrl.startsWith('https://')) {
-      window.location.href = targetUrl.replace(/^https:\/\//i, 'x-safari-https://');
-      return;
-    }
-
-    let isInIframe = false;
-    try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
-
-    const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      if (isInIframe) {
-        copyTextToClipboard(fallbackCopyValue || targetUrl);
-        showToast(
-          state.lang === 'en'
-            ? `${labelEN} copied (Preview blocks external tabs — works live on GitHub)`
-            : `${labelBM} disalin (Pratonton menyekat tab luar — berfungsi di GitHub)`
-        );
-      } else {
-        window.location.assign(targetUrl);
-      }
-    }
-  }
-
   function handleIframeExternalClick(e, targetUrl, fallbackCopyValue, labelBM, labelEN, afterCloseFn) {
     let isInIframe = false;
     try { isInIframe = window.self !== window.top; } catch (_) { isInIframe = true; }
@@ -2459,19 +2660,33 @@
     }
   }
 
+  // External .tactile-btn-long links (CV/Resume & Linktree): keep card tab open,
+  // complete full 220ms press-and-rebound polish, then open strictly in a new tab
   function bindExternalLongLink(el, labelBM, labelEN) {
     if (!el) return;
     const originalHref = el.getAttribute('href');
     if (!originalHref) return;
 
-    applyExternalHref(el, originalHref);
+    el.setAttribute('href', originalHref);
+    el.setAttribute('target', '_blank');
+    el.setAttribute('rel', 'noopener noreferrer');
 
     el.addEventListener('click', (e) => {
       if (e.defaultPrevented) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
       e.preventDefault();
+      e.stopPropagation();
+
       runWithButtonPolish(el, () => {
-        openExternalUrlSafely(originalHref, originalHref, `Pautan ${labelBM}`, `${labelEN} link`);
+        const win = window.open(originalHref, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          copyTextToClipboard(originalHref);
+          showToast(
+            state.lang === 'en'
+              ? `${labelEN} link copied`
+              : `Pautan ${labelBM} telah disalin`
+          );
+        }
       }, BUTTON_POLISH_LONG_MS);
     });
   }
@@ -3392,6 +3607,9 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    // Keep #copyrightModal strictly persistent until #copyrightAcknowledgeBtn is clicked
+    if (isModalOpen(copyrightModal)) return;
+
     let closedAnyModal = false;
     if (isModalOpen(saveCardModal)) { closeSaveCardModal(); closedAnyModal = true; }
     if (isModalOpen(contactChoiceModal)) { closeContactChoiceModal(); closedAnyModal = true; }
@@ -3555,7 +3773,7 @@
   bindQuickCopy(linktreeBtn, 'https://linktr.ee/adibzakwanalqayyum', 'Pautan Linktree telah disalin', 'Linktree link copied');
   bindQuickCopy(cvBtn, 'https://expert.uitm.edu.my/expert/adibzakwanalqayyum/cv-full', 'Pautan CV/Resume telah disalin', 'CV/Resume link copied');
 
-  // Bind 220ms tactile-btn-long external links (CV/Resume & Linktree)
+  // Bind 220ms tactile-btn-long external links (CV/Resume & Linktree — stay on card tab)
   bindExternalLongLink(linktreeBtn, 'Linktree', 'Linktree');
   bindExternalLongLink(cvBtn, 'CV/Resume', 'CV/Resume');
 
@@ -3914,7 +4132,9 @@
         if (cardStage) cardStage.classList.add('scan-mode');
         if (controlsBar) controlsBar.classList.add('scan-mode');
         document.body.classList.add('scan-bg');
+        if (availabilityBar) availabilityBar.classList.add('hidden');
         if (cardHeader) cardHeader.classList.add('hidden');
+        if (copyrightBar) copyrightBar.classList.add('hidden');
         if (actionsNav) actionsNav.classList.add('hidden');
         if (officialBioBar) officialBioBar.classList.add('hidden');
         if (shareCardBtn) shareCardBtn.classList.add('hidden');
@@ -3965,6 +4185,7 @@
     drag.pointerId = null;
     if (saveContactBtn) saveContactBtn.classList.remove('is-glowing');
     resetGimbalBaseline();
+    updateCopyrightDates(true);
     updateLabelsAndStyles();
     scheduleScaleUpdate(true);
   }, { passive: true });
@@ -3973,6 +4194,7 @@
     setupPaperGrainTexture();
     setupSquareAppIcons();
     applyInitialUrlParams();
+    updateCopyrightDates(true);
     syncFaceTransforms(true);
     startLayOnTableEntrance();
     applyCardTransform();
