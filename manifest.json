@@ -1,4 +1,5 @@
 {
+  "id": "/card/",
   "name": "Kad Nama Digital UiTM — Adib Zakwan Al-Qayyum",
   "short_name": "Kad UiTM",
   "description": "Pensyarah / Lecturer · Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM)",
@@ -7,19 +8,25 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7F5F0",
-  "theme_color": "#20346A",
+  "theme_color": "#F7F5F0",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
