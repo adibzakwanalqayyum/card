@@ -1859,11 +1859,29 @@ body.scan-bg #copyrightNotice {
 body.scan-bg #controlsBar {
   margin-top: 1.5rem !important;
 }
-/* === Raise #availabilityPill Higher Above #cardHeader === */
+/* === UNIFY MOBILE & DESKTOP HEADER PROPORTIONS === */
 #availabilityPill {
-  margin-bottom: 1.35rem !important;
+  margin-bottom: 0.85rem !important;
 }
 
 div:has(> #availabilityPill) {
-  margin-bottom: 1.35rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+/* Keep #cardHeader spacing identical across mobile & desktop */
+#cardHeader {
+  margin-bottom: 0.65rem !important;
+}
+
+/* Prevent swipe hint from wrapping onto 2 tall lines on mobile */
+@media (max-width: 639.98px) {
+  #cardHeader {
+    gap: 0.45rem !important;
+    align-items: center !important;
+  }
+  #cardHeader p,
+  #cardHeader span:not(.btn-layer):not(.is-ghost) {
+    font-size: clamp(9px, 2.4vw, 11px) !important;
+    line-height: 1.25 !important;
+  }
 }
