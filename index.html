@@ -528,10 +528,12 @@
 
     .card-shadow {
       position: absolute;
-      inset: 3% 2.2% -4% 2.2%;
-      border-radius: var(--card-radius);
-      background: rgba(15, 23, 42, 0.28);
-      filter: blur(20px);
+      inset: 5% 4.5% 0% 4.5%;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.24);
+      box-shadow:
+        0 0 28px 14px rgba(15, 23, 42, 0.24),
+        0 0 52px 22px rgba(15, 23, 42, 0.14);
       transform: translate3d(0, 9.5px, 0) scale(0.955);
       opacity: 0.23;
       pointer-events: none;
@@ -541,10 +543,10 @@
 
     .card-contact-shadow {
       position: absolute;
-      inset: 0.45% 0.35% -0.85% 0.35%;
+      inset: 0.7% 0.6% -0.4% 0.6%;
       border-radius: var(--card-radius);
-      background: rgba(15, 23, 42, 0.34);
-      filter: blur(3.5px);
+      background: rgba(15, 23, 42, 0.28);
+      box-shadow: 0 0 8px 2px rgba(15, 23, 42, 0.30);
       transform: translate3d(0, 2.2px, 0) scale(0.994);
       opacity: 0.44;
       pointer-events: none;
@@ -552,8 +554,16 @@
       z-index: 0;
     }
 
-    body.scan-bg .card-shadow { background: rgba(2, 6, 23, 0.72); filter: blur(24px); }
-    body.scan-bg .card-contact-shadow { background: rgba(2, 6, 23, 0.84); filter: blur(4px); }
+    body.scan-bg .card-shadow {
+      background: rgba(2, 6, 23, 0.62);
+      box-shadow:
+        0 0 32px 16px rgba(2, 6, 23, 0.62),
+        0 0 60px 24px rgba(2, 6, 23, 0.40);
+    }
+    body.scan-bg .card-contact-shadow {
+      background: rgba(2, 6, 23, 0.78);
+      box-shadow: 0 0 10px 3px rgba(2, 6, 23, 0.72);
+    }
 
     .card-inner {
       width: 100%;
@@ -561,6 +571,7 @@
       position: relative;
       z-index: 1;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       will-change: transform;
     }
 
@@ -571,6 +582,7 @@
       inset: 0;
       pointer-events: none;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
     }
 
     .card-edge {
@@ -621,7 +633,6 @@
       background: #FCFBF9;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      will-change: transform;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -695,7 +706,6 @@
         rgba(255, 255, 255, 0.18) 100%
       );
       opacity: 0;
-      will-change: opacity;
     }
 
     .card-sheen {
@@ -715,7 +725,6 @@
       );
       transform: translate3d(0%, 0%, 0);
       opacity: 0;
-      will-change: transform, opacity;
     }
 
     .card-crystal-rim {
@@ -1443,8 +1452,16 @@
           0 0 0 2px rgba(232, 121, 249, 0.34);
       }
 
-      body:not(.scan-bg) .card-shadow { background: rgba(2, 6, 23, 0.60); }
-      body:not(.scan-bg) .card-contact-shadow { background: rgba(2, 6, 23, 0.78); }
+      body:not(.scan-bg) .card-shadow {
+        background: rgba(2, 6, 23, 0.52);
+        box-shadow:
+          0 0 30px 14px rgba(2, 6, 23, 0.52),
+          0 0 54px 22px rgba(2, 6, 23, 0.34);
+      }
+      body:not(.scan-bg) .card-contact-shadow {
+        background: rgba(2, 6, 23, 0.70);
+        box-shadow: 0 0 9px 2px rgba(2, 6, 23, 0.65);
+      }
 
       .sheet-title { color: #F1F5F9; }
       .sheet-muted { color: #94A3B8; }
@@ -2433,6 +2450,12 @@
         offDeg: 0,
         offVel: 0,
         targetOffDeg: 0,
+        pressRx: 0,
+        pressRxVel: 0,
+        targetPressRx: 0,
+        pressRy: 0,
+        pressRyVel: 0,
+        targetPressRy: 0,
         liftZ: 0,
         liftVel: 0,
         targetLiftZ: 0,
@@ -2458,7 +2481,11 @@
         originDelta: 0,
         samples: [],
         normX: 0,
-        normY: 0
+        normY: 0,
+        interruptedFlip: false,
+        savedTargetDeg: 0,
+        savedAxis: 'Y',
+        baseDeg: 0
       };
 
       const tilt = {
@@ -2908,6 +2935,12 @@
         return faceBM;
       }
 
+      function getViewFromFace(faceEl) {
+        if (faceEl === faceEN) return 'en';
+        if (faceEl === facePhoto) return 'photo';
+        return 'bm';
+      }
+
       function getWarmBackFace(frontFaceEl) {
         if (frontFaceEl === faceBM) return faceEN;
         if (frontFaceEl === faceEN) return faceBM;
@@ -2972,6 +3005,7 @@
             : 'Adib Zakwan Al-Qayyum bin Shahbuddin — Kad Nama Digital UiTM';
           if (document.documentElement.lang !== targetLang) document.documentElement.lang = targetLang;
           if (document.title !== targetTitle) document.title = targetTitle;
+          syncThemeColor();
         };
         if (phys.mode === 'flip' || drag.active) {
           metaSyncTimer = setTimeout(applyMeta, 160);
@@ -2985,7 +3019,6 @@
         const isEnglish = state.lang === 'en';
 
         scheduleDocumentMetaSync(isEnglish);
-        syncThemeColor();
 
         if (statusPill) {
           statusPill.classList.toggle('crystal-navy-active', state.view === 'bm');
@@ -3084,7 +3117,34 @@
       // =========================================================================
       // PURE-GPU 3D FACE MOUNTING & TRANSFORM PIPELINE
       // =========================================================================
-      function syncFaceTransforms() {
+      let lastRenderedFront = null;
+      let lastRenderedBack = null;
+      let lastRenderedAxis = null;
+      let lastShowFront = null;
+
+      function resetFaceLighting(faceEl) {
+        const layers = faceLayers.get(faceEl);
+        if (!layers) return;
+        if (layers.spotUvBase) layers.spotUvBase.style.opacity = '0';
+        if (layers.sheen) layers.sheen.style.opacity = '0';
+        if (layers.shade) layers.shade.style.opacity = '0';
+      }
+
+      function syncFaceTransforms(force) {
+        if (phys.backFace === phys.frontFace) {
+          phys.backFace = getWarmBackFace(phys.frontFace);
+        }
+        const needsUpdate = Boolean(force) ||
+          lastRenderedFront !== phys.frontFace ||
+          lastRenderedBack !== phys.backFace ||
+          lastRenderedAxis !== phys.axis;
+
+        if (!needsUpdate) return;
+        lastRenderedFront = phys.frontFace;
+        lastRenderedBack = phys.backFace;
+        lastRenderedAxis = phys.axis;
+        lastShowFront = null;
+
         const backAxisTransform = phys.axis === 'X' ? 'rotateX(180deg)' : 'rotateY(180deg)';
         allFaces.forEach((face) => {
           if (!face) return;
@@ -3099,7 +3159,9 @@
           } else {
             face.style.transform = `translateZ(0px)`;
             face.style.visibility = 'hidden';
+            face.style.opacity = '0';
             face.style.pointerEvents = 'none';
+            resetFaceLighting(face);
           }
         });
       }
@@ -3107,7 +3169,9 @@
       function applyCardTransform() {
         const rad = (phys.primaryDeg * Math.PI) / 180;
         const absRad = Math.abs(rad);
-        const edgeThin = Math.abs(Math.cos(absRad));
+        const cosRad = Math.cos(absRad);
+        const edgeThin = Math.abs(cosRad);
+        const sinRad = Math.sin(absRad);
 
         let entranceLiftZ = 0;
         let entrancePitchX = 0;
@@ -3132,18 +3196,17 @@
         }
 
         const gyroFactor = (phys.mode === 'flip' || drag.active)
-          ? (0.35 + 0.65 * edgeThin * edgeThin)
+          ? (0.35 + 0.65 * cosRad * cosRad)
           : 1;
 
-        const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor + entrancePitchX;
-        const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor;
+        const liveRx = (tilt.curRx + tilt.inertiaRx) * gyroFactor + phys.pressRx + entrancePitchX;
+        const liveRy = (tilt.curRy + tilt.inertiaRy) * gyroFactor + phys.pressRy;
 
         const flipRotY = phys.axis === 'Y' ? phys.primaryDeg : phys.offDeg;
         const flipRotX = phys.axis === 'X' ? phys.primaryDeg : phys.offDeg;
 
-        const flipArch = Math.sin(absRad);
+        const flipClearanceZ = sinRad * sinRad * 24;
         const flipSweep = Math.sin(2 * rad);
-        const flipClearanceZ = flipArch * 26;
 
         const visualTiltX = liveRx + (phys.axis === 'X' ? flipSweep * 12 : phys.offDeg);
         const visualTiltY = liveRy + (phys.axis === 'Y' ? flipSweep * 13 : phys.offDeg);
@@ -3151,6 +3214,28 @@
         const gyroLiftZ = Math.min(8, Math.hypot(liveRx, liveRy) * 0.24);
         const totalZ = phys.liftZ + entranceLiftZ + flipClearanceZ + gyroLiftZ + tilt.inertiaZ * gyroFactor;
         const scale = phys.pressScale * entranceScale;
+
+        // Exact 3D facing normal ensures strictly one face is composited on every frame (zero double-card ghosting)
+        const toRad = Math.PI / 180;
+        const a = liveRy * toRad;
+        const b = liveRx * toRad;
+        const c = flipRotY * toRad;
+        const d = flipRotX * toRad;
+        const v2x = Math.sin(c) * Math.cos(d);
+        const v2y = -Math.sin(d);
+        const v2z = Math.cos(c) * Math.cos(d);
+        const v3z = Math.sin(b) * v2y + Math.cos(b) * v2z;
+        const frontNormalZ = -Math.sin(a) * v2x + Math.cos(a) * v3z;
+        const showFront = frontNormalZ >= 0;
+
+        if (showFront !== lastShowFront) {
+          lastShowFront = showFront;
+          if (phys.frontFace) phys.frontFace.style.opacity = showFront ? '1' : '0';
+          if (phys.backFace && phys.backFace !== phys.frontFace) {
+            phys.backFace.style.opacity = showFront ? '0' : '1';
+          }
+          resetFaceLighting(showFront ? phys.backFace : phys.frontFace);
+        }
 
         cardInner.style.transform =
           `translate3d(0px, 0px, ${totalZ.toFixed(2)}px) ` +
@@ -3194,26 +3279,20 @@
         const spotSweepOpacity = Math.pow(tiltMagnitude, 0.78) * 0.72;
         const shadeOpacity = clamp((1 - edgeThin) * 0.11 + tiltMagnitude * 0.055, 0, 0.16);
 
-        allFaces.forEach((face) => {
-          const layers = faceLayers.get(face);
-          if (!layers) return;
-          if (face !== phys.frontFace && face !== phys.backFace) {
-            if (layers.spotUvBase) layers.spotUvBase.style.opacity = '0';
-            if (layers.sheen) layers.sheen.style.opacity = '0';
-            if (layers.shade) layers.shade.style.opacity = '0';
-            return;
-          }
-          const isBack = face === phys.backFace;
+        const activeFace = showFront ? phys.frontFace : phys.backFace;
+        const activeLayers = faceLayers.get(activeFace);
+        if (activeLayers) {
+          const isBack = !showFront;
           const signedTiltY = (isBack && phys.axis === 'Y') ? -visualTiltY : visualTiltY;
           const signedTiltX = (isBack && phys.axis === 'X') ? -visualTiltX : visualTiltX;
           const spotUvShiftX = clamp(-signedTiltY * 1.05 + signedTiltX * 0.42, -20, 20);
-          if (layers.spotUvBase) layers.spotUvBase.style.opacity = spotBaseOpacity.toFixed(3);
-          if (layers.sheen) {
-            layers.sheen.style.transform = `translate3d(${spotUvShiftX.toFixed(2)}%, 0%, 0)`;
-            layers.sheen.style.opacity = spotSweepOpacity.toFixed(3);
+          if (activeLayers.spotUvBase) activeLayers.spotUvBase.style.opacity = spotBaseOpacity.toFixed(3);
+          if (activeLayers.sheen) {
+            activeLayers.sheen.style.transform = `translate3d(${spotUvShiftX.toFixed(2)}%, 0%, 0)`;
+            activeLayers.sheen.style.opacity = spotSweepOpacity.toFixed(3);
           }
-          if (layers.shade) layers.shade.style.opacity = shadeOpacity.toFixed(3);
-        });
+          if (activeLayers.shade) activeLayers.shade.style.opacity = shadeOpacity.toFixed(3);
+        }
       }
 
       // =========================================================================
@@ -3279,15 +3358,15 @@
 
         if (phys.mode === 'flip' || phys.mode === 'rebound') {
           const stiffness = phys.mode === 'flip'
-            ? (phys.axis === 'X' ? 235 : 195)
-            : 260;
+            ? (phys.axis === 'X' ? 265 : 225)
+            : 280;
           const damping = phys.mode === 'flip'
-            ? (phys.axis === 'X' ? 29.5 : 26.8)
-            : 21.5;
+            ? (phys.axis === 'X' ? 31.0 : 28.5)
+            : 23.0;
 
           const displacement = phys.primaryDeg - phys.targetDeg;
           const springAcc = -stiffness * displacement - damping * phys.primaryVel;
-          const airDrag = -0.00045 * phys.primaryVel * Math.abs(phys.primaryVel);
+          const airDrag = -0.00038 * phys.primaryVel * Math.abs(phys.primaryVel);
           phys.primaryVel += (springAcc + airDrag) * dt;
           phys.primaryDeg += phys.primaryVel * dt;
 
@@ -3296,7 +3375,7 @@
             triggerHaptic(8);
           }
 
-          const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.35 && Math.abs(phys.primaryVel) < 2.2;
+          const closeEnough = Math.abs(phys.primaryDeg - phys.targetDeg) < 0.45 && Math.abs(phys.primaryVel) < 3.5;
           if (closeEnough) {
             if (phys.mode === 'flip' && Math.abs(phys.targetDeg) >= 179) {
               phys.frontFace = phys.backFace;
@@ -3318,11 +3397,21 @@
 
             if (state.pendingResize) updateViewportScale(true);
           }
+        } else if (phys.mode === 'drag' && !drag.lockedAxis && Math.abs(phys.primaryDeg) > 0.05) {
+          phys.primaryDeg *= Math.exp(-10.0 * dt);
         }
 
         const offDisp = phys.offDeg - phys.targetOffDeg;
-        phys.offVel += (-260 * offDisp - 22 * phys.offVel) * dt;
+        phys.offVel += (-280 * offDisp - 24 * phys.offVel) * dt;
         phys.offDeg += phys.offVel * dt;
+
+        const prxDisp = phys.pressRx - phys.targetPressRx;
+        phys.pressRxVel += (-280 * prxDisp - 24 * phys.pressRxVel) * dt;
+        phys.pressRx += phys.pressRxVel * dt;
+
+        const pryDisp = phys.pressRy - phys.targetPressRy;
+        phys.pressRyVel += (-280 * pryDisp - 24 * phys.pressRyVel) * dt;
+        phys.pressRy += phys.pressRyVel * dt;
 
         const liftDisp = phys.liftZ - phys.targetLiftZ;
         phys.liftVel += (-280 * liftDisp - 24 * phys.liftVel) * dt;
@@ -3355,6 +3444,8 @@
           Math.abs(phys.primaryDeg) < 0.05 &&
           Math.abs(phys.offDeg) < 0.05 &&
           Math.abs(phys.offVel) < 0.1 &&
+          Math.abs(phys.pressRx) < 0.03 &&
+          Math.abs(phys.pressRy) < 0.03 &&
           Math.abs(phys.liftZ) < 0.05 &&
           Math.abs(phys.pressScale - 1) < 0.0005 &&
           gyroSettled &&
@@ -3366,6 +3457,8 @@
         if (isSettled) {
           phys.primaryDeg = 0;
           phys.offDeg = 0;
+          phys.pressRx = 0;
+          phys.pressRy = 0;
           phys.liftZ = 0;
           phys.pressScale = 1;
           tilt.curRx = 0;
@@ -3383,16 +3476,23 @@
       }
 
       function promoteBackFaceIfPastHalfway() {
-        if (phys.mode === 'flip' && Math.abs(phys.primaryDeg) > 90 && phys.backFace) {
+        if (Math.abs(phys.primaryDeg) >= 90 && phys.backFace && phys.backFace !== phys.frontFace) {
           phys.frontFace = phys.backFace;
           phys.backFace = getWarmBackFace(phys.frontFace);
           phys.primaryDeg = phys.primaryDeg > 0 ? (phys.primaryDeg - 180) : (phys.primaryDeg + 180);
+          phys.primaryVel *= 0.35;
+          phys.halfwayHapticFired = false;
           syncFaceTransforms(true);
+          return true;
         }
+        return false;
       }
 
       function switchPrimaryAxis(newAxis) {
-        if (phys.axis === newAxis) return;
+        if (phys.axis === newAxis) {
+          syncFaceTransforms(false);
+          return;
+        }
         const oldPrimary = phys.primaryDeg;
         const oldPrimaryVel = phys.primaryVel;
         phys.axis = newAxis;
@@ -3400,17 +3500,35 @@
         phys.primaryVel = phys.offVel;
         phys.offDeg = oldPrimary;
         phys.offVel = oldPrimaryVel;
-        syncFaceTransforms(false);
+        syncFaceTransforms(true);
       }
 
       function triggerFlipToView(targetView, dirKey, injectedAngularVel = 0, fromDragRelease = false) {
         if (!fromDragRelease) promoteBackFaceIfPastHalfway();
 
-        const { axis, sign } = getAxisAndSign(dirKey);
-        switchPrimaryAxis(axis);
-
         const nextFace = getFaceElement(targetView);
         if (!nextFace) return;
+
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
+
+        // If user reversed back to the face still facing them before crossing 90°, smoothly catch & lay it flat
+        if (nextFace === phys.frontFace) {
+          if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
+          state.view = targetView;
+          phys.mode = 'rebound';
+          phys.targetDeg = 0;
+          phys.targetOffDeg = 0;
+          phys.targetLiftZ = 0;
+          phys.targetPressScale = 1;
+          phys.halfwayHapticFired = false;
+          updateLabelsAndStyles();
+          startPhysicsLoop();
+          return;
+        }
+
+        const { axis, sign } = getAxisAndSign(dirKey);
+        switchPrimaryAxis(axis);
 
         if (prefersReducedMotion()) {
           if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
@@ -3425,6 +3543,8 @@
           phys.offDeg = 0;
           phys.offVel = 0;
           phys.targetOffDeg = 0;
+          phys.pressRx = 0;
+          phys.pressRy = 0;
           phys.liftZ = 0;
           phys.liftVel = 0;
           phys.targetLiftZ = 0;
@@ -3450,11 +3570,11 @@
         phys.targetPressScale = 1;
         phys.halfwayHapticFired = Math.abs(phys.primaryDeg) >= 90;
 
-        const baseKick = sign * 165;
+        const baseKick = sign * 185;
         const sameDirVel = (injectedAngularVel * sign > 0) ? clamp(injectedAngularVel, -680, 680) : 0;
         phys.primaryVel = fromDragRelease
           ? (Math.abs(sameDirVel) > Math.abs(baseKick) ? sameDirVel : baseKick)
-          : (phys.primaryVel * 0.25 + sign * 240);
+          : (phys.primaryVel * 0.20 + sign * 275);
 
         phys.mode = 'flip';
         updateLabelsAndStyles();
@@ -3468,6 +3588,8 @@
         phys.mode = 'rebound';
         phys.targetDeg = 0;
         phys.targetOffDeg = 0;
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         phys.primaryDeg = clamp(phys.primaryDeg + sign * (13 * leverStrength), -22, 22);
@@ -3480,6 +3602,8 @@
         phys.mode = 'rebound';
         phys.targetDeg = 0;
         phys.targetOffDeg = 0;
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         phys.pressScale = 0.968;
@@ -3491,10 +3615,12 @@
 
       function triggerCornerFlex(nx, ny) {
         if (phys.mode === 'flip') return;
+        switchPrimaryAxis('Y');
         phys.mode = 'rebound';
-        phys.axis = 'Y';
         phys.targetDeg = 0;
         phys.targetOffDeg = 0;
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         const cornerTorque = clamp(Math.hypot(nx, ny), 0.65, 1.35);
@@ -3533,7 +3659,9 @@
         requestGyroPermissionOnce();
         if (state.isScanMode && !wakeLockSentinel) requestScreenWakeLock();
 
-        promoteBackFaceIfPastHalfway();
+        const wasFlipping = phys.mode === 'flip';
+        const promoted = promoteBackFaceIfPastHalfway();
+        const interruptedBeforeHalfway = wasFlipping && !promoted;
 
         drag.active = true;
         drag.pointerId = e.pointerId;
@@ -3543,6 +3671,10 @@
         drag.lockedDir = null;
         drag.originDelta = 0;
         drag.samples = [];
+        drag.interruptedFlip = interruptedBeforeHalfway;
+        drag.savedTargetDeg = phys.targetDeg;
+        drag.savedAxis = phys.axis;
+        drag.baseDeg = interruptedBeforeHalfway ? phys.primaryDeg : 0;
 
         const pt = getNormalizedCardPoint(e.clientX, e.clientY);
         drag.normX = pt.nx;
@@ -3556,12 +3688,12 @@
         }
 
         phys.mode = 'drag';
-        phys.axis = 'Y';
         phys.primaryVel = 0;
         phys.offVel = 0;
-        phys.halfwayHapticFired = false;
-        phys.targetOffDeg = -pt.ny * 4.5;
-        phys.primaryDeg = pt.nx * 4.5;
+        phys.halfwayHapticFired = Math.abs(phys.primaryDeg) >= 90;
+        phys.targetOffDeg = 0;
+        phys.targetPressRx = -pt.ny * 3.5;
+        phys.targetPressRy = pt.nx * 3.5;
         phys.targetPressScale = 0.988;
         phys.targetLiftZ = -4;
 
@@ -3588,7 +3720,11 @@
             drag.lockedAxis = 'X';
             drag.originDelta = local.y;
           }
+          if (drag.lockedAxis !== drag.savedAxis) {
+            drag.baseDeg = 0;
+          }
           switchPrimaryAxis(drag.lockedAxis);
+          syncFaceTransforms(true);
         }
 
         const rect = cardStage.getBoundingClientRect();
@@ -3604,7 +3740,8 @@
           : (rawDelta >= 0 ? 'down' : 'up');
         drag.lockedDir = dirKey;
 
-        const allowedTarget = getAllowedTarget(state.view, dirKey);
+        const visibleView = getViewFromFace(phys.frontFace);
+        const allowedTarget = getAllowedTarget(visibleView, dirKey);
         const { sign } = getAxisAndSign(dirKey);
         const span = drag.lockedAxis === 'Y' ? cardW : cardH;
         const rawDeg = (Math.abs(rawDelta) / span) * 180;
@@ -3613,9 +3750,10 @@
           const targetFace = getFaceElement(allowedTarget);
           if (phys.backFace !== targetFace) {
             phys.backFace = targetFace;
-            syncFaceTransforms(false);
+            syncFaceTransforms(true);
           }
-          phys.primaryDeg = sign * clamp(rawDeg, 0, 174);
+          const carryDeg = (drag.baseDeg * sign > 0) ? Math.abs(drag.baseDeg) : 0;
+          phys.primaryDeg = sign * clamp(carryDeg + rawDeg, 0, 174);
           if (!phys.halfwayHapticFired && Math.abs(phys.primaryDeg) >= 90) {
             phys.halfwayHapticFired = true;
             triggerHaptic(8);
@@ -3626,6 +3764,8 @@
         }
 
         phys.targetOffDeg = 0;
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
         phys.targetLiftZ = 0;
         phys.targetPressScale = 1;
         recordDragSample(phys.primaryDeg);
@@ -3637,12 +3777,21 @@
         drag.active = false;
         drag.pointerId = null;
 
+        phys.targetPressRx = 0;
+        phys.targetPressRy = 0;
+
         if (e && e.pointerType === 'mouse') {
           tilt.lastCursorX = e.clientX;
           tilt.lastCursorY = e.clientY;
         }
 
         if (wasCancelled) {
+          const visibleView = getViewFromFace(phys.frontFace);
+          if (state.view !== visibleView) {
+            state.view = visibleView;
+            if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
+            updateLabelsAndStyles();
+          }
           phys.mode = 'rebound';
           phys.targetDeg = 0;
           phys.targetOffDeg = 0;
@@ -3653,7 +3802,8 @@
         }
 
         if (drag.lockedAxis && drag.lockedDir) {
-          const allowedTarget = getAllowedTarget(state.view, drag.lockedDir);
+          const visibleView = getViewFromFace(phys.frontFace);
+          const allowedTarget = getAllowedTarget(visibleView, drag.lockedDir);
           const { sign } = getAxisAndSign(drag.lockedDir);
           const vel = computeDragVelocity();
           const degAbs = Math.abs(phys.primaryDeg);
@@ -3662,6 +3812,11 @@
           if (allowedTarget && (degAbs > 48 || flickForward)) {
             triggerFlipToView(allowedTarget, drag.lockedDir, vel, true);
           } else {
+            if (state.view !== visibleView) {
+              state.view = visibleView;
+              if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
+              updateLabelsAndStyles();
+            }
             phys.mode = 'rebound';
             phys.targetDeg = 0;
             phys.targetOffDeg = 0;
@@ -3679,11 +3834,27 @@
         const dist = Math.hypot(nx, ny);
 
         if (dist <= CENTER_RADIUS) {
+          if (drag.interruptedFlip) {
+            phys.mode = 'flip';
+            phys.targetDeg = drag.savedTargetDeg;
+            phys.targetLiftZ = 0;
+            phys.targetPressScale = 1;
+            startPhysicsLoop();
+            return;
+          }
           triggerCentrePress();
           return;
         }
 
         if (absX >= CORNER_RADIUS && absY >= CORNER_RADIUS) {
+          if (drag.interruptedFlip) {
+            phys.mode = 'flip';
+            phys.targetDeg = drag.savedTargetDeg;
+            phys.targetLiftZ = 0;
+            phys.targetPressScale = 1;
+            startPhysicsLoop();
+            return;
+          }
           triggerCornerFlex(nx, ny);
           return;
         }
@@ -3695,6 +3866,13 @@
         const targetView = getAllowedTarget(state.view, tapDir);
         if (targetView) {
           triggerFlipToView(targetView, tapDir, 0, false);
+        } else if (drag.interruptedFlip) {
+          // Rapid second tap in the same direction lets the active flip finish smoothly
+          phys.mode = 'flip';
+          phys.targetDeg = drag.savedTargetDeg;
+          phys.targetLiftZ = 0;
+          phys.targetPressScale = 1;
+          startPhysicsLoop();
         } else {
           const lever = clamp(Math.max(absX, absY), 0.7, 1.2);
           triggerBlockedNudge(tapDir, lever);
@@ -5097,6 +5275,7 @@
         startLayOnTableEntrance();
         applyCardTransform();
         updateLabelsAndStyles();
+        syncThemeColor();
         scheduleScaleUpdate(true);
         registerOfflineServiceWorker();
       } catch (err) {
