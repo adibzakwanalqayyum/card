@@ -102,13 +102,15 @@
     <div id="availabilityBar" class="availability-bar actions-container mb-2 sm:mb-2.5 flex items-center justify-center transition-opacity duration-300">
       <div
         id="availabilityPill"
+        data-entrance="top"
+        data-scan-surrounding="true"
         class="availability-pill crystal-btn crystal-clear px-2.5 py-1.5 rounded-[4px] inline-flex items-center justify-center gap-2 shrink-0 max-w-full"
         role="status"
         aria-live="polite"
       >
         <span id="availabilityDot" class="availability-dot w-2 h-2 rounded-[2px] shrink-0 transition-colors duration-300" aria-hidden="true"></span>
         <span class="btn-stack text-[clamp(10px,2.4vw,12.5px)] font-semibold">
-          <span id="availabilityText" class="btn-layer">Waktu Pejabat · 00:00:00 MY GMT+8</span>
+          <span id="availabilityText" class="btn-layer i18n-text">Waktu Pejabat · 00:00:00 MY GMT+8</span>
           <span class="btn-layer is-ghost" aria-hidden="true">Luar Waktu Pejabat · 00:00:00.00 MY GMT+8</span>
           <span class="btn-layer is-ghost" aria-hidden="true">After Hours · 00:00:00.00 MY GMT+8</span>
         </span>
@@ -116,28 +118,29 @@
     </div>
 
     <!-- Top Status Indicator + Bounded Wrapped Bilingual Description -->
-    <header id="cardHeader" class="header-bar mb-3 sm:mb-3.5 transition-opacity duration-300">
+    <header id="cardHeader" data-entrance="top" data-scan-surrounding="true" class="header-bar mb-3 sm:mb-3.5 transition-opacity duration-300">
       <div id="statusPill" class="crystal-btn crystal-navy-active px-2.5 py-1.5 rounded-[4px] inline-flex items-center gap-2 shrink-0">
         <span id="statusDot" class="w-2 h-2 rounded-[2px] bg-[#93C5FD] shrink-0 transition-colors duration-300" aria-hidden="true"></span>
         <span class="btn-stack-left text-[clamp(10.5px,2.5vw,12.5px)] font-semibold status-pill-text text-white">
-          <span data-status="bm" class="btn-layer">Bahasa Melayu</span>
-          <span data-status="en" class="btn-layer is-ghost" aria-hidden="true">English</span>
-          <span data-status="photo-bm" class="btn-layer is-ghost" aria-hidden="true">Gambar</span>
-          <span data-status="photo-en" class="btn-layer is-ghost" aria-hidden="true">Photo</span>
+          <span data-status="bm" class="btn-layer i18n-text">Bahasa Melayu</span>
+          <span data-status="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">English</span>
+          <span data-status="photo-bm" class="btn-layer i18n-text is-ghost" aria-hidden="true">Gambar</span>
+          <span data-status="photo-en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Photo</span>
         </span>
       </div>
 
       <div id="flipHintStack" class="btn-stack-left text-[clamp(10.5px,2.4vw,12.5px)] text-slate-700 font-medium min-w-0">
-        <span data-hint="bm" class="btn-layer-wrap">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
-        <span data-hint="en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu)</span>
-        <span data-hint="photo-bm" class="btn-layer-wrap is-ghost" aria-hidden="true">Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay), ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
-        <span data-hint="photo-en" class="btn-layer-wrap is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu), or to the right or downwards for English (Bahasa Inggeris)</span>
+        <span data-hint="bm" class="btn-layer-wrap i18n-text">Balikkan atau leretkan ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
+        <span data-hint="en" class="btn-layer-wrap i18n-text is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu)</span>
+        <span data-hint="photo-bm" class="btn-layer-wrap i18n-text is-ghost" aria-hidden="true">Balikkan atau leretkan ke kiri atau ke atas untuk bahasa Melayu (Malay), ke kanan atau ke bawah untuk bahasa Inggeris (English)</span>
+        <span data-hint="photo-en" class="btn-layer-wrap i18n-text is-ghost" aria-hidden="true">Flip or swipe to the left or upwards for Malay (Bahasa Melayu), or to the right or downwards for English (Bahasa Inggeris)</span>
       </div>
     </header>
 
     <!-- 3D Interactive Rigid-Body Card Stage -->
     <div
       id="cardStage"
+      data-entrance="hero"
       class="card-stage cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#20346A]/45 rounded-[3px]"
       role="button"
       tabindex="0"
@@ -326,7 +329,7 @@
     </div>
 
     <!-- Right-Aligned Copyright Fine Print (Flush with Card Right Edge, Generous Spacing Above Controls) -->
-    <div id="copyrightBar" class="copyright-bar actions-container mt-3 mb-2 sm:mt-3.5 sm:mb-2.5 flex items-center justify-end">
+    <div id="copyrightBar" data-entrance="row" data-scan-surrounding="true" class="copyright-bar actions-container mt-3 mb-2 sm:mt-3.5 sm:mb-2.5 flex items-center justify-end">
       <button
         id="copyrightNotice"
         type="button"
@@ -334,14 +337,14 @@
         class="tactile-btn copyright-notice smooth-morph-text text-right text-[clamp(9px,2.1vw,11px)] leading-tight text-slate-500 dark:text-slate-300 whitespace-nowrap cursor-pointer"
       >
         <span class="btn-stack">
-          <span data-lang="bm" class="btn-layer w-full justify-end">© 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum. Hak cipta terpelihara.</span>
-          <span data-lang="en" class="btn-layer w-full justify-end is-ghost" aria-hidden="true">© 26 Dec 2026 – 29 Dec 2026 Adib Zakwan Al-Qayyum. All rights reserved.</span>
+          <span data-lang="bm" class="btn-layer i18n-text w-full justify-end">© 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum. Hak cipta terpelihara.</span>
+          <span data-lang="en" class="btn-layer i18n-text w-full justify-end is-ghost" aria-hidden="true">© 26 Dec 2026 – 29 Dec 2026 Adib Zakwan Al-Qayyum. All rights reserved.</span>
         </span>
       </button>
     </div>
 
     <!-- Upper Tier Controls Bar (Real-Time BM / Photo / EN + Kongsi/Share / Exit Scan Mode) -->
-    <div id="controlsBar" class="controls-bar">
+    <div id="controlsBar" data-entrance="row" class="controls-bar">
       <div id="viewToggleGroup" class="crystal-capsule inline-flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-[5px] shrink-0" role="group" aria-label="Pilih paparan kad">
         <button
           id="btnBM"
@@ -394,8 +397,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Kongsi</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Kongsi</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Share</span>
           </span>
         </button>
 
@@ -403,21 +406,14 @@
           id="exitScanModeBtn"
           type="button"
           aria-pressed="true"
-          class="hidden tactile-btn crystal-btn crystal-clear-dark h-8 min-[400px]:h-9 sm:h-10 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[4px] inline-flex items-center justify-center shrink-0 text-[clamp(9.5px,2.35vw,12.5px)] font-semibold cursor-pointer"
+          class="hidden tactile-btn crystal-btn crystal-clear-dark h-8 min-[400px]:h-9 sm:h-10 px-2.5 min-[400px]:px-3 sm:px-3.5 rounded-[4px] inline-flex items-center justify-center gap-1.5 shrink-0 text-[clamp(9.5px,2.35vw,12.5px)] font-semibold cursor-pointer"
         >
+          <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
+          </svg>
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer">
-              <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-              </svg>
-              <span>Keluar Mod Imbasan</span>
-            </span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">
-              <svg class="w-3.5 h-3.5 max-[420px]:hidden shrink-0 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-              </svg>
-              <span>Exit Scan Mode</span>
-            </span>
+            <span class="btn-layer i18n-text" id="exitScanLabel">Keluar Mod Imbasan</span>
+            <span class="btn-layer is-ghost" aria-hidden="true">Keluar Mod Imbasan</span>
           </span>
         </button>
       </div>
@@ -425,7 +421,7 @@
 
     <!-- Unified Executive Silk-Matte Stationery Action Dock (2x3 Grid) -->
     <nav id="actionsNav" class="actions-container crystal-dock mt-4 sm:mt-5 p-2 rounded-[5px] flex flex-col gap-1.5" aria-label="Tindakan kad nama">
-      <div class="w-full grid grid-cols-3 gap-1.5">
+      <div data-entrance="row" data-scan-surrounding="true" class="w-full grid grid-cols-3 gap-1.5">
         <button
           id="saveContactBtn"
           type="button"
@@ -435,8 +431,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
           </svg>
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Simpan Kenalan</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Save Contact</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Simpan Kenalan</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Save Contact</span>
           </span>
         </button>
 
@@ -463,13 +459,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
           </svg>
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Mod Imbasan</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Scan Mode</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Mod Imbasan</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Scan Mode</span>
           </span>
         </button>
       </div>
 
-      <div id="secondaryActionsRow" class="w-full grid grid-cols-3 gap-1.5">
+      <div id="secondaryActionsRow" data-entrance="row" data-scan-surrounding="true" class="w-full grid grid-cols-3 gap-1.5">
         <div class="min-w-0 w-full grid grid-cols-3 gap-1">
           <button
             id="callBtn"
@@ -533,15 +529,15 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Muat Turun Kad</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Download Card</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Muat Turun Kad</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Download Card</span>
           </span>
         </button>
       </div>
     </nav>
 
-    <!-- Discreet Official Profile & Biodata Quick-Copy Link + Dual Calendar Date & Official Disclaimer -->
-    <footer id="officialBioBar" class="official-footer-bar mt-2.5 sm:mt-3 flex-col gap-1.5">
+    <!-- Discreet Official Profile & Biodata Quick-Copy Link + Dual Calendar Date, Islamic Status & Official Disclaimer -->
+    <footer id="officialBioBar" data-entrance="footer" data-scan-surrounding="true" class="official-footer-bar mt-2.5 sm:mt-3 flex-col gap-1.5">
       <button
         id="officialBioBtn"
         type="button"
@@ -552,15 +548,32 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <span class="btn-stack">
-          <span data-lang="bm" class="btn-layer">Profil Rasmi</span>
-          <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Official Profile</span>
+          <span data-lang="bm" class="btn-layer i18n-text">Profil Rasmi</span>
+          <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Official Profile</span>
         </span>
       </button>
 
-      <p id="dualCalendarDate" class="dual-calendar-date smooth-morph-text" aria-label="Hari, Tarikh Masihi dan Hijrah">
+      <hr class="stationery-divider" aria-hidden="true" />
+
+      <p id="dualCalendarDate" class="dual-calendar-date smooth-morph-text i18n-text" aria-label="Hari, Tarikh Masihi dan Hijrah">
         Rabu, 30 Disember 2026 · 20 Rejab 1448H
       </p>
-      <p id="officeHoursDisclaimer" class="office-hours-disclaimer smooth-morph-text">
+
+      <div id="islamicStatusBar" class="islamic-status-bar">
+        <button id="refreshGpsBtn" type="button" class="gps-pin-btn" title="Kemas kini lokasi GPS tepat / Update exact GPS location" aria-label="Kemas kini lokasi solat">
+          <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.5"/>
+          </svg>
+          <span id="detectedLocationText" class="i18n-text">Shah Alam</span>
+        </button>
+        <span aria-hidden="true">·</span>
+        <span id="prayerStateText" class="i18n-text">Memuatkan waktu solat...</span>
+        <span aria-hidden="true">·</span>
+        <span id="fastingStateText" class="i18n-text">...</span>
+      </div>
+
+      <p id="officeHoursDisclaimer" class="office-hours-disclaimer smooth-morph-text i18n-text">
         <span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.
       </p>
     </footer>
@@ -598,7 +611,7 @@
   >
     <div class="modal-sheet crystal-dock w-full max-w-md p-3.5 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
-        <h2 id="saveCardModalTitle" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
+        <h2 id="saveCardModalTitle" class="i18n-text text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">
           Simpan Kad Nama
         </h2>
         <button
@@ -606,7 +619,7 @@
           type="button"
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer"
         >
-          <span id="saveCardModalCloseLabel">Tutup</span>
+          <span id="saveCardModalCloseLabel" class="i18n-text">Tutup</span>
         </button>
       </div>
       <img
@@ -614,7 +627,7 @@
         alt="Pratonton Kad Nama UiTM"
         class="allow-context w-full h-auto rounded-[3px] shadow-md select-auto"
       />
-      <p id="saveCardModalHint" class="text-[11px] sm:text-xs text-center text-slate-600 dark:text-slate-300 leading-relaxed">
+      <p id="saveCardModalHint" class="i18n-text text-[11px] sm:text-xs text-center text-slate-600 dark:text-slate-300 leading-relaxed">
         Tekan lama pada gambar kad di atas untuk menyimpannya ke galeri telefon anda.
       </p>
     </div>
@@ -639,7 +652,7 @@
           type="button"
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
-          <span id="contactChoiceCloseLabel">Tutup</span>
+          <span id="contactChoiceCloseLabel" class="i18n-text">Tutup</span>
         </button>
       </div>
 
@@ -653,7 +666,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
-            <span id="directCallLabel">Panggilan</span>
+            <span id="directCallLabel" class="i18n-text">Panggilan</span>
           </span>
         </a>
 
@@ -709,7 +722,7 @@
           type="button"
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
-          <span id="chatChoiceCloseLabel">Tutup</span>
+          <span id="chatChoiceCloseLabel" class="i18n-text">Tutup</span>
         </button>
       </div>
 
@@ -723,7 +736,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <span id="smsChatLabel">Mesej</span>
+            <span id="smsChatLabel" class="i18n-text">Mesej</span>
           </span>
         </a>
 
@@ -764,7 +777,7 @@
             checked
             class="w-3.5 h-3.5 accent-[#15803D] cursor-pointer shrink-0"
           />
-          <span id="chatGreetingToggleLabel" class="sheet-muted text-[11px] font-medium leading-snug">
+          <span id="chatGreetingToggleLabel" class="i18n-text sheet-muted text-[11px] font-medium leading-snug">
             Sertakan mesej rasmi secara automatik
           </span>
         </label>
@@ -791,7 +804,7 @@
           type="button"
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
-          <span id="emailChoiceCloseLabel">Tutup</span>
+          <span id="emailChoiceCloseLabel" class="i18n-text">Tutup</span>
         </button>
       </div>
 
@@ -805,7 +818,7 @@
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
-            <span id="mailAppLabel">E-mel</span>
+            <span id="mailAppLabel" class="i18n-text">E-mel</span>
           </span>
         </a>
 
@@ -853,7 +866,7 @@
   >
     <div class="modal-sheet crystal-dock bio-sheet-panel p-4 rounded-[5px] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
-        <h2 id="officialBioTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
+        <h2 id="officialBioTitle" class="i18n-text sheet-title text-sm font-semibold leading-tight truncate">
           Profil Rasmi
         </h2>
         <button
@@ -861,37 +874,37 @@
           type="button"
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
-          <span id="officialBioCloseLabel">Tutup</span>
+          <span id="officialBioCloseLabel" class="i18n-text">Tutup</span>
         </button>
       </div>
 
       <div class="bio-card-box flex flex-col gap-2 text-left">
         <div>
-          <p id="officialAffiliationSectionLabel" class="sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
+          <p id="officialAffiliationSectionLabel" class="i18n-text sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
             AFILIASI
           </p>
           <p class="sheet-title text-xs sm:text-[13px] font-bold leading-snug">
             Adib Zakwan Al-Qayyum bin Shahbuddin
           </p>
-          <p id="officialBioRole" class="sheet-muted text-[11px] font-medium leading-snug mt-0.5">
+          <p id="officialBioRole" class="i18n-text sheet-muted text-[11px] font-medium leading-snug mt-0.5">
             Pensyarah · Jabatan Pengajian Melayu
           </p>
-          <p id="officialBioAffiliation" class="sheet-muted text-[11px] leading-snug">
+          <p id="officialBioAffiliation" class="i18n-text sheet-muted text-[11px] leading-snug">
             Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), 40450 Shah Alam, Selangor, Malaysia
           </p>
-          <p id="officialBioPhone" class="sheet-muted text-[11px] leading-snug mt-0.5">
+          <p id="officialBioPhone" class="i18n-text sheet-muted text-[11px] leading-snug mt-0.5">
             No. Tel: +60105651694
           </p>
-          <p id="officialBioEmail" class="sheet-muted text-[11px] leading-snug">
+          <p id="officialBioEmail" class="i18n-text sheet-muted text-[11px] leading-snug">
             E-mel: adibzakwanalqayyum@uitm.edu.my
           </p>
         </div>
 
         <div class="pt-2 border-t sheet-divider">
-          <p id="officialBioSectionLabel" class="sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
+          <p id="officialBioSectionLabel" class="i18n-text sheet-muted text-[10.5px] font-semibold tracking-wide mb-1">
             BIODATA
           </p>
-          <p id="officialBioText" class="sheet-title text-xs leading-relaxed">
+          <p id="officialBioText" class="i18n-text sheet-title text-xs leading-relaxed">
             Adib Zakwan Al-Qayyum bin Shahbuddin merupakan Pensyarah di Jabatan Pengajian Melayu, Akademi Pengajian Bahasa, Universiti Teknologi MARA (UiTM), Shah Alam. Beliau bergiat aktif dalam pengajaran, penyelidikan dan penerbitan ilmiah yang berkaitan dengan pengajian bahasa serta kesusasteraan Melayu.
           </p>
         </div>
@@ -907,7 +920,7 @@
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span id="copyAffiliationLabel">Salin Afiliasi</span>
+            <span id="copyAffiliationLabel" class="i18n-text">Salin Afiliasi</span>
           </button>
 
           <button
@@ -918,7 +931,7 @@
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
-            <span id="copyOfficialBioLabel">Salin Biodata</span>
+            <span id="copyOfficialBioLabel" class="i18n-text">Salin Biodata</span>
           </button>
         </div>
 
@@ -930,7 +943,7 @@
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
           </svg>
-          <span id="copyBothBioLabel">Salin Kedua-duanya</span>
+          <span id="copyBothBioLabel" class="i18n-text">Salin Kedua-duanya</span>
         </button>
       </div>
     </div>
@@ -949,8 +962,8 @@
       <div class="flex items-center justify-between gap-2 pb-2 border-b sheet-divider">
         <h2 id="shareQrModalTitle" class="sheet-title text-sm font-semibold leading-tight truncate">
           <span class="btn-stack-left">
-            <span data-lang="bm" class="btn-layer">Kongsi Kad</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share Card</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Kongsi Kad</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Share Card</span>
           </span>
         </h2>
         <button
@@ -959,8 +972,8 @@
           class="tactile-btn crystal-btn crystal-clear px-2.5 py-1 rounded-[3px] text-xs font-semibold cursor-pointer shrink-0"
         >
           <span id="shareQrCloseLabel" class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Tutup</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Close</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Tutup</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Close</span>
           </span>
         </button>
       </div>
@@ -980,8 +993,8 @@
 
         <p id="shareQrHint" class="sheet-muted text-[11px] text-center leading-snug">
           <span class="btn-stack">
-            <span data-lang="bm" class="btn-layer-wrap text-center">Imbas kod QR ini secara luar talian atau salin pautan kad di bawah.</span>
-            <span data-lang="en" class="btn-layer-wrap text-center is-ghost" aria-hidden="true">Scan this QR code offline or copy the card link below.</span>
+            <span data-lang="bm" class="btn-layer-wrap i18n-text text-center">Imbas kod QR ini secara luar talian atau salin pautan kad di bawah.</span>
+            <span data-lang="en" class="btn-layer-wrap i18n-text text-center is-ghost" aria-hidden="true">Scan this QR code offline or copy the card link below.</span>
           </span>
         </p>
       </div>
@@ -996,8 +1009,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
           <span id="copyShareLinkLabel" class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Salin Pautan</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Copy Link</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Salin Pautan</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Copy Link</span>
           </span>
         </button>
 
@@ -1010,8 +1023,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
           <span id="nativeShareActionLabel" class="btn-stack">
-            <span data-lang="bm" class="btn-layer">Kongsi Melalui Aplikasi</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Share via App</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Kongsi Melalui Aplikasi</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Share via App</span>
           </span>
         </button>
       </div>
@@ -1031,18 +1044,18 @@
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-300/80">
         <h2 id="copyrightModalTitle" class="text-sm font-bold text-slate-900 leading-tight truncate">
           <span class="btn-stack-left">
-            <span data-lang="bm" class="btn-layer">Notis Hak Cipta</span>
-            <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Copyright Notice</span>
+            <span data-lang="bm" class="btn-layer i18n-text">Notis Hak Cipta</span>
+            <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Copyright Notice</span>
           </span>
         </h2>
       </div>
 
       <div id="copyrightModalText" class="bg-slate-50 border border-slate-300/80 rounded-[4px] p-3.5 text-left">
         <span class="btn-stack-left text-xs leading-relaxed text-slate-800">
-          <span data-lang="bm" class="btn-layer-wrap">
+          <span data-lang="bm" class="btn-layer-wrap i18n-text">
             © 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum bin Shahbuddin. Hak cipta terpelihara. Reka bentuk kad nama digital, karya visual, gambar profil, kod sumber, dan kandungan yang dipaparkan di halaman ini dilindungi di bawah undang-undang hak cipta dan tidak boleh disalin, diedarkan semula, diubah suai, atau digunakan semula tanpa kebenaran bertulis terlebih dahulu.
           </span>
-          <span data-lang="en" class="btn-layer-wrap is-ghost" aria-hidden="true">
+          <span data-lang="en" class="btn-layer-wrap i18n-text is-ghost" aria-hidden="true">
             © 26 Dec 2026 – 29 Dec 2026 Adib Zakwan Al-Qayyum bin Shahbuddin. All rights reserved. The digital business card design, visual artwork, profile photography, source code, and content presented on this page are protected under copyright law and may not be reproduced, redistributed, modified, or reused without prior written permission.
           </span>
         </span>
@@ -1054,8 +1067,8 @@
         class="tactile-btn crystal-btn crystal-navy-active w-full h-10 px-3 rounded-[3px] active:scale-[0.98] text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer"
       >
         <span id="copyrightAcknowledgeLabel" class="btn-stack">
-          <span data-lang="bm" class="btn-layer">Maklum</span>
-          <span data-lang="en" class="btn-layer is-ghost" aria-hidden="true">Acknowledged</span>
+          <span data-lang="bm" class="btn-layer i18n-text">Maklum</span>
+          <span data-lang="en" class="btn-layer i18n-text is-ghost" aria-hidden="true">Acknowledged</span>
         </span>
       </button>
     </div>
