@@ -1924,3 +1924,24 @@ body.scan-bg .dual-calendar-date,
 body.scan-bg .office-hours-disclaimer {
   display: none !important;
 }
+/* === LOCK MOBILE & DESKTOP HEIGHT WHEN SWITCHING BM <-> EN (ZERO VERTICAL SHIFT) === */
+.dual-calendar-date {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-height: 1.4em !important;
+}
+
+.office-hours-disclaimer {
+  min-height: 4.2em !important; /* Locks 3-line height on mobile so BM and EN never shift layout */
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+}
+
+@media (min-width: 640px) {
+  .office-hours-disclaimer {
+    min-height: 2.8em !important; /* Locks 2-line height on tablet & desktop */
+  }
+}
