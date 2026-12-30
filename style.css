@@ -2026,3 +2026,10 @@ body.scan-bg [data-action="share"],
 body.scan-bg #controlsBar button:has(svg + .btn-stack #shareLabel) {
   display: none !important;
 }
+/* === HIDE WHITE KONGSI / SHARE BUTTON IN SCAN MODE === */
+body.scan-bg #controlsBar > *:not(:first-child):not(:last-child),
+body.scan-bg #shareBtn,
+body.scan-bg #shareCardBtn,
+body.scan-bg #copyShareBtn {
+  display: none !important;
+}
