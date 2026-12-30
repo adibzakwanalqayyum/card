@@ -2020,3 +2020,9 @@ button, a.tactile-btn, a.tactile-btn-long, svg, img {
 .is-fasting-forbidden { color: #DC2626 !important; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .is-fasting-forbidden { color: #F87171 !important; } }
 body.scan-bg .stationery-divider, body.scan-bg .islamic-status-bar { display: none !important; }
+/* === HIDE KONGSI / SHARE BUTTON IN SCAN MODE === */
+body.scan-bg #shareBtn,
+body.scan-bg [data-action="share"],
+body.scan-bg #controlsBar button:has(svg + .btn-stack #shareLabel) {
+  display: none !important;
+}
