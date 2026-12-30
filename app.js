@@ -4180,30 +4180,87 @@ function startLiveMytSchedule(variableHolidaysList) {
     'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'
   ];
 
+  const mytClockFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  });
+
+  const hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: 'Asia/Kuala_Lumpur',
+    day: 'numeric',
+    month: 'numeric',
+    year: 'numeric'
+  });
+
+  let lastSecEpoch = -1;
+  let cachedMap = {};
+  let lastHijriDateKey = '';
+  let cachedHijriParts = { day: '1', monthIdx: 0, year: '' };
+  let lastIsEnglish = null;
+
+  function smoothSetContent(el, nextValue, isHtml = false) {
+    if (!el) return;
+    if (el._morphPendingValue === nextValue) return;
+    const current = isHtml ? el.innerHTML : el.textContent;
+    if (current === nextValue) {
+      el._morphPendingValue = nextValue;
+      return;
+    }
+    el._morphPendingValue = nextValue;
+    el.classList.add('is-text-morphing');
+    clearTimeout(el._morphTimer);
+    el._morphTimer = setTimeout(() => {
+      el._morphTimer = null;
+      if (isHtml) el.innerHTML = nextValue;
+      else el.textContent = nextValue;
+      requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
+    }, 130);
+  }
+
+  function triggerLanguageMorphPulse() {
+    const pulseTargets = [
+      document.getElementById('cardHeader'),
+      ...document.querySelectorAll('.smooth-morph-text'),
+      ...document.querySelectorAll('#controlsBar .btn-layer:not(.is-ghost)')
+    ].filter(Boolean);
+
+    pulseTargets.forEach((el) => {
+      el.classList.add('is-text-morphing');
+      clearTimeout(el._pulseTimer);
+      el._pulseTimer = setTimeout(() => {
+        el._pulseTimer = null;
+        requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
+      }, 130);
+    });
+  }
+
   function updateClockAndStatus() {
     const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kuala_Lumpur',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    }).formatToParts(now);
+    const secEpoch = Math.floor(now.getTime() / 1000);
+    if (secEpoch !== lastSecEpoch) {
+      lastSecEpoch = secEpoch;
+      const parts = mytClockFormatter.formatToParts(now);
+      const nextMap = {};
+      parts.forEach((p) => { nextMap[p.type] = p.value; });
+      cachedMap = nextMap;
+    }
 
-    const map = {};
-    parts.forEach((p) => { map[p.type] = p.value; });
-
+    const map = cachedMap;
     const weekday = map.weekday || '';
     const yyyyMmDd = `${map.year}-${map.month}-${map.day}`;
     const mmDd = `${map.month}-${map.day}`;
     const hour = parseInt(map.hour || '0', 10);
     const minute = parseInt(map.minute || '0', 10);
     const totalMins = hour * 60 + minute;
-    const timeStr = `${map.hour}:${map.minute}:${map.second}`;
+    const msTwoDigits = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+    const timeStr = `${map.hour}:${map.minute}:${map.second}.${msTwoDigits}`;
 
     const isWeekend = weekday === 'Sat' || weekday === 'Sun';
     const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
@@ -4236,6 +4293,11 @@ function startLiveMytSchedule(variableHolidaysList) {
       document.documentElement.lang === 'en' ||
       document.body.dataset.lang === 'en' ||
       Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
+
+    if (lastIsEnglish !== null && lastIsEnglish !== isEnglish) {
+      triggerLanguageMorphPulse();
+    }
+    lastIsEnglish = isEnglish;
 
     // 1. Kemas kini teks pill status utama
     let labelText = '';
@@ -4271,34 +4333,47 @@ function startLiveMytSchedule(variableHolidaysList) {
         ? `${dayName}, ${dayNum} ${enMonths[monthIdx]} ${map.year}`
         : `${dayName}, ${dayNum} ${bmMonths[monthIdx]} ${map.year}`;
 
-      const hijriParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-        timeZone: 'Asia/Kuala_Lumpur',
-        day: 'numeric',
-        month: 'numeric',
-        year: 'numeric'
-      }).formatToParts(now);
+      if (lastHijriDateKey !== yyyyMmDd) {
+        lastHijriDateKey = yyyyMmDd;
+        const hijriParts = hijriFormatter.formatToParts(now);
+        const hMap = {};
+        hijriParts.forEach((p) => { hMap[p.type] = p.value; });
+        cachedHijriParts = {
+          day: hMap.day || '1',
+          monthIdx: Math.max(0, Math.min(11, parseInt(hMap.month || '1', 10) - 1)),
+          year: (hMap.year || '').replace(/\D/g, '')
+        };
+      }
 
-      const hMap = {};
-      hijriParts.forEach((p) => { hMap[p.type] = p.value; });
-      const hDay = hMap.day || '1';
-      const hMonthIdx = Math.max(0, Math.min(11, parseInt(hMap.month || '1', 10) - 1));
-      const hYear = (hMap.year || '').replace(/\D/g, '');
       const hijriStr = isEnglish
-        ? `${hDay} ${hijriEnMonths[hMonthIdx]} ${hYear}H`
-        : `${hDay} ${hijriBmMonths[hMonthIdx]} ${hYear}H`;
+        ? `${cachedHijriParts.day} ${hijriEnMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`
+        : `${cachedHijriParts.day} ${hijriBmMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`;
 
-      dualDateEl.textContent = `${gregorianStr} · ${hijriStr}`;
+      smoothSetContent(dualDateEl, `${gregorianStr} · ${hijriStr}`, false);
     }
 
     // 3. Kemas kini teks Penafian Rasmi (BM & British English)
     const disclaimerEl = document.getElementById('officeHoursDisclaimer');
     if (disclaimerEl) {
-      disclaimerEl.innerHTML = isEnglish
-        ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
-        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.';
+      smoothSetContent(
+        disclaimerEl,
+        isEnglish
+          ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
+          : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.',
+        true
+      );
     }
 
-    // 4. Selaraskan warna bullet, glow bar, dan label 'Penafian Rasmi:'
+    // 4. Selaraskan notis hak cipta Mod Imbasan dengan halus
+    const scanCopy = document.getElementById('scanCopyrightNotice');
+    const mainCopy =
+      document.querySelector('#copyrightNotice [data-lang]:not(.is-ghost)') ||
+      document.getElementById('copyrightNotice');
+    if (scanCopy && mainCopy) {
+      smoothSetContent(scanCopy, (mainCopy.textContent || '').trim(), false);
+    }
+
+    // 5. Selaraskan warna bullet, glow bar, dan label 'Penafian Rasmi:'
     [pill, dot, ...document.querySelectorAll('.disclaimer-label')].filter(Boolean).forEach((el) => {
       el.classList.toggle('is-office-hours', state === 'office');
       el.classList.toggle('is-lunch-break', state === 'lunch');
@@ -4308,8 +4383,22 @@ function startLiveMytSchedule(variableHolidaysList) {
     });
   }
 
-  updateClockAndStatus();
-  setInterval(updateClockAndStatus, 1000);
+  let clockRafId = null;
+  function tickSmoothClock() {
+    updateClockAndStatus();
+    clockRafId = requestAnimationFrame(tickSmoothClock);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (clockRafId) cancelAnimationFrame(clockRafId);
+      clockRafId = null;
+    } else if (!clockRafId) {
+      clockRafId = requestAnimationFrame(tickSmoothClock);
+    }
+  });
+
+  clockRafId = requestAnimationFrame(tickSmoothClock);
 }
 
 /* ============================================================================
