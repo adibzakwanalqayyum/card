@@ -1190,49 +1190,10 @@ body.scan-bg .card-contact-shadow {
   background-color: rgba(255, 255, 255, 0.90);
 }
 
-#availabilityDot.is-online,
-#availabilityPill.is-online #availabilityDot {
-  background-color: #10B981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.20);
-}
-
 #availabilityPill.is-away {
   color: #475569;
   border-color: rgba(100, 116, 139, 0.24);
   background-color: rgba(255, 255, 255, 0.88);
-}
-
-#availabilityDot.is-away,
-#availabilityPill.is-away #availabilityDot {
-  background-color: #D97706;
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
-}
-
-#availabilityPill.is-office-hours {
-  border-color: rgba(148, 163, 184, 0.42);
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25), inset 0 0 6px rgba(16, 185, 129, 0.10);
-}
-#availabilityPill.is-after-hours {
-  border-color: rgba(148, 163, 184, 0.38);
-  box-shadow: none;
-}
-#availabilityPill.is-office-hours #availabilityDot {
-  background-color: #10B981 !important;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.65);
-}
-#availabilityPill.is-after-hours #availabilityDot {
-  background-color: #EF4444 !important;
-  box-shadow: none;
-}
-.availability-asterisk {
-  font-weight: 700;
-  transition: color 200ms ease;
-}
-.availability-asterisk.is-office-hours {
-  color: #10B981 !important;
-}
-.availability-asterisk.is-after-hours {
-  color: #EF4444 !important;
 }
 
 /* Flush Right-Aligned Copyright Fine Print & High-Contrast Copyright Modal */
@@ -1782,28 +1743,10 @@ body.scan-bg #copyrightNotice {
     border-color: rgba(52, 211, 153, 0.36);
     background-color: rgba(24, 34, 54, 0.90);
   }
-  body:not(.scan-bg) #availabilityDot.is-online,
-  body:not(.scan-bg) #availabilityPill.is-online #availabilityDot {
-    background-color: #34D399;
-    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.22);
-  }
   body:not(.scan-bg) #availabilityPill.is-away {
     color: #94A3B8;
     border-color: rgba(148, 163, 184, 0.24);
     background-color: rgba(24, 34, 54, 0.88);
-  }
-  body:not(.scan-bg) #availabilityDot.is-away,
-  body:not(.scan-bg) #availabilityPill.is-away #availabilityDot {
-    background-color: #F59E0B;
-    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18);
-  }
-  body:not(.scan-bg) #availabilityPill.is-office-hours {
-    border-color: rgba(148, 163, 184, 0.42);
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25), inset 0 0 6px rgba(16, 185, 129, 0.10);
-  }
-  body:not(.scan-bg) #availabilityPill.is-after-hours {
-    border-color: rgba(148, 163, 184, 0.38);
-    box-shadow: none;
   }
   body:not(.scan-bg) #copyrightNotice {
     color: #94A3B8;
@@ -1884,4 +1827,100 @@ div:has(> #availabilityPill) {
     font-size: clamp(9px, 2.4vw, 11px) !important;
     line-height: 1.25 !important;
   }
+}
+
+/* === STEADY BAR GLOWS (4 COLOURS) + 30-MIN SMOOTH BULLET BLINKING === */
+@keyframes smoothBulletBeep {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.2; transform: scale(0.82); }
+}
+
+/* HANYA bullet di dalam pill berkelip lembut 30 minit sebelum pertukaran waktu */
+#availabilityPill.is-blinking #availabilityDot,
+#availabilityDot.is-blinking {
+  animation: smoothBulletBeep 1.5s ease-in-out infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #availabilityPill.is-blinking #availabilityDot,
+  #availabilityDot.is-blinking {
+    animation: none !important;
+  }
+}
+
+/* 1. GREEN BAR GLOW & BULLET (08:00–13:00 & 14:00–17:00 Waktu Pejabat) */
+#availabilityPill.is-office-hours {
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.32), inset 0 0 6px rgba(16, 185, 129, 0.12) !important;
+}
+#availabilityPill.is-office-hours #availabilityDot {
+  background-color: #10B981 !important;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.75) !important;
+}
+
+/* 2. YELLOW BAR GLOW & BULLET (13:00–14:00 Waktu Rehat) */
+#availabilityPill.is-lunch-break {
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.34), inset 0 0 6px rgba(245, 158, 11, 0.14) !important;
+}
+#availabilityPill.is-lunch-break #availabilityDot {
+  background-color: #F59E0B !important;
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.80) !important;
+}
+
+/* 3A. RED BAR GLOW & BULLET (2 jam sebelum 08:00 [06:00–08:00] & 2 jam selepas 17:00 [17:00–19:00]) */
+#availabilityPill.is-after-hours.has-red-glow {
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.32), inset 0 0 6px rgba(239, 68, 68, 0.12) !important;
+}
+
+/* 3B. SILVER-GRAY BAR GLOW + SOLID RED BULLET (19:00–06:00, Hujung Minggu & Cuti Umum) */
+#availabilityPill.is-after-hours:not(.has-red-glow) {
+  border: 1px solid rgba(148, 163, 184, 0.48) !important;
+  box-shadow: 0 0 11px rgba(148, 163, 184, 0.30), inset 0 0 6px rgba(203, 213, 225, 0.14) !important;
+}
+#availabilityPill.is-after-hours #availabilityDot {
+  background-color: #EF4444 !important;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.70) !important;
+}
+
+/* === SUSUNAN KEMAS TARIKH DWI-KALENDAR & PENAFIAN RASMI DI BAWAH PROFIL RASMI === */
+.dual-calendar-date {
+  width: 100%;
+  max-width: var(--actions-max-width);
+  margin: 0.65rem auto 0.25rem;
+  text-align: center;
+  font-size: clamp(10.5px, 2.4vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #475569;
+}
+
+.office-hours-disclaimer {
+  width: 100%;
+  max-width: var(--actions-max-width);
+  margin: 0 auto 0.25rem;
+  padding: 0 0.5rem;
+  text-align: center;
+  font-size: clamp(9.5px, 2.15vw, 10.5px);
+  line-height: 1.4;
+  color: #64748B;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dual-calendar-date { color: #CBD5E1; }
+  .office-hours-disclaimer { color: #94A3B8; }
+}
+
+.disclaimer-label {
+  font-weight: 700;
+  transition: color 200ms ease;
+}
+.disclaimer-label.is-office-hours { color: #10B981 !important; }
+.disclaimer-label.is-lunch-break  { color: #F59E0B !important; }
+.disclaimer-label.is-after-hours  { color: #EF4444 !important; }
+
+body.scan-bg .dual-calendar-date,
+body.scan-bg .office-hours-disclaimer {
+  display: none !important;
 }
