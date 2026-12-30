@@ -1803,20 +1803,6 @@ body.scan-bg #copyrightNotice {
   }
 }
 /* === SCAN MODE: Extra Vertical Gap Between Card and #controlsBar === */
-body.scan-bg #availabilityPill {
-  display: none !important;
-}
-
-body.scan-bg #copyrightNotice {
-  display: block !important;
-  order: 99 !important;
-  width: 100% !important;
-  max-width: var(--scan-max-width) !important;
-  margin: 0.65rem auto 0 !important;
-  text-align: right !important;
-  color: rgba(203, 213, 225, 0.85) !important;
-}
-
 body.scan-bg #controlsBar {
   margin-top: 1.5rem !important;
 }
