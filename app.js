@@ -4204,37 +4204,40 @@ function startLiveMytSchedule(variableHolidaysList) {
   let lastHijriDateKey = '';
   let cachedHijriParts = { day: '1', monthIdx: 0, year: '' };
   let lastIsEnglish = null;
-  let lastDisclaimerHtml = '';
 
-  function triggerLanguageSettle() {
-    const settleTargets = Array.from(new Set([
-      ...document.querySelectorAll('.smooth-morph-text'),
+  function smoothSetContent(el, nextValue, isHtml = false) {
+    if (!el) return;
+    if (el._morphPendingValue === nextValue) return;
+    const current = isHtml ? el.innerHTML : el.textContent;
+    if (current === nextValue) {
+      el._morphPendingValue = nextValue;
+      return;
+    }
+    el._morphPendingValue = nextValue;
+    el.classList.add('is-text-morphing');
+    clearTimeout(el._morphTimer);
+    el._morphTimer = setTimeout(() => {
+      el._morphTimer = null;
+      if (isHtml) el.innerHTML = nextValue;
+      else el.textContent = nextValue;
+      requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
+    }, 130);
+  }
+
+  function triggerLanguageMorphPulse() {
+    const pulseTargets = [
       document.getElementById('cardHeader'),
+      ...document.querySelectorAll('.smooth-morph-text'),
       ...document.querySelectorAll('#controlsBar .btn-layer:not(.is-ghost)')
-    ].filter(Boolean)));
+    ].filter(Boolean);
 
-    settleTargets.forEach((el) => {
-      clearTimeout(el._settleTimer);
-      if (el._onSettleEnd) {
-        el.removeEventListener('animationend', el._onSettleEnd);
-      }
-      el.classList.remove('is-text-settling');
-      void el.offsetWidth;
-      el.classList.add('is-text-settling');
-
-      const cleanup = () => {
-        clearTimeout(el._settleTimer);
-        el._settleTimer = null;
-        if (el._onSettleEnd) {
-          el.removeEventListener('animationend', el._onSettleEnd);
-          el._onSettleEnd = null;
-        }
-        el.classList.remove('is-text-settling');
-      };
-
-      el._onSettleEnd = cleanup;
-      el.addEventListener('animationend', cleanup, { once: true });
-      el._settleTimer = setTimeout(cleanup, 320);
+    pulseTargets.forEach((el) => {
+      el.classList.add('is-text-morphing');
+      clearTimeout(el._pulseTimer);
+      el._pulseTimer = setTimeout(() => {
+        el._pulseTimer = null;
+        requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
+      }, 130);
     });
   }
 
@@ -4291,7 +4294,9 @@ function startLiveMytSchedule(variableHolidaysList) {
       document.body.dataset.lang === 'en' ||
       Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
 
-    const langChanged = lastIsEnglish !== null && lastIsEnglish !== isEnglish;
+    if (lastIsEnglish !== null && lastIsEnglish !== isEnglish) {
+      triggerLanguageMorphPulse();
+    }
     lastIsEnglish = isEnglish;
 
     // 1. Kemas kini teks pill status utama
@@ -4318,7 +4323,7 @@ function startLiveMytSchedule(variableHolidaysList) {
       if (span) span.textContent = labelText;
     }
 
-    // 2. Kemas kini Hari + Tarikh Masihi & Hijrah secara serta-merta (0ms)
+    // 2. Kemas kini Hari + Tarikh Masihi & Hijrah automatik
     const dualDateEl = document.getElementById('dualCalendarDate');
     if (dualDateEl) {
       const dayName = isEnglish ? (enDays[weekday] || weekday) : (bmDays[weekday] || weekday);
@@ -4344,34 +4349,28 @@ function startLiveMytSchedule(variableHolidaysList) {
         ? `${cachedHijriParts.day} ${hijriEnMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`
         : `${cachedHijriParts.day} ${hijriBmMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`;
 
-      const nextDualDate = `${gregorianStr} · ${hijriStr}`;
-      if (dualDateEl.textContent !== nextDualDate) {
-        dualDateEl.textContent = nextDualDate;
-      }
+      smoothSetContent(dualDateEl, `${gregorianStr} · ${hijriStr}`, false);
     }
 
-    // 3. Kemas kini teks Penafian Rasmi secara serta-merta (0ms, BM & British English)
+    // 3. Kemas kini teks Penafian Rasmi (BM & British English)
     const disclaimerEl = document.getElementById('officeHoursDisclaimer');
     if (disclaimerEl) {
-      const nextDisclaimerHtml = isEnglish
-        ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
-        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.';
-      if (lastDisclaimerHtml !== nextDisclaimerHtml) {
-        lastDisclaimerHtml = nextDisclaimerHtml;
-        disclaimerEl.innerHTML = nextDisclaimerHtml;
-      }
+      smoothSetContent(
+        disclaimerEl,
+        isEnglish
+          ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
+          : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.',
+        true
+      );
     }
 
-    // 4. Selaraskan notis hak cipta Mod Imbasan secara serta-merta (0ms)
+    // 4. Selaraskan notis hak cipta Mod Imbasan dengan halus
     const scanCopy = document.getElementById('scanCopyrightNotice');
     const mainCopy =
       document.querySelector('#copyrightNotice [data-lang]:not(.is-ghost)') ||
       document.getElementById('copyrightNotice');
     if (scanCopy && mainCopy) {
-      const nextScanCopy = (mainCopy.textContent || '').trim();
-      if (scanCopy.textContent !== nextScanCopy) {
-        scanCopy.textContent = nextScanCopy;
-      }
+      smoothSetContent(scanCopy, (mainCopy.textContent || '').trim(), false);
     }
 
     // 5. Selaraskan warna bullet, glow bar, dan label 'Penafian Rasmi:'
@@ -4382,11 +4381,6 @@ function startLiveMytSchedule(variableHolidaysList) {
       el.classList.toggle('is-blinking', isBlinking);
       el.classList.toggle('has-red-glow', hasRedGlow);
     });
-
-    // 6. Hanya apabila BM <-> EN bertukar, cetuskan .is-text-settling tanpa kedipan kelegapan
-    if (langChanged) {
-      triggerLanguageSettle();
-    }
   }
 
   let clockRafId = null;
