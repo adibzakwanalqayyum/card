@@ -2033,11 +2033,14 @@ body.scan-bg #shareCardBtn,
 body.scan-bg #copyShareBtn {
   display: none !important;
 }
-/* === HIDE WHITE SHARE / KONGSI BUTTON IN SCAN MODE === */
+/* === HIDE ONLY KONGSI / SHARE BUTTON IN SCAN MODE === */
+body.scan-bg #controlsBar > button:first-of-type:not(:last-of-type),
 body.scan-bg #controlsBar #shareBtn,
 body.scan-bg #controlsBar #shareCardBtn,
-body.scan-bg #controlsBar #copyShareBtn,
-body.scan-bg #controlsBar button.bg-white,
-body.scan-bg #controlsBar button:nth-of-type(2) {
+body.scan-bg #controlsBar button.bg-white {
   display: none !important;
+}
+
+body.scan-bg #controlsBar > button:last-of-type {
+  display: inline-flex !important;
 }
