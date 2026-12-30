@@ -170,6 +170,27 @@
     lastCopyrightDateKey: ''
   };
 
+  function savePreferredLang(lang) {
+    if (lang !== 'bm' && lang !== 'en') return;
+    try {
+      localStorage.setItem('preferredCardLang', lang);
+    } catch (_) {}
+  }
+
+  function applyCardLangChange(nextLang) {
+    if (nextLang !== 'bm' && nextLang !== 'en') return;
+    const prevLang = state.lang;
+    state.lang = nextLang;
+    savePreferredLang(nextLang);
+    if (prevLang !== nextLang && typeof window.triggerLanguageMicroBlur === 'function') {
+      window.triggerLanguageMicroBlur();
+    }
+  }
+
+  window.__getCardLang = function () {
+    return state.lang;
+  };
+
   const phys = {
     mode: 'idle',
     axis: 'Y',
@@ -1707,7 +1728,7 @@
     phys.targetPressRy = 0;
 
     if (nextFace === phys.frontFace) {
-      if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
+      if (targetView === 'bm' || targetView === 'en') applyCardLangChange(targetView);
       state.view = targetView;
       phys.mode = 'rebound';
       phys.targetDeg = 0;
@@ -1724,7 +1745,7 @@
     switchPrimaryAxis(axis);
 
     if (prefersReducedMotion()) {
-      if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
+      if (targetView === 'bm' || targetView === 'en') applyCardLangChange(targetView);
       state.view = targetView;
       if (cardInner) {
         cardInner.classList.add('reduced-fade');
@@ -1755,7 +1776,7 @@
       return;
     }
 
-    if (targetView === 'bm' || targetView === 'en') state.lang = targetView;
+    if (targetView === 'bm' || targetView === 'en') applyCardLangChange(targetView);
     state.view = targetView;
 
     phys.backFace = nextFace;
@@ -1993,7 +2014,7 @@
         const visibleView = getViewFromFace(phys.frontFace);
         if (state.view !== visibleView) {
           state.view = visibleView;
-          if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
+          if (visibleView === 'bm' || visibleView === 'en') applyCardLangChange(visibleView);
           updateLabelsAndStyles();
         }
         phys.mode = 'rebound';
@@ -2018,7 +2039,7 @@
         } else {
           if (state.view !== visibleView) {
             state.view = visibleView;
-            if (visibleView === 'bm' || visibleView === 'en') state.lang = visibleView;
+            if (visibleView === 'bm' || visibleView === 'en') applyCardLangChange(visibleView);
             updateLabelsAndStyles();
           }
           phys.mode = 'rebound';
@@ -2384,14 +2405,40 @@
     tilt.targetRy = 0;
   }
 
+  function straightenCardImmediate() {
+    resetGimbalBaseline();
+    tilt.curRx = 0;
+    tilt.curRy = 0;
+    tilt.inertiaRx = 0;
+    tilt.inertiaRy = 0;
+    tilt.inertiaZ = 0;
+    phys.pressRx = 0;
+    phys.pressRy = 0;
+    phys.targetPressRx = 0;
+    phys.targetPressRy = 0;
+    phys.offDeg = 0;
+    phys.targetOffDeg = 0;
+    phys.liftZ = 0;
+    phys.targetLiftZ = 0;
+    phys.pressScale = 1;
+    phys.targetPressScale = 1;
+    applyCardTransform();
+    if (cardInner) {
+      cardInner.style.transform = 'translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+    }
+  }
+
   // =========================================================================
-  // REAL-TIME VIEW SWITCHER (0MS) & AUTO-LANDSCAPE SCAN MODE
+  // REAL-TIME VIEW SWITCHER (0MS) & AUTO-LANDSCAPE SCAN MODE + FLIP BRIDGE
   // =========================================================================
   const viewOrder = { bm: 0, photo: 1, en: 2 };
 
   // BM / Photo / EN buttons execute IMMEDIATELY (0ms delay) for real-time card flipping
   function switchToViewViaButton(targetView) {
     requestGyroPermissionOnce();
+    if (targetView === 'bm' || targetView === 'en') {
+      savePreferredLang(targetView);
+    }
     if (targetView === state.view) {
       if (phys.mode === 'flip') return;
       triggerCentrePress();
@@ -2405,7 +2452,7 @@
   if (btnPhoto) btnPhoto.addEventListener('click', () => switchToViewViaButton('photo'));
   if (btnEN) btnEN.addEventListener('click', () => switchToViewViaButton('en'));
 
-  function setScanMode(enable) {
+  function applyScanModeCore(enable) {
     state.isScanMode = Boolean(enable);
 
     if (cardStage) cardStage.classList.add('mode-animating');
@@ -2414,7 +2461,7 @@
     modeTransitionTimer = setTimeout(() => {
       if (cardStage) cardStage.classList.remove('mode-animating');
       if (controlsBar) controlsBar.classList.remove('mode-animating');
-    }, 380);
+    }, 440);
 
     if (cardStage) cardStage.classList.toggle('scan-mode', state.isScanMode);
     if (controlsBar) controlsBar.classList.toggle('scan-mode', state.isScanMode);
@@ -2440,9 +2487,19 @@
       }
     }
 
-    resetGimbalBaseline();
+    straightenCardImmediate();
     updateLabelsAndStyles();
-    scheduleScaleUpdate(true);
+    updateViewportScale(true);
+  }
+
+  function setScanMode(enable) {
+    const nextState = Boolean(enable);
+    if (typeof window.toggleScanModeWithFLIP === 'function') {
+      window.toggleScanModeWithFLIP(nextState, () => applyScanModeCore(nextState));
+    } else {
+      applyScanModeCore(nextState);
+      scheduleScaleUpdate(true);
+    }
   }
 
   if (scanModeBtn) {
@@ -3836,7 +3893,7 @@
   bindLocalUpload(uploadContactInput, null, null, 'contact');
 
   // =========================================================================
-  // PAPER GRAIN TEXTURE, SQUARE ICONS, URL PARAMS & SERVICE WORKER
+  // PAPER GRAIN TEXTURE, SQUARE ICONS, MEMORI BAHASA, URL PARAMS & SERVICE WORKER
   // =========================================================================
   function setupPaperGrainTexture() {
     try {
@@ -3963,6 +4020,21 @@
 
   function applyInitialUrlParams() {
     try {
+      // 1. Baca memori bahasa terakhir pelawat (preferredCardLang)
+      let savedLang = '';
+      try {
+        savedLang = (localStorage.getItem('preferredCardLang') || '').toLowerCase();
+      } catch (_) {}
+
+      if (savedLang === 'en') {
+        state.lang = 'en';
+        state.view = 'en';
+      } else {
+        state.lang = 'bm';
+        state.view = 'bm';
+      }
+
+      // 2. Parameter URL (jika diberikan) boleh mengatasi tetapan awal
       const params = new URLSearchParams(window.location.search || '');
       const langParam = (params.get('lang') || '').toLowerCase();
       const viewParam = (params.get('view') || '').toLowerCase();
@@ -3971,9 +4043,11 @@
       if (langParam === 'en' || langParam === 'bi') {
         state.lang = 'en';
         state.view = 'en';
+        savePreferredLang('en');
       } else if (langParam === 'bm' || langParam === 'ms') {
         state.lang = 'bm';
         state.view = 'bm';
+        savePreferredLang('bm');
       }
 
       if (viewParam === 'photo' || viewParam === 'gambar' || viewParam === 'id') {
@@ -3981,9 +4055,11 @@
       } else if (viewParam === 'en' || viewParam === 'back') {
         state.lang = 'en';
         state.view = 'en';
+        savePreferredLang('en');
       } else if (viewParam === 'bm' || viewParam === 'front') {
         state.lang = 'bm';
         state.view = 'bm';
+        savePreferredLang('bm');
       }
 
       phys.frontFace = getFaceElement(state.view);
@@ -4131,199 +4207,3 @@ document.addEventListener('copy', (e) => {
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
   }
-}, true);
-
-/* === JADUAL LANGSUNG MY GMT+8: HARI, TARIKH MASIHI & HIJRAH, PENAFIAN & CUTI UMUM === */
-function startLiveMytSchedule(variableHolidaysList) {
-  const pill = document.getElementById('availabilityPill');
-  const dot = document.getElementById('availabilityDot');
-  if (!pill) return;
-
-  pill.removeAttribute('title');
-
-  // Cuti Tetap Tahunan (Persekutuan & Negeri Selangor — automatik setiap tahun)
-  const FIXED_MM_DD = new Set([
-    '01-01', // Tahun Baru
-    '05-01', // Hari Pekerja
-    '08-31', // Hari Kebangsaan
-    '09-16', // Hari Malaysia
-    '12-11', // Hari Keputeraan Sultan Selangor
-    '12-25'  // Hari Krismas
-  ]);
-
-  const VARIABLE_YYYY_MM_DD = new Set(variableHolidaysList);
-
-  const bmDays = {
-    Sun: 'Ahad', Mon: 'Isnin', Tue: 'Selasa', Wed: 'Rabu',
-    Thu: 'Khamis', Fri: 'Jumaat', Sat: 'Sabtu'
-  };
-  const enDays = {
-    Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
-    Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday'
-  };
-  const bmMonths = [
-    'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
-    'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
-  ];
-  const enMonths = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-  const hijriBmMonths = [
-    'Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir',
-    'Jamadilawal', 'Jamadilakhir', 'Rejab', 'Syaaban',
-    'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'
-  ];
-  const hijriEnMonths = [
-    'Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani',
-    'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Shaban',
-    'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'
-  ];
-
-  function updateClockAndStatus() {
-    const now = new Date();
-    const parts = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Kuala_Lumpur',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false
-    }).formatToParts(now);
-
-    const map = {};
-    parts.forEach((p) => { map[p.type] = p.value; });
-
-    const weekday = map.weekday || '';
-    const yyyyMmDd = `${map.year}-${map.month}-${map.day}`;
-    const mmDd = `${map.month}-${map.day}`;
-    const hour = parseInt(map.hour || '0', 10);
-    const minute = parseInt(map.minute || '0', 10);
-    const totalMins = hour * 60 + minute;
-    const timeStr = `${map.hour}:${map.minute}:${map.second}`;
-
-    const isWeekend = weekday === 'Sat' || weekday === 'Sun';
-    const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
-    const isWorkingDay = !isWeekend && !isPublicHoliday;
-
-    let state = 'after'; // 'office' | 'lunch' | 'after'
-    let isBlinking = false;
-    let hasRedGlow = false;
-
-    if (isWorkingDay) {
-      if (totalMins >= 8 * 60 && totalMins < 13 * 60) {
-        state = 'office';
-        isBlinking = totalMins >= 12 * 60 + 30; // 12:30–12:59 bullet hijau berkelip
-      } else if (totalMins >= 13 * 60 && totalMins < 14 * 60) {
-        state = 'lunch';
-        isBlinking = totalMins >= 13 * 60 + 30; // 13:30–13:59 bullet kuning berkelip
-      } else if (totalMins >= 14 * 60 && totalMins < 17 * 60) {
-        state = 'office';
-        isBlinking = totalMins >= 16 * 60 + 30; // 16:30–16:59 bullet hijau berkelip
-      } else {
-        state = 'after';
-        isBlinking = totalMins >= 7 * 60 + 30 && totalMins < 8 * 60; // 07:30–07:59 bullet merah berkelip
-        hasRedGlow =
-          (totalMins >= 6 * 60 && totalMins < 8 * 60) ||
-          (totalMins >= 17 * 60 && totalMins < 19 * 60);
-      }
-    }
-
-    const isEnglish =
-      document.documentElement.lang === 'en' ||
-      document.body.dataset.lang === 'en' ||
-      Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
-
-    // 1. Kemas kini teks pill status utama
-    let labelText = '';
-    if (isWeekend) {
-      labelText = isEnglish ? `Weekend · ${timeStr} MY GMT+8` : `Hujung Minggu · ${timeStr} MY GMT+8`;
-    } else if (isPublicHoliday) {
-      labelText = isEnglish ? `Public Holiday · ${timeStr} MY GMT+8` : `Cuti Umum · ${timeStr} MY GMT+8`;
-    } else if (state === 'office') {
-      labelText = isEnglish ? `Office Hours · ${timeStr} MY GMT+8` : `Waktu Pejabat · ${timeStr} MY GMT+8`;
-    } else if (state === 'lunch') {
-      labelText = isEnglish ? `Lunch Break · ${timeStr} MY GMT+8` : `Waktu Rehat · ${timeStr} MY GMT+8`;
-    } else {
-      labelText = isEnglish ? `After Hours · ${timeStr} MY GMT+8` : `Luar Waktu Pejabat · ${timeStr} MY GMT+8`;
-    }
-
-    const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
-    if (textTargets.length > 0) {
-      textTargets.forEach((el) => { el.textContent = labelText; });
-    } else {
-      const span = Array.from(pill.querySelectorAll('span')).find(
-        (s) => s.id !== 'availabilityDot' && !s.classList.contains('is-ghost')
-      );
-      if (span) span.textContent = labelText;
-    }
-
-    // 2. Kemas kini Hari + Tarikh Masihi & Hijrah automatik
-    const dualDateEl = document.getElementById('dualCalendarDate');
-    if (dualDateEl) {
-      const dayName = isEnglish ? (enDays[weekday] || weekday) : (bmDays[weekday] || weekday);
-      const dayNum = parseInt(map.day || '1', 10);
-      const monthIdx = parseInt(map.month || '1', 10) - 1;
-      const gregorianStr = isEnglish
-        ? `${dayName}, ${dayNum} ${enMonths[monthIdx]} ${map.year}`
-        : `${dayName}, ${dayNum} ${bmMonths[monthIdx]} ${map.year}`;
-
-      const hijriParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-        timeZone: 'Asia/Kuala_Lumpur',
-        day: 'numeric',
-        month: 'numeric',
-        year: 'numeric'
-      }).formatToParts(now);
-
-      const hMap = {};
-      hijriParts.forEach((p) => { hMap[p.type] = p.value; });
-      const hDay = hMap.day || '1';
-      const hMonthIdx = Math.max(0, Math.min(11, parseInt(hMap.month || '1', 10) - 1));
-      const hYear = (hMap.year || '').replace(/\D/g, '');
-      const hijriStr = isEnglish
-        ? `${hDay} ${hijriEnMonths[hMonthIdx]} ${hYear}H`
-        : `${hDay} ${hijriBmMonths[hMonthIdx]} ${hYear}H`;
-
-      dualDateEl.textContent = `${gregorianStr} · ${hijriStr}`;
-    }
-
-    // 3. Kemas kini teks Penafian Rasmi (BM & British English)
-    const disclaimerEl = document.getElementById('officeHoursDisclaimer');
-    if (disclaimerEl) {
-      disclaimerEl.innerHTML = isEnglish
-        ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
-        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.';
-    }
-
-    // 4. Selaraskan warna bullet, glow bar, dan label 'Penafian Rasmi:'
-    [pill, dot, ...document.querySelectorAll('.disclaimer-label')].filter(Boolean).forEach((el) => {
-      el.classList.toggle('is-office-hours', state === 'office');
-      el.classList.toggle('is-lunch-break', state === 'lunch');
-      el.classList.toggle('is-after-hours', state === 'after');
-      el.classList.toggle('is-blinking', isBlinking);
-      el.classList.toggle('has-red-glow', hasRedGlow);
-    });
-  }
-
-  updateClockAndStatus();
-  setInterval(updateClockAndStatus, 1000);
-}
-
-/* ============================================================================
-   EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
-   ============================================================================ */
-startLiveMytSchedule([
-  // 2027
-  '2027-01-21',                           // Thaipusam
-  '2027-02-06', '2027-02-07', '2027-02-08', // Tahun Baru Cina & Cuti Ganti
-  '2027-02-24',                           // Nuzul Al-Quran
-  '2027-03-10', '2027-03-11',             // Hari Raya Aidilfitri
-  '2027-05-17',                           // Hari Raya Aidiladha
-  '2027-05-20',                           // Hari Wesak
-  '2027-06-06', '2027-06-07',             // Awal Muharram & Hari Keputeraan YDP Agong
-  '2027-08-15',                           // Maulidur Rasul
-  '2027-10-28'                            // Deepavali
-]);
