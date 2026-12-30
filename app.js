@@ -4133,7 +4133,7 @@ document.addEventListener('copy', (e) => {
   }
 }, true);
 
-/* === COMPLETE ENGINE: 120FPS MILLISECONDS, AUTO-LOCATION SOLAT, PUASA & ANIMATIONS === */
+/* === FLICKER-FREE 120FPS MILLISECONDS, AUTO-LOCATION SOLAT, PUASA & ANIMATIONS === */
 function startLiveMytSchedule(variableHolidaysList) {
   const pill = document.getElementById('availabilityPill');
   const dot = document.getElementById('availabilityDot');
@@ -4141,14 +4141,12 @@ function startLiveMytSchedule(variableHolidaysList) {
 
   pill.removeAttribute('title');
 
-  // 1. One-time Sleek Staggered Entrance (< 800ms, no splash screen)
+  // 1. One-time Sleek Staggered Entrance (< 800ms)
   document.body.classList.add('is-entering');
   document.querySelectorAll('[data-entrance="row"]').forEach((row, idx) => {
     row.style.setProperty('--stagger-delay', `${220 + idx * 45}ms`);
   });
-  setTimeout(() => {
-    document.body.classList.remove('is-entering');
-  }, 820);
+  setTimeout(() => document.body.classList.remove('is-entering'), 820);
 
   // 2. Persistent Language Memory (BM or EN across page reloads)
   const savedLang = localStorage.getItem('preferredCardLang');
@@ -4181,7 +4179,6 @@ function startLiveMytSchedule(variableHolidaysList) {
       }
     }
 
-    // 3. Scan Mode FLIP Choreography (420ms)
     const scanBtn = e.target.closest('#scanModeBtn, #exitScanBtn, [data-action="scan"]');
     if (scanBtn) {
       const controls = document.getElementById('controlsBar');
@@ -4204,23 +4201,26 @@ function startLiveMytSchedule(variableHolidaysList) {
     }
   });
 
-  // Helper: Vertical Directional Slide-Fade (6px) when automatic prayer/fasting/date text changes
-  function animateTimeChange(el, nextValue, isHtml = false) {
-    if (!el) return;
-    const current = isHtml ? el.innerHTML : el.textContent;
-    if (current === nextValue) return;
+  // Safe Vertical Slide-Fade: only triggers when targetValue actually changes (never resets on 120fps frames)
+  function animateTimeChange(el, nextValue) {
+    if (!el || el.dataset.targetValue === nextValue) return;
+    const isInitial = !el.dataset.targetValue;
+    el.dataset.targetValue = nextValue;
+    if (isInitial) {
+      el.textContent = nextValue;
+      return;
+    }
     el.classList.remove('is-time-slide-in');
     el.classList.add('is-time-slide-out');
     clearTimeout(el._slideTimer);
     el._slideTimer = setTimeout(() => {
-      if (isHtml) el.innerHTML = nextValue;
-      else el.textContent = nextValue;
+      el.textContent = nextValue;
       el.classList.remove('is-time-slide-out');
       el.classList.add('is-time-slide-in');
     }, 220);
   }
 
-  // 4. Prayer Times State (Default Shah Alam SGR01 MY GMT+8 + Live JAKIM/Aladhan sync)
+  // 3. Prayer Times State (Immediate Shah Alam SGR01 baseline + Live JAKIM/Aladhan sync)
   let activeLocation = {
     city: 'Shah Alam',
     zone: 'SGR01',
@@ -4330,7 +4330,7 @@ function startLiveMytSchedule(variableHolidaysList) {
   const gpsBtn = document.getElementById('refreshGpsBtn');
   if (gpsBtn) gpsBtn.addEventListener('click', () => detectLocationSilently(true));
 
-  // 5. Fixed & Variable Public Holidays (Malaysia Federal & Selangor)
+  // 4. Fixed & Variable Public Holidays
   const FIXED_MM_DD = new Set(['01-01', '05-01', '08-31', '09-16', '12-11', '12-25']);
   const VARIABLE_YYYY_MM_DD = new Set(variableHolidaysList);
 
@@ -4340,8 +4340,6 @@ function startLiveMytSchedule(variableHolidaysList) {
   const enMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const hijriBmMonths = ['Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir', 'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'];
   const hijriEnMonths = ['Muharram', 'Safar', 'Rabi al-Awwal', 'Rabi al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Shaban', 'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'];
-
-  let lastSec = '';
 
   function updateClockAndStatus() {
     const now = new Date();
@@ -4361,8 +4359,7 @@ function startLiveMytSchedule(variableHolidaysList) {
     const minute = parseInt(map.minute || '0', 10);
     const totalMins = hour * 60 + minute;
     const msTwoDigits = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
-    const secChanged = lastSec !== map.second;
-    lastSec = map.second;
+    const timeStr = `${map.hour}:${map.minute}:${map.second}.${msTwoDigits}`;
 
     const isWeekend = weekday === 'Sat' || weekday === 'Sun';
     const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
@@ -4394,7 +4391,7 @@ function startLiveMytSchedule(variableHolidaysList) {
       document.body.dataset.lang === 'en' ||
       Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
 
-    // Live Clock with rolling seconds & static .00 milliseconds
+    // Smooth, flicker-free clock string (no extra spaces or per-frame span injection)
     const prefix = isWeekend
       ? (isEnglish ? 'Weekend' : 'Hujung Minggu')
       : isPublicHoliday
@@ -4405,14 +4402,10 @@ function startLiveMytSchedule(variableHolidaysList) {
             ? (isEnglish ? 'Lunch Break' : 'Waktu Rehat')
             : (isEnglish ? 'After Hours' : 'Luar Waktu Pejabat');
 
-    const secHtml = secChanged
-      ? `<span class="clock-digit-roll">${map.second}</span>`
-      : `<span>${map.second}</span>`;
-    const clockHtml = `${prefix} · ${map.hour}:${map.minute}:${secHtml}.${msTwoDigits} MY GMT+8`;
-
+    const clockText = `${prefix} · ${timeStr} MY GMT+8`;
     const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
     if (textTargets.length > 0) {
-      textTargets.forEach((el) => { el.innerHTML = clockHtml; });
+      textTargets.forEach((el) => { el.textContent = clockText; });
     }
 
     // Local prayer time calculation (Hijri date advances at Maghrib)
@@ -4528,10 +4521,10 @@ function startLiveMytSchedule(variableHolidaysList) {
     const locEl = document.getElementById('detectedLocationText');
     const prayerEl = document.getElementById('prayerStateText');
     const fastingEl = document.getElementById('fastingStateText');
-    animateTimeChange(locEl, activeLocation.city, false);
-    animateTimeChange(prayerEl, prayerPhase, false);
+    animateTimeChange(locEl, activeLocation.city);
+    animateTimeChange(prayerEl, prayerPhase);
     if (fastingEl) {
-      animateTimeChange(fastingEl, fastingText, false);
+      animateTimeChange(fastingEl, fastingText);
       fastingEl.classList.toggle('is-fasting-forbidden', isForbiddenFast);
     }
 
@@ -4542,7 +4535,7 @@ function startLiveMytSchedule(variableHolidaysList) {
       const monthIdx = parseInt(map.month || '1', 10) - 1;
       const gregorianStr = isEnglish ? `${dayName}, ${dayNum} ${enMonths[monthIdx]} ${map.year}` : `${dayName}, ${dayNum} ${bmMonths[monthIdx]} ${map.year}`;
       const hijriStr = isEnglish ? `${hDay} ${hijriEnMonths[hMonth - 1]} ${hYear}H` : `${hDay} ${hijriBmMonths[hMonth - 1]} ${hYear}H`;
-      animateTimeChange(dualDateEl, `${gregorianStr} · ${hijriStr}`, false);
+      animateTimeChange(dualDateEl, `${gregorianStr} · ${hijriStr}`);
     }
 
     const disclaimerEl = document.getElementById('officeHoursDisclaimer');
@@ -4577,6 +4570,7 @@ function startLiveMytSchedule(variableHolidaysList) {
   });
   clockRafId = requestAnimationFrame(tickSmoothClock);
 }
+
 
 /* ============================================================================
    EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
