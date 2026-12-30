@@ -2819,7 +2819,7 @@
       ].join('\n'),
       copyBio: 'Copy Biography',
       copyAffil: 'Copy Affiliation',
-      copyBoth: 'Copy Both',
+      copyBoth: 'Copy both',
       toastBio: 'Official biography copied',
       toastAffil: 'Official affiliation copied',
       toastBoth: 'Official affiliation and biography copied'
