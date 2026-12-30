@@ -4169,12 +4169,15 @@ function startLiveMytSchedule(variableHolidaysList) {
     });
   }
 
+    let lastAppliedLang = localStorage.getItem('preferredCardLang') || 'bm';
+
   document.addEventListener('click', (e) => {
-    const langBtn = e.target.closest('[data-lang], #langBmBtn, #langEnBtn');
+    const langBtn = e.target.closest('[data-lang="bm"], [data-lang="en"], #langBmBtn, #langEnBtn');
     if (langBtn) {
-      const lang = langBtn.dataset.lang || (langBtn.id === 'langEnBtn' ? 'en' : 'bm');
-      if (lang === 'en' || lang === 'bm') {
-        localStorage.setItem('preferredCardLang', lang);
+      const nextLang = langBtn.dataset.lang || (langBtn.id === 'langEnBtn' ? 'en' : 'bm');
+      if ((nextLang === 'en' || nextLang === 'bm') && nextLang !== lastAppliedLang) {
+        lastAppliedLang = nextLang;
+        localStorage.setItem('preferredCardLang', nextLang);
         triggerLanguageMicroBlur();
       }
     }
@@ -4196,10 +4199,10 @@ function startLiveMytSchedule(variableHolidaysList) {
             });
           }
         }
-        triggerLanguageMicroBlur();
       });
     }
   });
+
 
   // Safe Vertical Slide-Fade: only triggers when targetValue actually changes (never resets on 120fps frames)
   function animateTimeChange(el, nextValue) {
