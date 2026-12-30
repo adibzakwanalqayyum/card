@@ -4133,7 +4133,249 @@ document.addEventListener('copy', (e) => {
   }
 }, true);
 
-/* === JADUAL LANGSUNG MY GMT+8: HARI, TARIKH MASIHI & HIJRAH, PENAFIAN & CUTI UMUM === */
+/* === ENJIN PENUH: MEMORI BAHASA, AUTO-LOKASI SOLAT, FLIP IMBASAN, 10 FASA SOLAT, 7 TAHAP PUASA & JADUAL MY GMT+8 === */
+
+/* 1. ANIMASI PEMUATAN AWAL SEKALI SAHAJA */
+function initStaggeredEntranceOnce() {
+  const run = () => {
+    const rows = document.querySelectorAll('[data-entrance="row"]');
+    rows.forEach((row, index) => {
+      row.style.setProperty('--stagger-delay', `${220 + index * 45}ms`);
+    });
+    document.body.classList.add('is-entering');
+    setTimeout(() => {
+      document.body.classList.remove('is-entering');
+    }, 820);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+  } else {
+    run();
+  }
+}
+
+/* 2. ANIMASI MICRO-BLUR TEKS BM <-> EN (TANPA TRANSLATEY) */
+function triggerLanguageMicroBlur(onMidpoint) {
+  const targets = Array.from(document.querySelectorAll('.i18n-text'));
+  if (targets.length === 0) {
+    if (typeof onMidpoint === 'function') onMidpoint();
+    return;
+  }
+
+  targets.forEach((el) => {
+    clearTimeout(el._langBlurOutTimer);
+    clearTimeout(el._langBlurInTimer);
+    el.style.transition = 'opacity 130ms ease, filter 130ms ease';
+    el.style.opacity = '0';
+    el.style.filter = 'blur(2.5px)';
+  });
+
+  setTimeout(() => {
+    if (typeof onMidpoint === 'function') onMidpoint();
+    requestAnimationFrame(() => {
+      targets.forEach((el) => {
+        el.style.transition = 'opacity 190ms ease, filter 190ms ease';
+        el.style.opacity = '1';
+        el.style.filter = 'blur(0px)';
+        el._langBlurInTimer = setTimeout(() => {
+          el.style.transition = '';
+          el.style.opacity = '';
+          el.style.filter = '';
+        }, 210);
+      });
+    });
+  }, 130);
+}
+
+/* 3. ANIMASI SLIDE PERUBAHAN MASA / TARIKH / SOLAT / PUASA */
+function animateTimeChange(el, nextValue, isHtml = false) {
+  if (!el) return;
+  if (el._timePendingValue === nextValue) return;
+  const current = isHtml ? el.innerHTML : el.textContent;
+  if (current === nextValue) {
+    el._timePendingValue = nextValue;
+    return;
+  }
+
+  // Paparan awal tanpa slide-out
+  if (!el._timeInitialized) {
+    el._timeInitialized = true;
+    el._timePendingValue = nextValue;
+    if (isHtml) el.innerHTML = nextValue;
+    else el.textContent = nextValue;
+    return;
+  }
+
+  el._timePendingValue = nextValue;
+  clearTimeout(el._timeOutTimer);
+  clearTimeout(el._timeInTimer);
+  el.classList.remove('is-time-slide-in');
+  el.classList.add('is-time-slide-out');
+
+  el._timeOutTimer = setTimeout(() => {
+    if (isHtml) el.innerHTML = nextValue;
+    else el.textContent = nextValue;
+    el.classList.remove('is-time-slide-out');
+    el.classList.add('is-time-slide-in');
+    el._timeInTimer = setTimeout(() => {
+      el.classList.remove('is-time-slide-in');
+    }, 260);
+  }, 220);
+}
+
+/* 4. KOREOGRAFI FLIP MOD IMBASAN (420ms CUBIC-BEZIER) */
+function toggleScanModeWithFLIP(forceEnable) {
+  const stage = document.getElementById('cardStage');
+  const inner = document.getElementById('cardInner');
+  const scanBtn = document.getElementById('scanModeBtn');
+  const exitBtn = document.getElementById('exitScanModeBtn');
+
+  const firstRect = stage ? stage.getBoundingClientRect() : null;
+
+  const willEnable =
+    typeof forceEnable === 'boolean'
+      ? forceEnable
+      : !document.body.classList.contains('scan-bg');
+
+  if (typeof forceEnable === 'boolean') {
+    document.body.classList.toggle('scan-bg', willEnable);
+    document.documentElement.classList.toggle('scan-bg', willEnable);
+  }
+
+  // Luruskan kad kepada 0 darjah semasa peralihan mod imbasan
+  if (inner) {
+    inner.style.transform = 'translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+  }
+
+  // Micro-blur dissolve pada label .i18n-text butang Mod Imbasan sahaja (kotak & ikon SVG kekal)
+  const isEnglish =
+    document.documentElement.lang.toLowerCase().startsWith('en') ||
+    document.body.dataset.lang === 'en';
+
+  const labelTargets = [
+    ...(scanBtn ? scanBtn.querySelectorAll('.i18n-text') : []),
+    ...(exitBtn ? exitBtn.querySelectorAll('.i18n-text') : [])
+  ];
+
+  labelTargets.forEach((lbl) => {
+    lbl.style.transition = 'opacity 130ms ease, filter 130ms ease';
+    lbl.style.opacity = '0';
+    lbl.style.filter = 'blur(2.5px)';
+    setTimeout(() => {
+      if (lbl.dataset.scanLabel !== undefined || lbl.id === 'scanModeLabel') {
+        lbl.textContent = willEnable
+          ? (isEnglish ? 'Exit Scan Mode' : 'Keluar Mod Imbasan')
+          : (isEnglish ? 'Scan Mode' : 'Mod Imbasan');
+      }
+      requestAnimationFrame(() => {
+        lbl.style.transition = 'opacity 190ms ease, filter 190ms ease';
+        lbl.style.opacity = '1';
+        lbl.style.filter = 'blur(0px)';
+      });
+    }, 130);
+  });
+
+  if (!stage || !firstRect) return;
+
+  requestAnimationFrame(() => {
+    const lastRect = stage.getBoundingClientRect();
+    if (!lastRect.width || !lastRect.height) return;
+
+    const dx = firstRect.left - lastRect.left;
+    const dy = firstRect.top - lastRect.top;
+    const sx = firstRect.width / lastRect.width;
+    const sy = firstRect.height / lastRect.height;
+
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs(sx - 1) < 0.01 && Math.abs(sy - 1) < 0.01) {
+      return;
+    }
+
+    stage.style.transition = 'none';
+    stage.style.transformOrigin = 'top left';
+    stage.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+
+    requestAnimationFrame(() => {
+      stage.style.transition = 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)';
+      stage.style.transform = 'translate3d(0px, 0px, 0px) scale(1, 1)';
+      setTimeout(() => {
+        stage.style.transition = '';
+        stage.style.transform = '';
+        stage.style.transformOrigin = '';
+      }, 440);
+    });
+  });
+}
+
+/* 5. SIMPANAN MEMORI BAHASA TERAKHIR PELAWAT (preferredCardLang) */
+(function initPreferredCardLangAndFlipHooks() {
+  const STORAGE_KEY = 'preferredCardLang';
+
+  function savePreferredLang(lang) {
+    try {
+      if (lang === 'en' || lang === 'bm') {
+        localStorage.setItem(STORAGE_KEY, lang);
+      }
+    } catch (_) {}
+  }
+
+  function bindHooks() {
+    const btnBM = document.getElementById('btnBM');
+    const btnEN = document.getElementById('btnEN');
+    const scanModeBtn = document.getElementById('scanModeBtn');
+    const exitScanModeBtn = document.getElementById('exitScanModeBtn');
+
+    if (btnBM) btnBM.addEventListener('click', () => savePreferredLang('bm'));
+    if (btnEN) btnEN.addEventListener('click', () => savePreferredLang('en'));
+
+    // Pantau perubahan bahasa (termasuk leretan 3D kad) untuk simpan memori & micro-blur .i18n-text
+    let observedLang = document.body.dataset.lang || 'bm';
+    const langObserver = new MutationObserver(() => {
+      const nextLang = document.body.dataset.lang || (document.documentElement.lang.startsWith('en') ? 'en' : 'bm');
+      if (nextLang !== observedLang) {
+        observedLang = nextLang;
+        savePreferredLang(nextLang);
+        triggerLanguageMicroBlur();
+      }
+    });
+    langObserver.observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
+
+    // Koreografi FLIP apabila Mod Imbasan ditogol
+    if (scanModeBtn) {
+      scanModeBtn.addEventListener('click', () => {
+        const nextScan = !document.body.classList.contains('scan-bg');
+        toggleScanModeWithFLIP(nextScan);
+      }, true);
+    }
+    if (exitScanModeBtn) {
+      exitScanModeBtn.addEventListener('click', () => {
+        toggleScanModeWithFLIP(false);
+      }, true);
+    }
+
+    // Pulihkan bahasa terakhir pelawat apabila halaman dibuka/dimuat semula (kecuali URL ada ?lang= / ?view=)
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      const hasExplicitUrlLang = params.has('lang') || params.has('view');
+      const savedLang = localStorage.getItem(STORAGE_KEY);
+      if (!hasExplicitUrlLang && savedLang === 'en') {
+        const currentLang = document.body.dataset.lang || 'bm';
+        if (currentLang !== 'en' && btnEN) {
+          setTimeout(() => btnEN.click(), 60);
+        }
+      }
+    } catch (_) {}
+  }
+
+  initStaggeredEntranceOnce();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindHooks, { once: true });
+  } else {
+    bindHooks();
+  }
+})();
+
+/* 6. ENJIN UTAMA: JADUAL MY GMT+8 + AUTO-LOKASI SOLAT + 10 FASA SOLAT + 7 TAHAP PUASA */
 function startLiveMytSchedule(variableHolidaysList) {
   const pill = document.getElementById('availabilityPill');
   const dot = document.getElementById('availabilityDot');
@@ -4151,7 +4393,7 @@ function startLiveMytSchedule(variableHolidaysList) {
     '12-25'  // Hari Krismas
   ]);
 
-  const VARIABLE_YYYY_MM_DD = new Set(variableHolidaysList);
+  const VARIABLE_YYYY_MM_DD = new Set(variableHolidaysList || []);
 
   const bmDays = {
     Sun: 'Ahad', Mon: 'Isnin', Tue: 'Selasa', Wed: 'Rabu',
@@ -4180,6 +4422,275 @@ function startLiveMytSchedule(variableHolidaysList) {
     'Ramadan', 'Shawwal', 'Dhu al-Qadah', 'Dhu al-Hijjah'
   ];
 
+  // Peta Zon Rasmi e-Solat JAKIM Seluruh Malaysia (untuk padanan koordinat terdekat)
+  const JAKIM_ZONES = [
+    { zone: 'SGR01', name: 'Shah Alam', lat: 3.0733, lon: 101.5185 },
+    { zone: 'SGR02', name: 'Kuala Selangor', lat: 3.3500, lon: 101.2500 },
+    { zone: 'SGR03', name: 'Banting', lat: 2.8136, lon: 101.5019 },
+    { zone: 'WLY01', name: 'Kuala Lumpur', lat: 3.1390, lon: 101.6869 },
+    { zone: 'WLY02', name: 'Labuan', lat: 5.2831, lon: 115.2308 },
+    { zone: 'JHR01', name: 'Pulau Aur', lat: 2.4480, lon: 104.5210 },
+    { zone: 'JHR02', name: 'Johor Bahru', lat: 1.4927, lon: 103.7414 },
+    { zone: 'JHR03', name: 'Kluang', lat: 2.0301, lon: 103.3185 },
+    { zone: 'JHR04', name: 'Batu Pahat', lat: 1.8548, lon: 102.9325 },
+    { zone: 'KDH01', name: 'Alor Setar', lat: 6.1248, lon: 100.3678 },
+    { zone: 'KDH02', name: 'Sungai Petani', lat: 5.6470, lon: 100.4877 },
+    { zone: 'KDH04', name: 'Baling', lat: 5.6760, lon: 100.9178 },
+    { zone: 'KDH05', name: 'Kulim', lat: 5.3717, lon: 100.5553 },
+    { zone: 'KDH06', name: 'Langkawi', lat: 6.3500, lon: 99.8000 },
+    { zone: 'KTN01', name: 'Kota Bharu', lat: 6.1254, lon: 102.2381 },
+    { zone: 'KTN02', name: 'Gua Musang', lat: 4.8844, lon: 101.9644 },
+    { zone: 'MLK01', name: 'Melaka', lat: 2.1896, lon: 102.2501 },
+    { zone: 'NSN01', name: 'Tampin', lat: 2.4701, lon: 102.2302 },
+    { zone: 'NSN02', name: 'Seremban', lat: 2.7258, lon: 101.9424 },
+    { zone: 'PHG02', name: 'Kuantan', lat: 3.8077, lon: 103.3260 },
+    { zone: 'PHG03', name: 'Temerloh', lat: 3.4506, lon: 102.4176 },
+    { zone: 'PHG04', name: 'Bentong', lat: 3.5223, lon: 101.9087 },
+    { zone: 'PHG05', name: 'Genting', lat: 3.4236, lon: 101.7932 },
+    { zone: 'PHG06', name: 'Cameron Highlands', lat: 4.4721, lon: 101.3801 },
+    { zone: 'PLS01', name: 'Kangar', lat: 6.4414, lon: 100.1986 },
+    { zone: 'PNG01', name: 'Pulau Pinang', lat: 5.4141, lon: 100.3288 },
+    { zone: 'PRK01', name: 'Tapah', lat: 4.1976, lon: 101.2630 },
+    { zone: 'PRK02', name: 'Ipoh', lat: 4.5975, lon: 101.0901 },
+    { zone: 'PRK03', name: 'Gerik', lat: 5.4260, lon: 101.1325 },
+    { zone: 'PRK05', name: 'Teluk Intan', lat: 4.0224, lon: 101.0208 },
+    { zone: 'PRK06', name: 'Taiping', lat: 4.8519, lon: 100.7416 },
+    { zone: 'TRG01', name: 'Kuala Terengganu', lat: 5.3296, lon: 103.1370 },
+    { zone: 'TRG02', name: 'Besut', lat: 5.8329, lon: 102.5506 },
+    { zone: 'TRG03', name: 'Hulu Terengganu', lat: 5.0706, lon: 103.0124 },
+    { zone: 'TRG04', name: 'Kemaman', lat: 4.2332, lon: 103.4228 },
+    { zone: 'SBH01', name: 'Sandakan', lat: 5.8402, lon: 118.1179 },
+    { zone: 'SBH04', name: 'Tawau', lat: 4.2447, lon: 117.8912 },
+    { zone: 'SBH05', name: 'Kudat', lat: 6.8831, lon: 116.8466 },
+    { zone: 'SBH07', name: 'Kota Kinabalu', lat: 5.9804, lon: 116.0735 },
+    { zone: 'SBH08', name: 'Keningau', lat: 5.3378, lon: 116.1602 },
+    { zone: 'SWK01', name: 'Limbang', lat: 4.7500, lon: 115.0000 },
+    { zone: 'SWK02', name: 'Miri', lat: 4.3995, lon: 113.9914 },
+    { zone: 'SWK04', name: 'Sibu', lat: 2.2873, lon: 111.8305 },
+    { zone: 'SWK05', name: 'Bintulu', lat: 3.1713, lon: 113.0419 },
+    { zone: 'SWK08', name: 'Kuching', lat: 1.5533, lon: 110.3592 }
+  ];
+
+  // Fallback waktu solat harian tempatan (SGR01 · Shah Alam, MY GMT+8) jika luar talian / GPS ditolak
+  const DEFAULT_SHAH_ALAM_PRAYERS = {
+    fajr: 5 * 60 + 55,    // 05:55
+    syuruk: 7 * 60 + 10,  // 07:10
+    dhuhr: 13 * 60 + 15,  // 13:15
+    asr: 16 * 60 + 35,    // 16:35
+    maghrib: 19 * 60 + 15,// 19:15
+    isha: 20 * 60 + 28    // 20:28
+  };
+
+  const prayerState = {
+    zone: 'SGR01',
+    locationLabel: 'SGR01 · Shah Alam',
+    timeZone: 'Asia/Kuala_Lumpur',
+    isMalaysia: true,
+    timings: { ...DEFAULT_SHAH_ALAM_PRAYERS }
+  };
+
+  function parseHmToMins(str, fallback) {
+    if (!str || typeof str !== 'string') return fallback;
+    const match = str.match(/(\d{1,2}):(\d{2})/);
+    if (!match) return fallback;
+    return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+  }
+
+  function isInMalaysiaCoords(lat, lon) {
+    const peninsular = lat >= 1.15 && lat <= 6.85 && lon >= 99.55 && lon <= 104.60;
+    const eastMY = lat >= 0.85 && lat <= 7.45 && lon >= 109.45 && lon <= 119.35;
+    return peninsular || eastMY;
+  }
+
+  function findNearestJakimZone(lat, lon) {
+    let best = JAKIM_ZONES[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < JAKIM_ZONES.length; i++) {
+      const z = JAKIM_ZONES[i];
+      const d = Math.hypot(lat - z.lat, lon - z.lon);
+      if (d < bestDist) {
+        bestDist = d;
+        best = z;
+      }
+    }
+    return best;
+  }
+
+  function resetToShahAlamDefault() {
+    prayerState.zone = 'SGR01';
+    prayerState.locationLabel = 'SGR01 · Shah Alam';
+    prayerState.timeZone = 'Asia/Kuala_Lumpur';
+    prayerState.isMalaysia = true;
+    prayerState.timings = { ...DEFAULT_SHAH_ALAM_PRAYERS };
+    updatePrayerLocationBadge();
+  }
+
+  function updatePrayerLocationBadge() {
+    const locEl = document.getElementById('prayerLocationLabel');
+    if (locEl) {
+      animateTimeChange(locEl, prayerState.locationLabel, false);
+    }
+  }
+
+  async function fetchJakimPrayerTimes(zoneObj, customCityName) {
+    const zoneCode = zoneObj.zone || 'SGR01';
+    const labelName = customCityName || zoneObj.name || 'Shah Alam';
+    prayerState.zone = zoneCode;
+    prayerState.locationLabel = `${zoneCode} · ${labelName}`;
+    prayerState.timeZone = 'Asia/Kuala_Lumpur';
+    prayerState.isMalaysia = true;
+    updatePrayerLocationBadge();
+
+    try {
+      const res = await fetch(`https://www.e-solat.gov.my/index.php?r=esolatApi/TakwimSolat&period=today&zone=${encodeURIComponent(zoneCode)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const pt = data && Array.isArray(data.prayerTime) ? data.prayerTime[0] : null;
+        if (pt) {
+          prayerState.timings = {
+            fajr: parseHmToMins(pt.fajr, DEFAULT_SHAH_ALAM_PRAYERS.fajr),
+            syuruk: parseHmToMins(pt.syuruk, DEFAULT_SHAH_ALAM_PRAYERS.syuruk),
+            dhuhr: parseHmToMins(pt.dhuhr, DEFAULT_SHAH_ALAM_PRAYERS.dhuhr),
+            asr: parseHmToMins(pt.asr, DEFAULT_SHAH_ALAM_PRAYERS.asr),
+            maghrib: parseHmToMins(pt.maghrib, DEFAULT_SHAH_ALAM_PRAYERS.maghrib),
+            isha: parseHmToMins(pt.isha, DEFAULT_SHAH_ALAM_PRAYERS.isha)
+          };
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // Sandaran automatik Aladhan untuk koordinat Malaysia jika CORS pelayar menyekat e-Solat
+    try {
+      const res2 = await fetch(`https://api.aladhan.com/v1/timings?latitude=${zoneObj.lat}&longitude=${zoneObj.lon}&method=17`);
+      if (res2.ok) {
+        const json2 = await res2.json();
+        const t = json2 && json2.data && json2.data.timings;
+        if (t) {
+          prayerState.timings = {
+            fajr: parseHmToMins(t.Fajr, DEFAULT_SHAH_ALAM_PRAYERS.fajr),
+            syuruk: parseHmToMins(t.Sunrise, DEFAULT_SHAH_ALAM_PRAYERS.syuruk),
+            dhuhr: parseHmToMins(t.Dhuhr, DEFAULT_SHAH_ALAM_PRAYERS.dhuhr),
+            asr: parseHmToMins(t.Asr, DEFAULT_SHAH_ALAM_PRAYERS.asr),
+            maghrib: parseHmToMins(t.Maghrib, DEFAULT_SHAH_ALAM_PRAYERS.maghrib),
+            isha: parseHmToMins(t.Isha, DEFAULT_SHAH_ALAM_PRAYERS.isha)
+          };
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function fetchAbroadPrayerTimes(lat, lon, cityLabel, tz) {
+    prayerState.zone = 'INTL';
+    prayerState.locationLabel = cityLabel || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+    prayerState.timeZone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuala_Lumpur';
+    prayerState.isMalaysia = false;
+    updatePrayerLocationBadge();
+
+    try {
+      const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=3`);
+      if (res.ok) {
+        const json = await res.json();
+        const t = json && json.data && json.data.timings;
+        const metaTz = json && json.data && json.data.meta && json.data.meta.timezone;
+        if (metaTz) prayerState.timeZone = metaTz;
+        if (t) {
+          prayerState.timings = {
+            fajr: parseHmToMins(t.Fajr, DEFAULT_SHAH_ALAM_PRAYERS.fajr),
+            syuruk: parseHmToMins(t.Sunrise, DEFAULT_SHAH_ALAM_PRAYERS.syuruk),
+            dhuhr: parseHmToMins(t.Dhuhr, DEFAULT_SHAH_ALAM_PRAYERS.dhuhr),
+            asr: parseHmToMins(t.Asr, DEFAULT_SHAH_ALAM_PRAYERS.asr),
+            maghrib: parseHmToMins(t.Maghrib, DEFAULT_SHAH_ALAM_PRAYERS.maghrib),
+            isha: parseHmToMins(t.Isha, DEFAULT_SHAH_ALAM_PRAYERS.isha)
+          };
+        }
+      }
+    } catch (_) {
+      resetToShahAlamDefault();
+    }
+  }
+
+  async function resolveFromCoords(lat, lon, hintCity, hintCountryCode, hintTz) {
+    const inMY = hintCountryCode ? hintCountryCode === 'MY' : isInMalaysiaCoords(lat, lon);
+    if (inMY) {
+      const nearest = findNearestJakimZone(lat, lon);
+      await fetchJakimPrayerTimes(nearest, hintCity || nearest.name);
+    } else {
+      await fetchAbroadPrayerTimes(lat, lon, hintCity, hintTz);
+    }
+  }
+
+  async function detectLocationSilentlyViaIp() {
+    if (!navigator.onLine) {
+      resetToShahAlamDefault();
+      return;
+    }
+    try {
+      const res = await fetch('https://ipwho.is/');
+      if (!res.ok) {
+        resetToShahAlamDefault();
+        return;
+      }
+      const data = await res.json();
+      if (!data || data.success === false || typeof data.latitude !== 'number' || typeof data.longitude !== 'number') {
+        resetToShahAlamDefault();
+        return;
+      }
+      const tz = (data.timezone && data.timezone.id) || 'Asia/Kuala_Lumpur';
+      const city = data.city || data.region || 'Shah Alam';
+      await resolveFromCoords(data.latitude, data.longitude, city, data.country_code, tz);
+    } catch (_) {
+      resetToShahAlamDefault();
+    }
+  }
+
+  function requestFreshGps(fallbackToIp) {
+    if (!('geolocation' in navigator)) {
+      if (fallbackToIp) detectLocationSilentlyViaIp();
+      else resetToShahAlamDefault();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        resolveFromCoords(pos.coords.latitude, pos.coords.longitude, '', '', '');
+      },
+      () => {
+        // Jika pengguna menolak atau gagal -> kekal tenang pada SGR01 · Shah Alam (MY GMT+8) tanpa ralat
+        resetToShahAlamDefault();
+      },
+      { enableHighAccuracy: false, timeout: 6500, maximumAge: 0 }
+    );
+  }
+
+  async function initFreshAutoLocation() {
+    if (!navigator.onLine) {
+      resetToShahAlamDefault();
+      return;
+    }
+    try {
+      if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+        const perm = await navigator.permissions.query({ name: 'geolocation' });
+        if (perm && perm.state === 'granted') {
+          requestFreshGps(false);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    await detectLocationSilentlyViaIp();
+  }
+
+  const refreshGpsBtn = document.getElementById('refreshGpsBtn');
+  if (refreshGpsBtn) {
+    refreshGpsBtn.addEventListener('click', () => {
+      requestFreshGps(false);
+    });
+  }
+
+  // Jalankan pengesanan lokasi segar setiap kali halaman dibuka/dimuat semula
+  initFreshAutoLocation();
+
+  // Format pemasa
   const mytClockFormatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Kuala_Lumpur',
     year: 'numeric',
@@ -4192,227 +4703,212 @@ function startLiveMytSchedule(variableHolidaysList) {
     hour12: false
   });
 
-  const hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-    timeZone: 'Asia/Kuala_Lumpur',
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric'
-  });
-
-  let lastSecEpoch = -1;
-  let cachedMap = {};
-  let lastHijriDateKey = '';
-  let cachedHijriParts = { day: '1', monthIdx: 0, year: '' };
-  let lastIsEnglish = null;
-
-  function smoothSetContent(el, nextValue, isHtml = false) {
-    if (!el) return;
-    if (el._morphPendingValue === nextValue) return;
-    const current = isHtml ? el.innerHTML : el.textContent;
-    if (current === nextValue) {
-      el._morphPendingValue = nextValue;
-      return;
+  function getClockPartsForTz(dateObj, tz) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      const map = {};
+      fmt.formatToParts(dateObj).forEach((p) => { map[p.type] = p.value; });
+      return map;
+    } catch (_) {
+      const map = {};
+      mytClockFormatter.formatToParts(dateObj).forEach((p) => { map[p.type] = p.value; });
+      return map;
     }
-    el._morphPendingValue = nextValue;
-    el.classList.add('is-text-morphing');
-    clearTimeout(el._morphTimer);
-    el._morphTimer = setTimeout(() => {
-      el._morphTimer = null;
-      if (isHtml) el.innerHTML = nextValue;
-      else el.textContent = nextValue;
-      requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
-    }, 130);
   }
 
-  function triggerLanguageMorphPulse() {
-    const pulseTargets = [
-      document.getElementById('cardHeader'),
-      ...document.querySelectorAll('.smooth-morph-text'),
-      ...document.querySelectorAll('#controlsBar .btn-layer:not(.is-ghost)')
-    ].filter(Boolean);
-
-    pulseTargets.forEach((el) => {
-      el.classList.add('is-text-morphing');
-      clearTimeout(el._pulseTimer);
-      el._pulseTimer = setTimeout(() => {
-        el._pulseTimer = null;
-        requestAnimationFrame(() => el.classList.remove('is-text-morphing'));
-      }, 130);
-    });
+  function getHijriPartsForDate(dateObj, tz) {
+    try {
+      const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+        timeZone: tz || 'Asia/Kuala_Lumpur',
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric'
+      });
+      const hMap = {};
+      fmt.formatToParts(dateObj).forEach((p) => { hMap[p.type] = p.value; });
+      return {
+        day: parseInt(hMap.day || '1', 10),
+        month: Math.max(1, Math.min(12, parseInt(hMap.month || '1', 10))),
+        year: (hMap.year || '').replace(/\D/g, '')
+      };
+    } catch (_) {
+      return { day: 1, month: 1, year: '1448' };
+    }
   }
 
-  function updateClockAndStatus() {
-    const now = new Date();
-    const secEpoch = Math.floor(now.getTime() / 1000);
-    if (secEpoch !== lastSecEpoch) {
-      lastSecEpoch = secEpoch;
-      const parts = mytClockFormatter.formatToParts(now);
-      const nextMap = {};
-      parts.forEach((p) => { nextMap[p.type] = p.value; });
-      cachedMap = nextMap;
+  /* 6A. AUTOMASI 10 FASA WAKTU SOLAT & SOLAT SUNAT (TAKWIM SELANGOR / JAKIM) */
+  function computePrayerPhase(localMins, weekday, hijriDay, hijriMonth, isEnglish) {
+    const t = prayerState.timings;
+    const fajr = t.fajr;
+    const imsak = fajr - 10;
+    const syuruk = t.syuruk;
+    const isyraqStart = syuruk + 25;
+    const dhuhr = t.dhuhr;
+    const istiwaStart = dhuhr - 3;
+    const asr = t.asr;
+    const maghrib = t.maghrib;
+    const isha = t.isha;
+
+    const nightDuration = (fajr + 24 * 60) - maghrib;
+    const lastThirdStartRaw = fajr - Math.round(nightDuration / 3);
+    const lastThirdStart = (lastThirdStartRaw + 24 * 60) % (24 * 60);
+
+    const isFriday = weekday === 'Fri';
+    const isEidDay = (hijriMonth === 10 && hijriDay === 1) || (hijriMonth === 12 && hijriDay === 10);
+    const isRamadan = hijriMonth === 9;
+
+    const inLastThird = lastThirdStart < imsak
+      ? (localMins >= lastThirdStart && localMins < imsak)
+      : (localMins >= lastThirdStart || localMins < imsak);
+
+    // 1) 1/3 Malam Akhir -> Imsak
+    if (inLastThird) {
+      return isEnglish
+        ? 'Last Third of Night: Qiyamullail (Tahajjud, Tawbah, Hajah, Tasbih, Witr) & Suhoor'
+        : 'Qiyamullail (Tahajjud, Taubat, Hajat, Tasbih, Witir) & Sahur';
     }
-
-    const map = cachedMap;
-    const weekday = map.weekday || '';
-    const yyyyMmDd = `${map.year}-${map.month}-${map.day}`;
-    const mmDd = `${map.month}-${map.day}`;
-    const hour = parseInt(map.hour || '0', 10);
-    const minute = parseInt(map.minute || '0', 10);
-    const totalMins = hour * 60 + minute;
-    const msTwoDigits = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
-    const timeStr = `${map.hour}:${map.minute}:${map.second}.${msTwoDigits}`;
-
-    const isWeekend = weekday === 'Sat' || weekday === 'Sun';
-    const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
-    const isWorkingDay = !isWeekend && !isPublicHoliday;
-
-    let state = 'after'; // 'office' | 'lunch' | 'after'
-    let isBlinking = false;
-    let hasRedGlow = false;
-
-    if (isWorkingDay) {
-      if (totalMins >= 8 * 60 && totalMins < 13 * 60) {
-        state = 'office';
-        isBlinking = totalMins >= 12 * 60 + 30; // 12:30–12:59 bullet hijau berkelip
-      } else if (totalMins >= 13 * 60 && totalMins < 14 * 60) {
-        state = 'lunch';
-        isBlinking = totalMins >= 13 * 60 + 30; // 13:30–13:59 bullet kuning berkelip
-      } else if (totalMins >= 14 * 60 && totalMins < 17 * 60) {
-        state = 'office';
-        isBlinking = totalMins >= 16 * 60 + 30; // 16:30–16:59 bullet hijau berkelip
-      } else {
-        state = 'after';
-        isBlinking = totalMins >= 7 * 60 + 30 && totalMins < 8 * 60; // 07:30–07:59 bullet merah berkelip
-        hasRedGlow =
-          (totalMins >= 6 * 60 && totalMins < 8 * 60) ||
-          (totalMins >= 17 * 60 && totalMins < 19 * 60);
+    // 2) Imsak -> Subuh
+    if (localMins >= imsak && localMins < fajr) {
+      return isEnglish ? 'Imsak · Qiyamullail' : 'Waktu Imsak · Qiyamullail';
+    }
+    // 3) Subuh -> Syuruk
+    if (localMins >= fajr && localMins < syuruk) {
+      return isEnglish
+        ? 'Fajr (Sunnah Fajr) · Voluntary Prayers Prohibited After Fajr'
+        : 'Waktu Subuh (Sunat Fajar) · Haram Solat Sunat Mutlak Selepas Subuh';
+    }
+    // 4) Syuruk -> Syuruk + 25 minit
+    if (localMins >= syuruk && localMins < isyraqStart) {
+      return isEnglish
+        ? 'Sunrise (Shuruq) · Voluntary Prayers Prohibited (Selangor Calendar)'
+        : 'Waktu Syuruk · Haram Solat Sunat Mutlak (Takwim Selangor)';
+    }
+    // 5) Syuruk + 25 minit -> Zohor - 3 minit
+    if (localMins >= isyraqStart && localMins < istiwaStart) {
+      const base = isEnglish ? 'Ishraq & Duha' : 'Waktu Isyraq & Dhuha';
+      return isEidDay
+        ? `${base}${isEnglish ? ' · Eid Prayer' : ' · Solat Sunat Hari Raya'}`
+        : base;
+    }
+    // 6) Zohor - 3 minit -> Zohor (Istiwa')
+    if (localMins >= istiwaStart && localMins < dhuhr) {
+      if (isFriday) {
+        return isEnglish ? 'Ishraq & Duha' : 'Waktu Isyraq & Dhuha';
       }
+      return isEnglish
+        ? "Istiwa' Zenith (Voluntary Prayers Prohibited except Friday)"
+        : "Waktu Istiwa' (Haram Solat Sunat kecuali Hari Jumaat)";
     }
-
-    const isEnglish =
-      document.documentElement.lang === 'en' ||
-      document.body.dataset.lang === 'en' ||
-      Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
-
-    if (lastIsEnglish !== null && lastIsEnglish !== isEnglish) {
-      triggerLanguageMorphPulse();
-    }
-    lastIsEnglish = isEnglish;
-
-    // 1. Kemas kini teks pill status utama
-    let labelText = '';
-    if (isWeekend) {
-      labelText = isEnglish ? `Weekend · ${timeStr} MY GMT+8` : `Hujung Minggu · ${timeStr} MY GMT+8`;
-    } else if (isPublicHoliday) {
-      labelText = isEnglish ? `Public Holiday · ${timeStr} MY GMT+8` : `Cuti Umum · ${timeStr} MY GMT+8`;
-    } else if (state === 'office') {
-      labelText = isEnglish ? `Office Hours · ${timeStr} MY GMT+8` : `Waktu Pejabat · ${timeStr} MY GMT+8`;
-    } else if (state === 'lunch') {
-      labelText = isEnglish ? `Lunch Break · ${timeStr} MY GMT+8` : `Waktu Rehat · ${timeStr} MY GMT+8`;
-    } else {
-      labelText = isEnglish ? `After Hours · ${timeStr} MY GMT+8` : `Luar Waktu Pejabat · ${timeStr} MY GMT+8`;
-    }
-
-    const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
-    if (textTargets.length > 0) {
-      textTargets.forEach((el) => { el.textContent = labelText; });
-    } else {
-      const span = Array.from(pill.querySelectorAll('span')).find(
-        (s) => s.id !== 'availabilityDot' && !s.classList.contains('is-ghost')
-      );
-      if (span) span.textContent = labelText;
-    }
-
-    // 2. Kemas kini Hari + Tarikh Masihi & Hijrah automatik
-    const dualDateEl = document.getElementById('dualCalendarDate');
-    if (dualDateEl) {
-      const dayName = isEnglish ? (enDays[weekday] || weekday) : (bmDays[weekday] || weekday);
-      const dayNum = parseInt(map.day || '1', 10);
-      const monthIdx = parseInt(map.month || '1', 10) - 1;
-      const gregorianStr = isEnglish
-        ? `${dayName}, ${dayNum} ${enMonths[monthIdx]} ${map.year}`
-        : `${dayName}, ${dayNum} ${bmMonths[monthIdx]} ${map.year}`;
-
-      if (lastHijriDateKey !== yyyyMmDd) {
-        lastHijriDateKey = yyyyMmDd;
-        const hijriParts = hijriFormatter.formatToParts(now);
-        const hMap = {};
-        hijriParts.forEach((p) => { hMap[p.type] = p.value; });
-        cachedHijriParts = {
-          day: hMap.day || '1',
-          monthIdx: Math.max(0, Math.min(11, parseInt(hMap.month || '1', 10) - 1)),
-          year: (hMap.year || '').replace(/\D/g, '')
-        };
+    // 7) Zohor -> Asar
+    if (localMins >= dhuhr && localMins < asr) {
+      if (isFriday) {
+        return isEnglish
+          ? "Jumu'ah Friday Prayer (Pre & Post-Jumu'ah Sunnah)"
+          : 'Waktu Solat Jumaat (Sunat Sebelum & Selepas Jumaat)';
       }
-
-      const hijriStr = isEnglish
-        ? `${cachedHijriParts.day} ${hijriEnMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`
-        : `${cachedHijriParts.day} ${hijriBmMonths[cachedHijriParts.monthIdx]} ${cachedHijriParts.year}H`;
-
-      smoothSetContent(dualDateEl, `${gregorianStr} · ${hijriStr}`, false);
+      return isEnglish
+        ? "Dhuhr (Qabliyah & Ba'diyah Rawatib)"
+        : "Waktu Zohor (Rawatib Qabliyah & Ba'diyah)";
     }
-
-    // 3. Kemas kini teks Penafian Rasmi (BM & British English)
-    const disclaimerEl = document.getElementById('officeHoursDisclaimer');
-    if (disclaimerEl) {
-      smoothSetContent(
-        disclaimerEl,
-        isEnglish
-          ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators are for general guidance only and remain subject to flexible academic working arrangements, excluding annual leave, medical leave, or ad-hoc public holidays.'
-          : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.',
-        true
-      );
+    // 8) Asar -> Maghrib
+    if (localMins >= asr && localMins < maghrib) {
+      return isEnglish
+        ? 'Asr (Qabliyah Rawatib) · Voluntary Prayers Prohibited After Asr'
+        : 'Waktu Asar (Rawatib Qabliyah) · Haram Solat Sunat Mutlak Selepas Asar';
     }
-
-    // 4. Selaraskan notis hak cipta Mod Imbasan dengan halus
-    const scanCopy = document.getElementById('scanCopyrightNotice');
-    const mainCopy =
-      document.querySelector('#copyrightNotice [data-lang]:not(.is-ghost)') ||
-      document.getElementById('copyrightNotice');
-    if (scanCopy && mainCopy) {
-      smoothSetContent(scanCopy, (mainCopy.textContent || '').trim(), false);
+    // 9) Maghrib -> Isyak
+    if (localMins >= maghrib && localMins < isha) {
+      return isEnglish
+        ? "Maghrib (Iftar, Ba'diyah Rawatib & Awwabin) · New Hijri Date"
+        : "Waktu Maghrib (Iftar, Rawatib Ba'diyah & Sunat Awwabin) · Tarikh Hijrah Baharu";
     }
-
-    // 5. Selaraskan warna bullet, glow bar, dan label 'Penafian Rasmi:'
-    [pill, dot, ...document.querySelectorAll('.disclaimer-label')].filter(Boolean).forEach((el) => {
-      el.classList.toggle('is-office-hours', state === 'office');
-      el.classList.toggle('is-lunch-break', state === 'lunch');
-      el.classList.toggle('is-after-hours', state === 'after');
-      el.classList.toggle('is-blinking', isBlinking);
-      el.classList.toggle('has-red-glow', hasRedGlow);
-    });
+    // 10) Isyak -> 1/3 Malam Akhir
+    const ishaBase = isEnglish
+      ? "Isha (Ba'diyah Rawatib & Witr)"
+      : "Waktu Isyak (Rawatib Ba'diyah & Witir)";
+    return isRamadan
+      ? `${ishaBase}${isEnglish ? ' · Tarawih Prayer' : ' · Solat Sunat Tarawih'}`
+      : ishaBase;
   }
 
-  let clockRafId = null;
-  function tickSmoothClock() {
-    updateClockAndStatus();
-    clockRafId = requestAnimationFrame(tickSmoothClock);
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (clockRafId) cancelAnimationFrame(clockRafId);
-      clockRafId = null;
-    } else if (!clockRafId) {
-      clockRafId = requestAnimationFrame(tickSmoothClock);
+  /* 6B. LOGIK STATUS PUASA LENGKAP (7 TAHAP KEUTAMAAN RASMI BM & EN) */
+  function computeFastingStatus(hijriDay, hijriMonth, weekday, isEnglish) {
+    // Keutamaan 1: Haram Puasa
+    if (hijriMonth === 10 && hijriDay === 1) {
+      return {
+        forbidden: true,
+        text: isEnglish ? 'Forbidden to Fast · Eid al-Fitr (1 Shawwal)' : 'Haram Puasa · Hari Raya Aidilfitri (1 Syawal)'
+      };
     }
-  });
+    if (hijriMonth === 12 && hijriDay === 10) {
+      return {
+        forbidden: true,
+        text: isEnglish ? 'Forbidden to Fast · Eid al-Adha (10 Dhu al-Hijjah)' : 'Haram Puasa · Hari Raya Aidiladha (10 Zulhijjah)'
+      };
+    }
+    if (hijriMonth === 12 && hijriDay >= 11 && hijriDay <= 13) {
+      return {
+        forbidden: true,
+        text: isEnglish ? 'Forbidden to Fast · Days of Tashreeq (11–13 Dhu al-Hijjah)' : 'Haram Puasa · Hari Tasyrik (11–13 Zulhijjah)'
+      };
+    }
+    if (hijriMonth === 8 && hijriDay === 30) {
+      return {
+        forbidden: true,
+        text: isEnglish ? 'Forbidden to Fast · Day of Doubt (30 Shaban)' : 'Haram Puasa · Hari Syak (30 Syaaban)'
+      };
+    }
 
-  clockRafId = requestAnimationFrame(tickSmoothClock);
-}
+    // Keutamaan 2: Puasa Wajib (1–30 Ramadan)
+    if (hijriMonth === 9) {
+      return {
+        forbidden: false,
+        text: isEnglish ? 'Obligatory Fast · Month of Ramadan' : 'Puasa Wajib · Bulan Ramadan'
+      };
+    }
 
-/* ============================================================================
-   EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
-   ============================================================================ */
-startLiveMytSchedule([
-  // 2027
-  '2027-01-21',                           // Thaipusam
-  '2027-02-06', '2027-02-07', '2027-02-08', // Tahun Baru Cina & Cuti Ganti
-  '2027-02-24',                           // Nuzul Al-Quran
-  '2027-03-10', '2027-03-11',             // Hari Raya Aidilfitri
-  '2027-05-17',                           // Hari Raya Aidiladha
-  '2027-05-20',                           // Hari Wesak
-  '2027-06-06', '2027-06-07',             // Awal Muharram & Hari Keputeraan YDP Agong
-  '2027-08-15',                           // Maulidur Rasul
-  '2027-10-28'                            // Deepavali
-]);
+    // Keutamaan 3: Puasa Sunat Tahunan
+    if (hijriMonth === 12 && hijriDay === 9) {
+      return {
+        forbidden: false,
+        text: isEnglish ? 'Annual Sunnah Fast · Day of Arafah (9 Dhu al-Hijjah)' : 'Puasa Sunat Tahunan · Hari Arafah (9 Zulhijjah)'
+      };
+    }
+    if (hijriMonth === 1 && (hijriDay === 9 || hijriDay === 10)) {
+      return {
+        forbidden: false,
+        text: isEnglish
+          ? (hijriDay === 9 ? "Annual Sunnah Fast · Tasu'a (9 Muharram)" : "Annual Sunnah Fast · 'Ashura (10 Muharram)")
+          : (hijriDay === 9 ? "Puasa Sunat Tahunan · Hari Tasu'a (9 Muharam)" : "Puasa Sunat Tahunan · Hari 'Asyura (10 Muharam)")
+      };
+    }
+    if (hijriMonth === 10 && hijriDay >= 2 && hijriDay <= 7) {
+      return {
+        forbidden: false,
+        text: isEnglish ? 'Annual Sunnah Fast · Six Days of Shawwal' : 'Puasa Sunat Tahunan · Puasa Enam Syawal'
+      };
+    }
+    if (hijriMonth === 8 && hijriDay === 15) {
+      return {
+        forbidden: false,
+        text: isEnglish ? 'Annual Sunnah Fast · Nisfu Shaban (15 Shaban)' : 'Puasa Sunat Tahunan · Nisfu Syaaban (15 Syaaban)'
+      };
+    }
+    if (hijriMonth === 12 && hijriDay >= 1 && hijriDay <= 8) {
+      return {
+        forbidden: false,
+        text: isEnglish ? 'Annual Sunnah Fast · First Days of Dhu al-Hijjah' : 'Puasa Sunat Tahunan · Awal Zulhijjah (1–8 Zulhijjah)'
+      };
+    }
+
+    // Keutamaan 4: Puasa Sunat Bulanan & Mingguan (Ayyamul Bidh 13-
