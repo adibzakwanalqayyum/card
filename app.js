@@ -4384,9 +4384,17 @@ function startLiveMytSchedule(variableHolidaysList) {
     const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
     const isWorkingDay = !isWeekend && !isPublicHoliday;
 
-    let state = 'after';
+        let state = 'after';
     let isBlinking = false;
     let hasRedGlow = false;
+
+    const tomorrow = new Date(now.getTime() + 24 * 3600 * 1000);
+    const tmrWeekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short' }).format(tomorrow);
+    const tmrYyyyMmDd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(tomorrow);
+    const tmrMmDd = tmrYyyyMmDd.slice(5);
+    const isTomorrowWeekend = tmrWeekday === 'Sat' || tmrWeekday === 'Sun';
+    const isTomorrowHoliday = !isTomorrowWeekend && (FIXED_MM_DD.has(tmrMmDd) || VARIABLE_YYYY_MM_DD.has(tmrYyyyMmDd));
+    const isPreMidnightSpecial = isWorkingDay && totalMins >= 23 * 60 && (isTomorrowWeekend || isTomorrowHoliday);
 
     if (isWorkingDay) {
       if (totalMins >= 8 * 60 && totalMins < 13 * 60) {
@@ -4400,10 +4408,11 @@ function startLiveMytSchedule(variableHolidaysList) {
         isBlinking = totalMins >= 16 * 60 + 30;
       } else {
         state = 'after';
-        isBlinking = totalMins >= 7 * 60 + 30 && totalMins < 8 * 60;
-        hasRedGlow = (totalMins >= 6 * 60 && totalMins < 8 * 60) || (totalMins >= 17 * 60 && totalMins < 19 * 60);
+        isBlinking = (totalMins >= 7 * 60 + 30 && totalMins < 8 * 60) || isPreMidnightSpecial;
+        hasRedGlow = (totalMins >= 6 * 60 && totalMins < 8 * 60) || (totalMins >= 17 * 60 && totalMins < 19 * 60) || isPreMidnightSpecial;
       }
     }
+
 
     const isEnglish =
       document.documentElement.lang === 'en' ||
