@@ -2106,3 +2106,7 @@ body.scan-bg #controlsBar > button:last-of-type {
   margin: 0.35rem auto 0.5rem !important;
   text-align: center !important;
 }
+/* === ADD BREATHING ROOM BETWEEN CARD BOTTOM EDGE & #controlsBar === */
+#controlsBar {
+  margin-top: 0.9rem !important;
+}
