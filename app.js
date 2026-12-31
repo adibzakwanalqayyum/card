@@ -4436,7 +4436,7 @@ function startLiveMytSchedule(variableHolidaysList) {
 
     textTargets.forEach((layer) => {
       if (!layer.querySelector('.clk-s2')) {
-        layer.innerHTML = `<span class="clk-p"></span> · <span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>.<span class="clk-ms"></span> MY GMT+8`;
+        layer.innerHTML = `<span class="clk-p"></span> · <span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>:<span class="clk-ms"></span> · MY GMT+8`;
       }
       const pEl = layer.querySelector('.clk-p');
       if (pEl.textContent !== prefix) pEl.textContent = prefix;
