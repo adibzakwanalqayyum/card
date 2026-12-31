@@ -4141,11 +4141,27 @@ function startLiveMytSchedule(variableHolidaysList) {
 
   pill.removeAttribute('title');
 
-  // 1. One-time Sleek Staggered Entrance (< 800ms)
-  document.body.classList.add('is-entering');
-  document.querySelectorAll('[data-entrance="row"]').forEach((row, idx) => {
-    row.style.setProperty('--stagger-delay', `${220 + idx * 45}ms`);
+  // 1. One-time Sleek Staggered Entrance (< 800ms) + Scan Mode Surrounding Hooks
+  const heroEl = document.querySelector('.card-stage');
+  if (heroEl) heroEl.setAttribute('data-entrance', 'hero');
+
+  [pill, document.getElementById('cardHeader')].filter(Boolean).forEach((el) => {
+    el.setAttribute('data-entrance', 'top');
+    el.setAttribute('data-scan-surrounding', 'true');
   });
+
+  document.querySelectorAll('.actions-grid > *, #actionsGrid > *').forEach((row, idx) => {
+    row.setAttribute('data-entrance', 'row');
+    row.setAttribute('data-scan-surrounding', 'true');
+    row.style.setProperty('--stagger-delay', `${220 + Math.min(idx, 5) * 45}ms`);
+  });
+
+  document.querySelectorAll('.stationery-divider, #dualCalendarDate, #islamicStatusBar, #officeHoursDisclaimer, #copyrightBar').forEach((el) => {
+    el.setAttribute('data-entrance', 'footer');
+    el.setAttribute('data-scan-surrounding', 'true');
+  });
+
+  document.body.classList.add('is-entering');
   setTimeout(() => document.body.classList.remove('is-entering'), 820);
 
   // 2. Persistent Language Memory (BM or EN across page reloads)
@@ -4405,11 +4421,33 @@ function startLiveMytSchedule(variableHolidaysList) {
             ? (isEnglish ? 'Lunch Break' : 'Waktu Rehat')
             : (isEnglish ? 'After Hours' : 'Luar Waktu Pejabat');
 
-    const clockText = `${prefix} · ${timeStr} MY GMT+8`;
     const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
-    if (textTargets.length > 0) {
-      textTargets.forEach((el) => { el.textContent = clockText; });
-    }
+    textTargets.forEach((layer) => {
+      if (!layer.querySelector('.clk-s')) {
+        layer.innerHTML = `<span class="clk-p"></span> · <span class="clk-h"></span>:<span class="clk-m"></span>:<span class="clk-s"></span>.<span class="clk-ms"></span> MY GMT+8`;
+      }
+      const pEl = layer.querySelector('.clk-p');
+      const hEl = layer.querySelector('.clk-h');
+      const mEl = layer.querySelector('.clk-m');
+      const sEl = layer.querySelector('.clk-s');
+      const msEl = layer.querySelector('.clk-ms');
+
+      if (pEl.textContent !== prefix) pEl.textContent = prefix;
+      if (hEl.textContent !== map.hour) {
+        hEl.textContent = map.hour;
+        hEl.classList.remove('clock-digit-roll'); void hEl.offsetWidth; hEl.classList.add('clock-digit-roll');
+      }
+      if (mEl.textContent !== map.minute) {
+        mEl.textContent = map.minute;
+        mEl.classList.remove('clock-digit-roll'); void mEl.offsetWidth; mEl.classList.add('clock-digit-roll');
+      }
+      if (sEl.textContent !== map.second) {
+        sEl.textContent = map.second;
+        sEl.classList.remove('clock-digit-roll'); void sEl.offsetWidth; sEl.classList.add('clock-digit-roll');
+      }
+      msEl.textContent = msTwoDigits;
+    });
+
 
     // Local prayer time calculation (Hijri date advances at Maghrib)
     const locParts = new Intl.DateTimeFormat('en-GB', {
