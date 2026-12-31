@@ -2281,3 +2281,30 @@ button[onclick*="outlook"] {
   padding-right: 0 !important;
   padding-left: 2.25rem !important;
 }
+/* === DEAD-CENTER 'TUTUP / CLOSE' BUTTONS ACROSS ALL MODALS === */
+button[id*="close"],
+button[id*="Close"],
+button[aria-label*="Tutup"],
+button[aria-label*="Close"],
+.modal-close,
+.close-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  text-align: center !important;
+}
+
+button[id*="close"] .btn-stack,
+button[id*="close"] .btn-stack > .btn-layer,
+button[id*="Close"] .btn-stack,
+button[id*="Close"] .btn-stack > .btn-layer,
+button[aria-label*="Tutup"] .btn-stack,
+button[aria-label*="Tutup"] .btn-stack > .btn-layer,
+button[aria-label*="Close"] .btn-stack,
+button[aria-label*="Close"] .btn-stack > .btn-layer {
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+}
