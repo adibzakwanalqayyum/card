@@ -2374,3 +2374,14 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
 }
+/* === MAKE KONGSI KAD CLEAN: ONLY COPY LINK & SHARE VIA APP === */
+#shareModal canvas,
+#shareModal img,
+#shareModal [id*="qr"],
+#shareModal [id*="Qr"],
+#shareModal .qr-wrapper,
+#shareModal input,
+#shareModal code,
+#shareModal p {
+  display: none !important;
+}
