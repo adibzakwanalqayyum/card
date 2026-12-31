@@ -4650,6 +4650,29 @@ function startLiveMytSchedule(variableHolidaysList) {
   clockRafId = requestAnimationFrame(tickSmoothClock);
 }
 
+/* === DIRECT NATIVE SHARE SHEET ON 'KONGSI / SHARE' CLICK (NO EXTRA MODAL) === */
+document.addEventListener('click', async (e) => {
+  const shareTrigger = e.target.closest('#shareCardBtn');
+  if (!shareTrigger) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  const shareData = {
+    title: document.title || 'Adib Zakwan Al-Qayyum — Kad Nama Digital',
+    text: 'Kad Perniagaan Digital Rasmi · Adib Zakwan Al-Qayyum',
+    url: window.location.href.split('?')[0].split('#')[0]
+  };
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+    } catch (_) {}
+  } else if (navigator.clipboard) {
+    await navigator.clipboard.writeText(shareData.url);
+    alert('Pautan kad telah disalin / Card link copied!');
+  }
+}, true);
 
 /* ============================================================================
    EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
