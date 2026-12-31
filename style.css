@@ -2611,3 +2611,34 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   margin-left: 0.38em !important;
   margin-right: 0.38em !important;
 }
+/* === LOCK PILL WIDTH, FREEZE BULLET & PIN FIRST LETTER START (BM <-> EN) === */
+#availabilityPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 96vw !important;
+  padding: 0.35rem 0.85rem !important;
+}
+
+#availabilityDot {
+  flex-shrink: 0 !important;
+  margin-right: 0.5rem !important;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid !important;
+  align-items: center !important;
+  justify-items: start !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer,
+#availabilityPill .btn-stack > .btn-layer.is-ghost,
+#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
+  position: static !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
