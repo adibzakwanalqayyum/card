@@ -2308,3 +2308,20 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   justify-self: center !important;
   text-align: center !important;
 }
+/* === CENTER 'KONGSI MELALUI APLIKASI / SHARE VIA APP' & 'SALIN PAUTAN / COPY LINK' === */
+#shareModal button:not([id*="close"]):not([id*="Close"]),
+#shareModal .btn-stack,
+#shareModal .btn-stack > .btn-layer,
+#nativeShareBtn,
+#nativeShareBtn .btn-stack,
+#nativeShareBtn .btn-stack > .btn-layer,
+#copyLinkBtn,
+#copyLinkBtn .btn-stack,
+#copyLinkBtn .btn-stack > .btn-layer {
+  justify-content: center !important;
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
