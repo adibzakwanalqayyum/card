@@ -2385,3 +2385,54 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
 #shareModal p {
   display: none !important;
 }
+/* === LOCK PILL WIDTH, BULLET POSITION & BALANCED CLOCK SPACING (BM <-> EN) === */
+#availabilityPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: 0 !important;
+}
+
+#availabilityDot {
+  flex-shrink: 0 !important;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid !important;
+  align-items: center !important;
+  justify-items: start !important;
+}
+
+/* Force .is-ghost to stay in layout flow (invisible) so the pill always holds the longest BM width */
+#availabilityPill .btn-stack > .btn-layer.is-ghost {
+  display: inline-block !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  white-space: nowrap !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  word-spacing: 0 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Remove extra spacing between individual rolling digits and balance both middle dots */
+#availabilityPill .clk-h1,
+#availabilityPill .clk-h2,
+#availabilityPill .clk-m1,
+#availabilityPill .clk-m2,
+#availabilityPill .clk-s1,
+#availabilityPill .clk-s2,
+#availabilityPill .clk-ms {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  letter-spacing: 0 !important;
+}
