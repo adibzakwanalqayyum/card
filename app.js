@@ -4410,16 +4410,10 @@ function startLiveMytSchedule(variableHolidaysList) {
       document.body.dataset.lang === 'en' ||
       Boolean(document.querySelector('[data-lang="en"].active, [aria-pressed="true"][data-lang="en"]'));
 
-    // Smooth, flicker-free clock string (no extra spaces or per-frame span injection)
-    const prefix = isWeekend
-      ? (isEnglish ? 'Weekend' : 'Hujung Minggu')
-      : isPublicHoliday
-        ? (isEnglish ? 'Public Holiday' : 'Cuti Umum')
-        : state === 'office'
-          ? (isEnglish ? 'Office Hours' : 'Waktu Pejabat')
-          : state === 'lunch'
-            ? (isEnglish ? 'Lunch Break' : 'Waktu Rehat')
-            : (isEnglish ? 'After Hours' : 'Luar Waktu Pejabat');
+    const prefixBm = isWeekend ? 'Hujung Minggu' : isPublicHoliday ? 'Cuti Umum' : state === 'office' ? 'Waktu Pejabat' : state === 'lunch' ? 'Waktu Rehat' : 'Luar Waktu Pejabat';
+    const prefixEn = isWeekend ? 'Weekend' : isPublicHoliday ? 'Public Holiday' : state === 'office' ? 'Office Hours' : state === 'lunch' ? 'Lunch Break' : 'After Hours';
+    const activePrefix = isEnglish ? prefixEn : prefixBm;
+    const ghostPrefix = isEnglish ? prefixBm : prefixEn;
 
     const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
     const [h1, h2] = map.hour.split('');
@@ -4435,13 +4429,24 @@ function startLiveMytSchedule(variableHolidaysList) {
     }
 
     textTargets.forEach((layer) => {
-      if (!layer.querySelector('.clk-s2')) {
-        layer.innerHTML = `<span class="clk-prefix-stack"><span class="clk-p"></span><span class="clk-p-ghost" aria-hidden="true"></span></span><span class="clk-sep">·</span><span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>:<span class="clk-ms"></span><span class="clk-sep">·</span>MY GMT+8`;
+      if (!layer.querySelector('.clk-p-ghost')) {
+        layer.innerHTML = [
+          '<span class="clk-prefix-stack">',
+            '<span class="clk-p"></span>',
+            '<span class="clk-p-ghost" aria-hidden="true"></span>',
+          '</span>',
+          '<span class="clk-sep">·</span>',
+          '<span class="clk-h1"></span><span class="clk-h2"></span>:',
+          '<span class="clk-m1"></span><span class="clk-m2"></span>:',
+          '<span class="clk-s1"></span><span class="clk-s2"></span>:',
+          '<span class="clk-ms"></span>',
+          '<span class="clk-sep">·</span>MY GMT+8'
+        ].join('');
       }
       const pEl = layer.querySelector('.clk-p');
       const pGhostEl = layer.querySelector('.clk-p-ghost');
-      if (pEl.textContent !== activePrefix) pEl.textContent = activePrefix;
-      if (pGhostEl.textContent !== ghostPrefix) pGhostEl.textContent = ghostPrefix;
+      if (pEl && pEl.textContent !== activePrefix) pEl.textContent = activePrefix;
+      if (pGhostEl && pGhostEl.textContent !== ghostPrefix) pGhostEl.textContent = ghostPrefix;
 
       updateDigit(layer.querySelector('.clk-h1'), h1);
       updateDigit(layer.querySelector('.clk-h2'), h2);
@@ -4450,8 +4455,10 @@ function startLiveMytSchedule(variableHolidaysList) {
       updateDigit(layer.querySelector('.clk-s1'), s1);
       updateDigit(layer.querySelector('.clk-s2'), s2);
 
-      layer.querySelector('.clk-ms').textContent = msTwoDigits;
+      const msEl = layer.querySelector('.clk-ms');
+      if (msEl) msEl.textContent = msTwoDigits;
     });
+
 
 
 
