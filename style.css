@@ -2260,27 +2260,76 @@ body.scan-bg [data-scan-surrounding="true"] {
   padding-right: 0.75rem !important;
 }
 /* === SHIFT ICON + TEXT RIGHT ONLY FOR CALL, MESSAGE & EMAIL ACTION ITEMS === */
-a[href^="tel:"],
-a[href^="sms:"],
-a[href^="mailto:"],
-a[href*="wa.me"],
-a[href*="whatsapp.com"],
-a[href*="t.me"],
-a[href*="telegram.me"],
-a[href*="google.com"],
-a[href*="live.com"],
-a[href*="office.com"],
-button[onclick*="tel:"],
-button[onclick*="sms:"],
-button[onclick*="mailto:"],
-button[onclick*="wa.me"],
-button[onclick*="t.me"],
-button[onclick*="gmail"],
-button[onclick*="outlook"] {
+/* === 1. FIX MAIN CARD E-MEL ICON CENTERING (ONLY SHIFT INSIDE MODALS) === */
+a[href^="mailto:"] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+#emailModal a[href^="mailto:"],
+#emailModal a[href*="google.com"],
+#emailModal a[href*="live.com"],
+#emailModal a[href*="office.com"],
+#emailModal button[onclick*="mailto:"],
+#emailModal button[onclick*="gmail"],
+#emailModal button[onclick*="outlook"],
+#callModal a[href^="tel:"],
+#callModal a[href*="wa.me"],
+#callModal a[href*="whatsapp.com"],
+#callModal a[href*="t.me"],
+#callModal a[href*="telegram.me"],
+#callModal button[onclick*="tel:"],
+#callModal button[onclick*="wa.me"],
+#callModal button[onclick*="t.me"],
+#messageModal a[href^="sms:"],
+#messageModal a[href*="wa.me"],
+#messageModal a[href*="whatsapp.com"],
+#messageModal a[href*="t.me"],
+#messageModal a[href*="telegram.me"],
+#messageModal button[onclick*="sms:"],
+#messageModal button[onclick*="wa.me"],
+#messageModal button[onclick*="t.me"] {
   justify-content: center !important;
   padding-right: 0 !important;
   padding-left: 2.25rem !important;
 }
+
+/* === 2. CENTER '📍 PETALING' GPS PILL EVENLY === */
+#refreshGpsBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.28rem !important;
+  padding: 0.14rem 0.5rem !important;
+  margin: 0 auto !important;
+}
+
+/* === 3. LOCK PILL WIDTH & BULLET POSITION ACROSS ALL 5 STATES (BM <-> EN) === */
+#availabilityPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: 0 !important;
+}
+
+#availabilityDot {
+  flex-shrink: 0 !important;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid !important;
+  align-items: center !important;
+  justify-items: center !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer {
+  grid-area: 1 / 1 !important;
+  justify-self: center !important;
+  text-align: center !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+
 /* === DEAD-CENTER 'TUTUP / CLOSE' BUTTONS ACROSS ALL MODALS === */
 button[id*="close"],
 button[id*="Close"],
