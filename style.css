@@ -2436,3 +2436,30 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   padding: 0 !important;
   letter-spacing: 0 !important;
 }
+/* === SELARASKAN PARAS MENEGAK IKON GPS & TEKS 'PETALING' (DESKTOP & MOBILE) === */
+#refreshGpsBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.3rem !important;
+  padding: 0.2rem 0.55rem !important;
+  line-height: 1 !important;
+}
+
+#refreshGpsBtn svg {
+  display: block !important;
+  width: 11px !important;
+  height: 11px !important;
+  margin: 0 !important;
+  transform: translateY(-0.5px) !important;
+  flex-shrink: 0 !important;
+}
+
+#detectedLocationText {
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateY(0.5px) !important;
+}
