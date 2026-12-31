@@ -2544,3 +2544,70 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   margin-left: 0.42em !important;
   margin-right: 0.42em !important;
 }
+/* === DYNAMIC PILL: HUGS CONTENT & LOCKS TO LONGER BM/EN TEXT PER STATE === */
+#availabilityPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 96vw !important;
+  padding: 0.35rem 0.85rem !important;
+  font-size: clamp(9.5px, 2.6vw, 11.5px) !important;
+  box-sizing: border-box !important;
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  letter-spacing: 0 !important;
+  transition:
+    box-shadow 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 650ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#availabilityDot {
+  flex-shrink: 0 !important;
+  margin-right: 0.5rem !important;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid !important;
+  align-items: center !important;
+  justify-items: start !important;
+}
+
+/* Both BM & EN layers occupy cell 1/1; the taller/wider one sets the exact pill width */
+#availabilityPill .btn-stack > .btn-layer {
+  position: static !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer.is-ghost {
+  display: inline-block !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Tight digits (20:45:00:00) + symmetrical '·' dividers */
+#availabilityPill .clk-h1,
+#availabilityPill .clk-h2,
+#availabilityPill .clk-m1,
+#availabilityPill .clk-m2,
+#availabilityPill .clk-s1,
+#availabilityPill .clk-s2,
+#availabilityPill .clk-ms {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  letter-spacing: -0.02em !important;
+}
+
+#availabilityPill .clk-sep {
+  display: inline-block !important;
+  margin-left: 0.38em !important;
+  margin-right: 0.38em !important;
+}
