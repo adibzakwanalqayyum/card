@@ -2178,3 +2178,24 @@ body.scan-bg [data-scan-surrounding="true"] {
     opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms !important;
 }
+/* === OPTICALLY CENTER ICON + TEXT GROUP INSIDE PHONE, MESSAGE & EMAIL MODALS === */
+[id*="Modal"]:not(#copyrightModal) .tactile-btn,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn-long,
+#callModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
+#callModal a,
+#messageModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
+#messageModal a,
+#emailModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
+#emailModal a {
+  justify-content: center !important;
+  padding-right: 0 !important;
+  padding-left: 2.25rem !important; /* Shifts icon + text group right so the combined unit sits dead-center */
+}
+
+/* Keep the top-right 'Tutup / Close' button evenly padded */
+[id*="Modal"] header button,
+[id*="Modal"] .close-btn,
+[id*="Modal"] button:first-of-type {
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
