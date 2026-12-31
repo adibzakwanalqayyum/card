@@ -2463,3 +2463,25 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   padding: 0 !important;
   transform: translateY(0.5px) !important;
 }
+/* === FORCE .is-ghost INTO GRID FLOW (LOCK PILL WIDTH) & BALANCE '· MY GMT+8' === */
+#availabilityPill .btn-stack > .btn-layer.is-ghost {
+  position: static !important;
+  display: inline-block !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  white-space: nowrap !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
+  position: static !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  white-space: nowrap !important;
+}
+
+/* Balance spacing before '· MY GMT+8' to match 'After Hours ·' */
+#availabilityPill .clk-ms {
+  margin-right: 0.22em !important;
+}
