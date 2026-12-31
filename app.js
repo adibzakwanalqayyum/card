@@ -4630,9 +4630,9 @@ function startLiveMytSchedule(variableHolidaysList) {
       el.classList.toggle('is-after-hours', state === 'after');
       el.classList.toggle('is-blinking', isBlinking);
       el.classList.toggle('has-red-glow', hasRedGlow);
-   el.classList.toggle('is-public-holiday', isPublicHoliday);
+      el.classList.toggle('is-public-holiday', isPublicHoliday);
+      el.classList.toggle('is-weekend', isWeekend);
     });
-  }
 
   let clockRafId = null;
   function tickSmoothClock() {
