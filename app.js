@@ -4436,10 +4436,12 @@ function startLiveMytSchedule(variableHolidaysList) {
 
     textTargets.forEach((layer) => {
       if (!layer.querySelector('.clk-s2')) {
-        layer.innerHTML = `<span class="clk-p"></span><span class="clk-sep">·</span><span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>:<span class="clk-ms"></span><span class="clk-sep">·</span>MY GMT+8`;
+        layer.innerHTML = `<span class="clk-prefix-stack"><span class="clk-p"></span><span class="clk-p-ghost" aria-hidden="true"></span></span><span class="clk-sep">·</span><span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>:<span class="clk-ms"></span><span class="clk-sep">·</span>MY GMT+8`;
       }
       const pEl = layer.querySelector('.clk-p');
-      if (pEl.textContent !== prefix) pEl.textContent = prefix;
+      const pGhostEl = layer.querySelector('.clk-p-ghost');
+      if (pEl.textContent !== activePrefix) pEl.textContent = activePrefix;
+      if (pGhostEl.textContent !== ghostPrefix) pGhostEl.textContent = ghostPrefix;
 
       updateDigit(layer.querySelector('.clk-h1'), h1);
       updateDigit(layer.querySelector('.clk-h2'), h2);
@@ -4450,6 +4452,7 @@ function startLiveMytSchedule(variableHolidaysList) {
 
       layer.querySelector('.clk-ms').textContent = msTwoDigits;
     });
+
 
 
     // Local prayer time calculation (Hijri date advances at Maghrib)
