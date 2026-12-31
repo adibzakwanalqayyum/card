@@ -2189,7 +2189,6 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
-  padding-left: 2.25rem !important; /* Shifts icon + text group right so the combined unit sits dead-center */
 }
 
 /* Keep the top-right 'Tutup / Close' button evenly padded */
@@ -2255,7 +2254,6 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
-  padding-left: 2.25rem !important;
 }
 
 /* Keep Profil Rasmi (Salin Afiliasi, Salin Biodata, Salin Kedua-duanya) & Tutup evenly centered */
@@ -2267,5 +2265,27 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal header button {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
+}
+/* === RESET ALL MODAL BUTTON PADDING TO TRUE CENTER === */
+[id*="Modal"] button,
+[id*="Modal"] a,
+[id*="Modal"] .tactile-btn,
+[id*="Modal"] .tactile-btn-long,
+[id*="modal"] button,
+[id*="modal"] a,
+[id*="modal"] .tactile-btn,
+[id*="modal"] .tactile-btn-long {
+  justify-content: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
+
+[id*="Modal"] .btn-stack,
+[id*="Modal"] .btn-stack > .btn-layer,
+[id*="modal"] .btn-stack,
+[id*="modal"] .btn-stack > .btn-layer {
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
 }
 
