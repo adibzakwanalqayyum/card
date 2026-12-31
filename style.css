@@ -2485,3 +2485,62 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
 #availabilityPill .clk-ms {
   margin-right: 0.22em !important;
 }
+/* === LOCK PILL WIDTH, FREEZE BULLET COORDINATE & BALANCE DOT SPACING === */
+#availabilityPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: min(92vw, 340px) !important; /* Locks exact same box width across all 5 BM/EN states */
+  min-width: min(92vw, 340px) !important;
+  max-width: min(92vw, 340px) !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  box-sizing: border-box !important;
+  letter-spacing: 0 !important;
+}
+
+#availabilityDot {
+  flex-shrink: 0 !important;
+  margin-right: 0.5rem !important;
+}
+
+#availabilityPill .btn-stack {
+  display: inline-grid !important;
+  align-items: center !important;
+  justify-items: start !important;
+}
+
+/* Hide .is-ghost completely so only the fixed 340px pill width controls sizing */
+#availabilityPill .btn-stack > .btn-layer.is-ghost {
+  display: none !important;
+}
+
+#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
+  position: static !important;
+  grid-area: 1 / 1 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+}
+
+/* Remove extra gaps inside 20:35:14:38 and make both '·' dots 100% symmetrical */
+#availabilityPill .clk-h1,
+#availabilityPill .clk-h2,
+#availabilityPill .clk-m1,
+#availabilityPill .clk-m2,
+#availabilityPill .clk-s1,
+#availabilityPill .clk-s2,
+#availabilityPill .clk-ms {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  letter-spacing: 0 !important;
+}
+
+#availabilityPill .clk-sep {
+  display: inline-block !important;
+  margin-left: 0.42em !important;
+  margin-right: 0.42em !important;
+}
