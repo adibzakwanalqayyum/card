@@ -2243,25 +2243,29 @@ body.scan-bg [data-scan-surrounding="true"] {
 /* === OPTICALLY CENTER ICON + TEXT ONLY IN PHONE, MESSAGE & EMAIL MODALS === */
 #callModal .tactile-btn,
 #callModal .tactile-btn-long,
-#callModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
 #callModal a,
+#phoneModal .tactile-btn,
+#phoneModal .tactile-btn-long,
+#phoneModal a,
 #messageModal .tactile-btn,
 #messageModal .tactile-btn-long,
-#messageModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
 #messageModal a,
 #emailModal .tactile-btn,
 #emailModal .tactile-btn-long,
-#emailModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
   padding-left: 2.25rem !important;
 }
 
-/* Keep the top-right 'Tutup / Close' button evenly padded */
+/* Keep Profil Rasmi (Salin Afiliasi, Salin Biodata, Salin Kedua-duanya) & Tutup evenly centered */
+#profileModal button,
+#officialProfileModal button,
 #callModal header button,
+#phoneModal header button,
 #messageModal header button,
 #emailModal header button {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
 }
+
