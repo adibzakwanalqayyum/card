@@ -4446,49 +4446,52 @@ function startLiveMytSchedule(variableHolidaysList) {
       ? (locMins >= lastThirdStart || locMins < imsak)
       : (locMins >= lastThirdStart && locMins < imsak);
 
-    let prayerPhase = '';
+        let prayerPhaseBm = '';
+    let prayerPhaseEn = '';
+
     if (inLastThird) {
-      prayerPhase = isEnglish
-        ? 'Last Third of Night: Qiyamullail (Tahajjud, Tawbah, Hajah, Tasbih, Witr) & Suhoor'
-        : '1/3 Malam Akhir: Qiyamullail (Tahajjud, Taubat, Hajat, Tasbih, Witir) & Sahur';
+      prayerPhaseBm = '1/3 Malam Akhir: Qiyamullail (Tahajjud, Taubat, Hajat, Tasbih, Witir) & Sahur';
+      prayerPhaseEn = 'Last Third of Night: Qiyamullail (Tahajjud, Tawbah, Hajah, Tasbih, Witr) & Suhoor';
     } else if (locMins >= imsak && locMins < fajr) {
-      prayerPhase = isEnglish ? 'Imsak · Qiyamullail' : 'Waktu Imsak · Qiyamullail';
+      prayerPhaseBm = 'Waktu Imsak · Qiyamullail';
+      prayerPhaseEn = 'Imsak · Qiyamullail';
     } else if (locMins >= fajr && locMins < syuruk) {
-      prayerPhase = isEnglish
-        ? 'Fajr (Sunnah Fajr) · Voluntary Prayers Prohibited After Fajr'
-        : 'Waktu Subuh (Sunat Fajar) · Haram Solat Sunat Mutlak Selepas Subuh';
+      prayerPhaseBm = 'Waktu Subuh (Sunat Fajar) · Haram Solat Sunat Mutlak Selepas Subuh';
+      prayerPhaseEn = 'Fajr (Sunnah Fajr) · Voluntary Prayers Prohibited After Fajr';
     } else if (locMins >= syuruk && locMins < dhuhaStart) {
-      prayerPhase = isEnglish
-        ? 'Sunrise (Shuruq) · Voluntary Prayers Prohibited (Selangor Calendar)'
-        : 'Waktu Syuruk · Haram Solat Sunat Mutlak (Takwim Selangor)';
+      prayerPhaseBm = 'Waktu Syuruk · Haram Solat Sunat Mutlak (Takwim Selangor)';
+      prayerPhaseEn = 'Sunrise (Shuruq) · Voluntary Prayers Prohibited (Selangor Calendar)';
     } else if (locMins >= dhuhaStart && locMins < istiwaStart) {
-      prayerPhase = isEnglish
-        ? `Ishraq & Duha${isEidDay ? ' · Eid Prayer' : ''}`
-        : `Waktu Isyraq & Dhuha${isEidDay ? ' · Solat Sunat Hari Raya' : ''}`;
+      prayerPhaseBm = `Waktu Isyraq & Dhuha${isEidDay ? ' · Solat Sunat Hari Raya' : ''}`;
+      prayerPhaseEn = `Ishraq & Duha${isEidDay ? ' · Eid Prayer' : ''}`;
     } else if (locMins >= istiwaStart && locMins < dhuhr) {
-      prayerPhase = isFriday
-        ? (isEnglish ? 'Ishraq & Duha' : 'Waktu Isyraq & Dhuha')
-        : (isEnglish ? "Istiwa' Zenith (Voluntary Prayers Prohibited except Friday)" : "Waktu Istiwa' (Haram Solat Sunat kecuali Hari Jumaat)");
+      prayerPhaseBm = isFriday
+        ? 'Waktu Isyraq & Dhuha'
+        : "Waktu Istiwa' (Haram Solat Sunat kecuali Hari Jumaat)";
+      prayerPhaseEn = isFriday
+        ? 'Ishraq & Duha'
+        : "Istiwa' Zenith (Voluntary Prayers Prohibited except Friday)";
     } else if (locMins >= dhuhr && locMins < asr) {
-      prayerPhase = isFriday
-        ? (isEnglish ? "Jumu'ah Friday Prayer (Pre & Post-Jumu'ah Sunnah)" : 'Waktu Solat Jumaat (Sunat Sebelum & Selepas Jumaat)')
-        : (isEnglish ? "Dhuhr (Qabliyah & Ba'diyah Rawatib)" : "Waktu Zohor (Rawatib Qabliyah & Ba'diyah)");
+      prayerPhaseBm = isFriday
+        ? 'Waktu Solat Jumaat (Sunat Sebelum & Selepas Jumaat)'
+        : "Waktu Zohor (Rawatib Qabliyah & Ba'diyah)";
+      prayerPhaseEn = isFriday
+        ? "Jumu'ah Friday Prayer (Pre & Post-Jumu'ah Sunnah)"
+        : "Dhuhr (Qabliyah & Ba'diyah Rawatib)";
     } else if (locMins >= asr && locMins < maghrib) {
-      prayerPhase = isEnglish
-        ? 'Asr (Qabliyah Rawatib) · Voluntary Prayers Prohibited After Asr'
-        : 'Waktu Asar (Rawatib Qabliyah) · Haram Solat Sunat Mutlak Selepas Asar';
+      prayerPhaseBm = 'Waktu Asar (Rawatib Qabliyah) · Haram Solat Sunat Mutlak Selepas Asar';
+      prayerPhaseEn = 'Asr (Qabliyah Rawatib) · Voluntary Prayers Prohibited After Asr';
     } else if (locMins >= maghrib && locMins < isha) {
-      prayerPhase = isEnglish
-        ? "Maghrib (Iftar, Ba'diyah Rawatib & Awwabin) · New Hijri Date"
-        : "Waktu Maghrib (Iftar, Rawatib Ba'diyah & Sunat Awwabin) · Tarikh Hijrah Baharu";
+      prayerPhaseBm = "Waktu Maghrib (Iftar, Rawatib Ba'diyah & Sunat Awwabin) · Tarikh Hijrah Baharu";
+      prayerPhaseEn = "Maghrib (Iftar, Ba'diyah Rawatib & Awwabin) · New Hijri Date";
     } else {
-      prayerPhase = isEnglish
-        ? `Isha (Ba'diyah Rawatib & Witr)${isRamadan ? ' · Tarawih Prayer' : ''}`
-        : `Waktu Isyak (Rawatib Ba'diyah & Witir)${isRamadan ? ' · Solat Sunat Tarawih' : ''}`;
+      prayerPhaseBm = `Waktu Isyak (Rawatib Ba'diyah & Witir)${isRamadan ? ' · Solat Sunat Tarawih' : ''}`;
+      prayerPhaseEn = `Isha (Ba'diyah Rawatib & Witr)${isRamadan ? ' · Tarawih Prayer' : ''}`;
     }
 
-    // 7 Fasting Priorities
-    let fastingText = '';
+    // 7 Fasting Priorities (BM & EN)
+    let fastingTextBm = '';
+    let fastingTextEn = '';
     let isForbiddenFast = false;
     const isMonThu = locWeekday === 'Mon' || locWeekday === 'Thu';
     const isFriSat = locWeekday === 'Fri' || locWeekday === 'Sat';
@@ -4496,39 +4499,70 @@ function startLiveMytSchedule(variableHolidaysList) {
 
     if ((hMonth === 10 && hDay === 1) || (hMonth === 12 && [10, 11, 12, 13].includes(hDay)) || (hMonth === 8 && hDay === 30)) {
       isForbiddenFast = true;
-      fastingText = isEnglish ? 'Forbidden to Fast' : 'Haram Puasa';
+      fastingTextBm = 'Haram Puasa';
+      fastingTextEn = 'Forbidden to Fast';
     } else if (hMonth === 9) {
-      fastingText = isEnglish ? 'Obligatory Fast (Ramadan)' : 'Puasa Wajib (Ramadan)';
+      fastingTextBm = 'Puasa Wajib (Ramadan)';
+      fastingTextEn = 'Obligatory Fast (Ramadan)';
     } else if (hMonth === 12 && hDay === 9) {
-      fastingText = isEnglish ? 'Sunnah Fast: Day of Arafah' : 'Puasa Sunat Hari Arafah';
+      fastingTextBm = 'Puasa Sunat Hari Arafah';
+      fastingTextEn = 'Sunnah Fast: Day of Arafah';
     } else if (hMonth === 1 && (hDay === 9 || hDay === 10)) {
-      fastingText = isEnglish ? (hDay === 9 ? "Sunnah Fast: Tasu'a" : "Sunnah Fast: 'Ashura") : (hDay === 9 ? "Puasa Sunat Tasu'a" : "Puasa Sunat 'Asyura");
+      fastingTextBm = hDay === 9 ? "Puasa Sunat Tasu'a" : "Puasa Sunat 'Asyura";
+      fastingTextEn = hDay === 9 ? "Sunnah Fast: Tasu'a" : "Sunnah Fast: 'Ashura";
     } else if (hMonth === 10 && hDay >= 2 && hDay <= 7) {
-      fastingText = isEnglish ? 'Sunnah Fast: Six Days of Shawwal' : 'Puasa Sunat Enam Syawal';
+      fastingTextBm = 'Puasa Sunat Enam Syawal';
+      fastingTextEn = 'Sunnah Fast: Six Days of Shawwal';
     } else if (hMonth === 8 && hDay === 15) {
-      fastingText = isEnglish ? 'Sunnah Fast: Nisfu Shaban' : 'Puasa Sunat Nisfu Syaaban';
+      fastingTextBm = 'Puasa Sunat Nisfu Syaaban';
+      fastingTextEn = 'Sunnah Fast: Nisfu Shaban';
     } else if (hMonth === 12 && hDay >= 1 && hDay <= 8) {
-      fastingText = isEnglish ? 'Sunnah Fast: First 8 Days of Dhul Hijjah' : 'Puasa Sunat 1–8 Zulhijjah';
+      fastingTextBm = 'Puasa Sunat 1–8 Zulhijjah';
+      fastingTextEn = 'Sunnah Fast: First 8 Days of Dhul Hijjah';
     } else if (isAyyamulBidh) {
-      fastingText = isEnglish ? 'Sunnah Fast: Ayyamul Bidh' : 'Puasa Sunat Ayyamul Bidh';
+      fastingTextBm = 'Puasa Sunat Ayyamul Bidh';
+      fastingTextEn = 'Sunnah Fast: Ayyamul Bidh';
     } else if (isMonThu) {
-      fastingText = isEnglish ? (locWeekday === 'Mon' ? 'Sunnah Fast: Monday' : 'Sunnah Fast: Thursday') : (locWeekday === 'Mon' ? 'Puasa Sunat Isnin' : 'Puasa Sunat Khamis');
+      fastingTextBm = locWeekday === 'Mon' ? 'Puasa Sunat Isnin' : 'Puasa Sunat Khamis';
+      fastingTextEn = locWeekday === 'Mon' ? 'Sunnah Fast: Monday' : 'Sunnah Fast: Thursday';
     } else if (isFriSat) {
-      fastingText = isEnglish ? 'Makruh to Fast (Single Fri/Sat)' : 'Makruh Puasa (Jumaat/Sabtu Tunggal)';
+      fastingTextBm = 'Makruh Puasa (Jumaat/Sabtu Tunggal)';
+      fastingTextEn = 'Makruh to Fast (Single Fri/Sat)';
     } else if ([7, 8, 11, 12, 1].includes(hMonth)) {
-      fastingText = isEnglish ? `Month of ${hijriEnMonths[hMonth - 1]}` : `Bulan ${hijriBmMonths[hMonth - 1]}`;
+      fastingTextBm = `Bulan ${hijriBmMonths[hMonth - 1]}`;
+      fastingTextEn = `Month of ${hijriEnMonths[hMonth - 1]}`;
     } else {
-      fastingText = isEnglish ? 'General Sunnah Fast' : 'Puasa Sunat Umum';
+      fastingTextBm = 'Puasa Sunat Umum';
+      fastingTextEn = 'General Sunnah Fast';
     }
 
     const locEl = document.getElementById('detectedLocationText');
-    const prayerEl = document.getElementById('prayerStateText');
-    const fastingEl = document.getElementById('fastingStateText');
     animateTimeChange(locEl, activeLocation.city);
-    animateTimeChange(prayerEl, prayerPhase);
-    if (fastingEl) {
-      animateTimeChange(fastingEl, fastingText);
-      fastingEl.classList.toggle('is-fasting-forbidden', isForbiddenFast);
+
+    const pBmEl = document.getElementById('prayerStateTextBm');
+    const fBmEl = document.getElementById('fastingStateTextBm');
+    const pEnEl = document.getElementById('prayerStateTextEn');
+    const fEnEl = document.getElementById('fastingStateTextEn');
+
+    animateTimeChange(pBmEl, prayerPhaseBm);
+    animateTimeChange(pEnEl, prayerPhaseEn);
+
+    if (fBmEl) {
+      animateTimeChange(fBmEl, fastingTextBm);
+      fBmEl.classList.toggle('is-fasting-forbidden', isForbiddenFast);
+    }
+    if (fEnEl) {
+      animateTimeChange(fEnEl, fastingTextEn);
+      fEnEl.classList.toggle('is-fasting-forbidden', isForbiddenFast);
+    }
+
+    const bmLayer = document.getElementById('islamicDetailsBm');
+    const enLayer = document.getElementById('islamicDetailsEn');
+    if (bmLayer && enLayer) {
+      bmLayer.classList.toggle('is-lang-hidden', isEnglish);
+      bmLayer.setAttribute('aria-hidden', String(isEnglish));
+      enLayer.classList.toggle('is-lang-hidden', !isEnglish);
+      enLayer.setAttribute('aria-hidden', String(!isEnglish));
     }
 
     const dualDateEl = document.getElementById('dualCalendarDate');
