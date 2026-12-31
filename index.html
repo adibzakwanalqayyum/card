@@ -548,40 +548,42 @@
 <p id="dualCalendarDate" class="dual-calendar-date i18n-text" aria-label="Hari, Tarikh Masihi dan Hijrah">
   Khamis, 31 Disember 2026 · 22 Rejab 1448H
 </p>
-<div id="islamicStatusBar" class="islamic-status-bar">
-  <button id="refreshGpsBtn" type="button" class="gps-pin-btn" title="Kemas kini lokasi GPS tepat / Update exact GPS location">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
-      <circle cx="12" cy="11" r="2.5"/>
-    </svg>
-    <span id="detectedLocationText" class="i18n-text">Shah Alam</span>
-  </button>
-  <span aria-hidden="true">·</span>
-  <span id="prayerStateText" class="i18n-text">Memuatkan waktu solat...</span>
-  <span aria-hidden="true">·</span>
-  <span id="fastingStateText" class="i18n-text">...</span>
-</div>
+  <div id="islamicStatusBar" class="islamic-status-bar">
+          <div class="islamic-gps-row">
+            <button id="refreshGpsBtn" type="button" class="gps-pin-btn" title="Kemas kini lokasi GPS tepat / Update exact GPS location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2.5"/>
+              </svg>
+              <span id="detectedLocationText" class="i18n-text">Shah Alam</span>
+            </button>
+          </div>
+          <div class="islamic-details-row">
+            <span id="prayerStateText" class="i18n-text">Memuatkan waktu solat...</span>
+            <span aria-hidden="true"> · </span>
+            <span id="fastingStateText" class="i18n-text">...</span>
+          </div>
+        </div>
 
-      <p id="officeHoursDisclaimer" class="office-hours-disclaimer">
-        <span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.
-      </p>
-      
-    </footer>
-    
-<!-- Right-Aligned Copyright Fine Print (Flush with Card Right Edge, Generous Spacing Above Controls) -->
-    <div id="copyrightBar" class="copyright-bar actions-container mt-3 mb-2 sm:mt-3.5 sm:mb-2.5 flex items-center justify-end">
-      <button
-        id="copyrightNotice"
-        type="button"
-        aria-haspopup="dialog"
-        class="tactile-btn copyright-notice text-right text-[clamp(9px,2.1vw,11px)] leading-tight text-slate-500 dark:text-slate-300 whitespace-nowrap cursor-pointer"
-      >
-        <span class="btn-stack">
-          <span data-lang="bm" class="btn-layer w-full justify-end">© 26 Dis 2026 – 29 Dis 2026 Adib Zakwan Al-Qayyum. Hak cipta terpelihara.</span>
-          <span data-lang="en" class="btn-layer w-full justify-end is-ghost" aria-hidden="true">© 26 Dec 2026 – 29 Dec 2026 Adib Zakwan Al-Qayyum. All rights reserved.</span>
-        </span>
-      </button>
-    </div>
+        <p id="officeHoursDisclaimer" class="office-hours-disclaimer">
+          <span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.
+        </p>
+
+        <!-- Centered Copyright Fine Print Below Disclaimer -->
+        <div id="copyrightBar" class="copyright-bar actions-container mt-3 mb-2 sm:mt-3.5 sm:mb-2.5 flex items-center justify-center">
+          <button
+            id="copyrightNotice"
+            type="button"
+            aria-haspopup="dialog"
+            class="tactile-btn copyright-notice text-center text-[clamp(9px,2.1vw,11px)] leading-tight text-slate-500 dark:text-slate-300 whitespace-nowrap cursor-pointer"
+          >
+            <span class="btn-stack">
+              <span data-lang="bm" class="btn-layer w-full text-center">© 26 Dis 2026 – 31 Dis 2026 Adib Zakwan Al-Qayyum. Hak cipta terpelihara.</span>
+              <span data-lang="en" class="btn-layer w-full text-center is-ghost" aria-hidden="true">© 26 Dec 2026 – 31 Dec 2026 Adib Zakwan Al-Qayyum. All rights reserved.</span>
+            </span>
+          </button>
+        </div>
+      </footer>
     
     <!-- Local Sandbox Preview Loader (Hidden by Default) -->
     <div id="localPreviewBar" class="hidden mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-slate-500">
