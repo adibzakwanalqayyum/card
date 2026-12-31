@@ -4635,23 +4635,19 @@ function startLiveMytSchedule(variableHolidaysList) {
       animateTimeChange(dualDateEl, `${gregorianStr} · ${hijriStr}`);
     }
 
-    const disclaimerEl = document.getElementById('officeHoursDisclaimer');
+        const disclaimerEl = document.getElementById('officeHoursDisclaimer');
     if (disclaimerEl) {
-      const nextDisclaimer = isEnglish
-        ? '<span class="disclaimer-label">Official Disclaimer:</span> Office hours, recess, and after-hours indicators serve as general guidance only and remain subject to flexible academic working schedules, excluding annual leave, medical leave, or ad-hoc public holidays.'
-        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat hanya sebagai rujukan am semata-mata dan tertakluk pada jadual waktu kerja anjal akademik, serta tidak termasuk cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan.';
-      if (disclaimerEl.innerHTML !== nextDisclaimer) disclaimerEl.innerHTML = nextDisclaimer;
+      disclaimerEl.innerHTML = isEnglish
+        ? '<span class="disclaimer-label">Official Disclaimer:</span> Indicators for office hours, recess, and after-hours are provided solely for general reference and remain subject to flexible academic working schedules, excluding annual leave, medical leave, or officially declared ad-hoc public holidays.'
+        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat adalah untuk rujukan umum semata-mata serta tertakluk kepada jadual waktu kerja anjal akademik, dan tidak merangkumi cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan secara rasmi.';
+
+      disclaimerEl.classList.toggle('is-office-hours', !isWeekend && !isPublicHoliday && state === 'office');
+      disclaimerEl.classList.toggle('is-lunch-break', !isWeekend && !isPublicHoliday && state === 'lunch');
+      disclaimerEl.classList.toggle('is-after-hours', !isWeekend && !isPublicHoliday && state === 'after');
+      disclaimerEl.classList.toggle('is-weekend', isWeekend);
+      disclaimerEl.classList.toggle('is-public-holiday', isPublicHoliday);
     }
 
-    [pill, dot, ...document.querySelectorAll('.disclaimer-label')].filter(Boolean).forEach((el) => {
-      el.classList.toggle('is-office-hours', state === 'office');
-      el.classList.toggle('is-lunch-break', state === 'lunch');
-      el.classList.toggle('is-after-hours', state === 'after');
-      el.classList.toggle('is-blinking', isBlinking);
-      el.classList.toggle('has-red-glow', hasRedGlow);
-      el.classList.toggle('is-public-holiday', isPublicHoliday);
-      el.classList.toggle('is-weekend', isWeekend);
-    });
   }
 
   let clockRafId = null;
