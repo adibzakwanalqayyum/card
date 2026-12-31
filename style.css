@@ -2064,15 +2064,27 @@ body.scan-bg #controlsBar > button:last-of-type {
 }
 
 .islamic-details-row {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: center !important;
+  display: grid !important;
+  place-items: center !important;
   width: 100% !important;
   text-align: center !important;
   line-height: 1.45 !important;
-  min-height: 4.35em !important; /* Locks tallest 3-line BM/EN height so layout never jumps */
+  min-height: 0 !important;
 }
+
+.islamic-details-layer {
+  grid-area: 1 / 1 !important;
+  width: 100% !important;
+  text-align: center !important;
+  transition: opacity 190ms ease-out, filter 190ms ease-out !important;
+}
+
+.islamic-details-layer.is-lang-hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 
 /* === 2. CENTER 'MAKLUM' & SHIFT PHONE/MESSAGE/EMAIL ICON+TEXT SLIGHTLY LEFT === */
 #copyrightAcknowledgeBtn,
