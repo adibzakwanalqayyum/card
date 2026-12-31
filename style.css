@@ -2044,3 +2044,65 @@ body.scan-bg #controlsBar button.bg-white {
 body.scan-bg #controlsBar > button:last-of-type {
   display: inline-flex !important;
 }
+/* === 1. ISLAMIC STATUS BAR: GPS LOCKED ON TOP ROW + MAX 3-LINE HEIGHT LOCK BELOW === */
+#islamicStatusBar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
+  width: 100% !important;
+  max-width: var(--actions-max-width) !important;
+  margin: 0.35rem auto 0.3rem !important;
+  padding: 0.45rem 0.65rem !important;
+}
+
+.islamic-gps-row {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+.islamic-details-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  text-align: center !important;
+  line-height: 1.45 !important;
+  min-height: 4.35em !important; /* Locks tallest 3-line BM/EN height so layout never jumps */
+}
+
+/* === 2. CENTER 'MAKLUM' & SHIFT PHONE/MESSAGE/EMAIL ICON+TEXT SLIGHTLY LEFT === */
+#copyrightAcknowledgeBtn,
+#copyrightAcknowledgeBtn .btn-stack,
+#copyrightAcknowledgeBtn .btn-stack > .btn-layer {
+  justify-content: center !important;
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+#callModal button,
+#callModal a,
+#messageModal button,
+#messageModal a,
+#emailModal button,
+#emailModal a,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn-long {
+  justify-content: center !important;
+  padding-right: 1.15rem !important; /* Shifts icon + text slightly left for true optical centering */
+}
+
+/* === 3. COPYRIGHT NOTICE CENTERED BELOW DISCLAIMER (MOBILE & DESKTOP) === */
+#copyrightNotice {
+  display: block !important;
+  width: 100% !important;
+  max-width: var(--actions-max-width) !important;
+  margin: 0.35rem auto 0.5rem !important;
+  text-align: center !important;
+}
