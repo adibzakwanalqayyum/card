@@ -2822,3 +2822,106 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+/* === 1. SOFT EXECUTIVE BAR GLOWS (BULLETS REMAIN CRISP & VIVID) === */
+
+/* Waktu Pejabat / Office Hours (Soft Emerald & Jade Mist) */
+#availabilityPill.is-office-hours:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(16, 185, 129, 0.16),
+    6px 0 16px -4px rgba(45, 212, 191, 0.14),
+    0 3px 16px -2px rgba(16, 185, 129, 0.14),
+    inset 0 0 8px rgba(167, 243, 208, 0.08) !important;
+}
+
+/* Waktu Rehat / Lunch Break (Soft Warm Amber & Champagne Mist) */
+#availabilityPill.is-lunch-break:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(245, 158, 11, 0.16),
+    6px 0 16px -4px rgba(251, 191, 36, 0.14),
+    0 3px 16px -2px rgba(245, 158, 11, 0.14),
+    inset 0 0 8px rgba(253, 230, 138, 0.08) !important;
+}
+
+/* Luar Waktu Pejabat / After Hours (Soft Ruby & Rose Mist during 06:00–08:00 & 17:00–19:00) */
+#availabilityPill.is-after-hours.has-red-glow:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(248, 113, 113, 0.46) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(239, 68, 68, 0.16),
+    6px 0 16px -4px rgba(251, 113, 133, 0.14),
+    0 3px 16px -2px rgba(239, 68, 68, 0.14),
+    inset 0 0 8px rgba(254, 202, 202, 0.08) !important;
+}
+
+/* Hujung Minggu / Weekend (Soft Platinum & Ice Mist) */
+#availabilityPill.is-weekend:not(.is-public-holiday) {
+  border-color: rgba(203, 213, 225, 0.46) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(148, 163, 184, 0.16),
+    6px 0 16px -4px rgba(186, 230, 253, 0.14),
+    0 3px 16px -2px rgba(148, 163, 184, 0.14),
+    inset 0 0 8px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Cuti Umum / Public Holiday (Whisper-Soft Flowing Crystal Prism) */
+@keyframes prismAuraDrift {
+  0%, 100% {
+    box-shadow:
+      -8px 0 18px -4px rgba(251, 113, 133, 0.16),
+      -3px -4px 16px -4px rgba(251, 191, 36, 0.15),
+      0 4px 18px -4px rgba(52, 211, 153, 0.15),
+      6px -3px 18px -4px rgba(56, 189, 248, 0.16),
+      8px 2px 18px -4px rgba(192, 132, 252, 0.16),
+      inset 0 0 8px rgba(255, 255, 255, 0.07);
+  }
+  50% {
+    box-shadow:
+      -8px 2px 18px -4px rgba(56, 189, 248, 0.16),
+      -3px 4px 16px -4px rgba(192, 132, 252, 0.16),
+      0 -4px 18px -4px rgba(251, 113, 133, 0.15),
+      6px 3px 18px -4px rgba(251, 191, 36, 0.16),
+      8px -2px 18px -4px rgba(52, 211, 153, 0.15),
+      inset 0 0 9px rgba(255, 255, 255, 0.09);
+  }
+}
+
+#availabilityPill.is-public-holiday {
+  border: 1px solid transparent !important;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.90), rgba(15, 23, 42, 0.90)),
+    conic-gradient(from var(--prism-angle), rgba(251, 113, 133, 0.52), rgba(251, 191, 36, 0.52), rgba(52, 211, 153, 0.52), rgba(56, 189, 248, 0.52), rgba(192, 132, 252, 0.52), rgba(251, 113, 133, 0.52)) !important;
+  background-origin: border-box !important;
+  background-clip: padding-box, border-box !important;
+  animation:
+    prismLightFlow 10s linear infinite,
+    prismAuraDrift 7s ease-in-out infinite !important;
+}
+
+@media (prefers-color-scheme: light) {
+  body:not(.dark) #availabilityPill.is-public-holiday {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.94)),
+      conic-gradient(from var(--prism-angle), rgba(244, 63, 94, 0.48), rgba(245, 158, 11, 0.48), rgba(16, 185, 129, 0.48), rgba(14, 165, 233, 0.48), rgba(147, 51, 234, 0.48), rgba(244, 63, 94, 0.48)) !important;
+  }
+}
+
+/* === 2. SYNC 'PENAFIAN RASMI:' COLOR WITH ALL 5 STATUS STATES === */
+#officeHoursDisclaimer.is-office-hours .disclaimer-label { color: #059669 !important; }
+.dark #officeHoursDisclaimer.is-office-hours .disclaimer-label { color: #34D399 !important; }
+
+#officeHoursDisclaimer.is-lunch-break .disclaimer-label { color: #D97706 !important; }
+.dark #officeHoursDisclaimer.is-lunch-break .disclaimer-label { color: #FBBF24 !important; }
+
+#officeHoursDisclaimer.is-after-hours .disclaimer-label { color: #DC2626 !important; }
+.dark #officeHoursDisclaimer.is-after-hours .disclaimer-label { color: #F87171 !important; }
+
+#officeHoursDisclaimer.is-weekend .disclaimer-label { color: #475569 !important; }
+.dark #officeHoursDisclaimer.is-weekend .disclaimer-label { color: #CBD5E1 !important; }
+
+#officeHoursDisclaimer.is-public-holiday .disclaimer-label {
+  background: linear-gradient(90deg, #FB7185, #FBBF24, #34D399, #38BDF8, #C084FC) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
