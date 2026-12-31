@@ -2682,3 +2682,50 @@ button[aria-label*="Close"] .btn-stack > .btn-layer {
   background-color: #EF4444 !important;
   box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.75) !important;
 }
+/* === FIXED @keyframes (NO !important INSIDE KEYFRAMES) === */
+@keyframes crystalPrismPill {
+  0%, 100% {
+    border-color: rgba(52, 211, 153, 0.85);
+    box-shadow:
+      0 0 16px 1px rgba(16, 185, 129, 0.42),
+      0 0 28px 2px rgba(251, 191, 36, 0.30),
+      inset 0 0 10px rgba(255, 255, 255, 0.18);
+  }
+  33% {
+    border-color: rgba(251, 191, 36, 0.85);
+    box-shadow:
+      0 0 16px 1px rgba(245, 158, 11, 0.42),
+      0 0 28px 2px rgba(56, 189, 248, 0.32),
+      inset 0 0 10px rgba(255, 255, 255, 0.18);
+  }
+  66% {
+    border-color: rgba(129, 140, 248, 0.85);
+    box-shadow:
+      0 0 16px 1px rgba(56, 189, 248, 0.42),
+      0 0 28px 2px rgba(168, 85, 247, 0.32),
+      inset 0 0 10px rgba(255, 255, 255, 0.18);
+  }
+}
+
+@keyframes crystalPrismDot {
+  0%, 100% {
+    background-color: #34D399;
+    box-shadow: 0 0 10px 2px rgba(52, 211, 153, 0.75);
+  }
+  33% {
+    background-color: #FBBF24;
+    box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.75);
+  }
+  66% {
+    background-color: #60A5FA;
+    box-shadow: 0 0 10px 2px rgba(96, 165, 250, 0.75);
+  }
+}
+
+#availabilityPill.is-public-holiday {
+  animation: crystalPrismPill 5s ease-in-out infinite !important;
+}
+
+#availabilityDot.is-public-holiday {
+  animation: crystalPrismDot 5s ease-in-out infinite !important;
+}
