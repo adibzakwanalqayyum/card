@@ -2104,8 +2104,6 @@ body.scan-bg #controlsBar > button:last-of-type {
 #messageModal a,
 #emailModal button,
 #emailModal a,
-[id*="Modal"]:not(#copyrightModal) .tactile-btn,
-[id*="Modal"]:not(#copyrightModal) .tactile-btn-long {
   justify-content: center !important;
   padding-right: 1.15rem !important; /* Shifts icon + text slightly left for true optical centering */
 }
@@ -2179,8 +2177,6 @@ body.scan-bg [data-scan-surrounding="true"] {
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms !important;
 }
 /* === OPTICALLY CENTER ICON + TEXT GROUP INSIDE PHONE, MESSAGE & EMAIL MODALS === */
-[id*="Modal"]:not(#copyrightModal) .tactile-btn,
-[id*="Modal"]:not(#copyrightModal) .tactile-btn-long,
 #callModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
 #callModal a,
 #messageModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
@@ -2192,9 +2188,6 @@ body.scan-bg [data-scan-surrounding="true"] {
 }
 
 /* Keep the top-right 'Tutup / Close' button evenly padded */
-[id*="Modal"] header button,
-[id*="Modal"] .close-btn,
-[id*="Modal"] button:first-of-type {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
 }
@@ -2266,26 +2259,25 @@ body.scan-bg [data-scan-surrounding="true"] {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
 }
-/* === RESET ALL MODAL BUTTON PADDING TO TRUE CENTER === */
-[id*="Modal"] button,
-[id*="Modal"] a,
-[id*="Modal"] .tactile-btn,
-[id*="Modal"] .tactile-btn-long,
-[id*="modal"] button,
-[id*="modal"] a,
-[id*="modal"] .tactile-btn,
-[id*="modal"] .tactile-btn-long {
+/* === SHIFT ICON + TEXT RIGHT ONLY FOR CALL, MESSAGE & EMAIL ACTION ITEMS === */
+a[href^="tel:"],
+a[href^="sms:"],
+a[href^="mailto:"],
+a[href*="wa.me"],
+a[href*="whatsapp.com"],
+a[href*="t.me"],
+a[href*="telegram.me"],
+a[href*="google.com"],
+a[href*="live.com"],
+a[href*="office.com"],
+button[onclick*="tel:"],
+button[onclick*="sms:"],
+button[onclick*="mailto:"],
+button[onclick*="wa.me"],
+button[onclick*="t.me"],
+button[onclick*="gmail"],
+button[onclick*="outlook"] {
   justify-content: center !important;
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
+  padding-right: 0 !important;
+  padding-left: 2.25rem !important;
 }
-
-[id*="Modal"] .btn-stack,
-[id*="Modal"] .btn-stack > .btn-layer,
-[id*="modal"] .btn-stack,
-[id*="modal"] .btn-stack > .btn-layer {
-  justify-items: center !important;
-  justify-self: center !important;
-  text-align: center !important;
-}
-
