@@ -2122,3 +2122,59 @@ body.scan-bg #controlsBar > button:last-of-type {
 #controlsBar {
   margin-top: 0.9rem !important;
 }
+/* === FINAL POLISH: STAGGERED RELOAD ENTRANCE (<800ms) & SCAN MODE CHOREOGRAPHY (420ms) === */
+@keyframes sleekHeroIn {
+  0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes sleekTopDownIn {
+  0%   { opacity: 0; transform: translateY(-8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes sleekRowUpIn {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes sleekFooterFadeIn {
+  0%   { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+body.is-entering [data-entrance="hero"] {
+  animation: sleekHeroIn 550ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both !important;
+}
+body.is-entering [data-entrance="top"] {
+  animation: sleekTopDownIn 400ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both !important;
+}
+body.is-entering [data-entrance="row"] {
+  animation: sleekRowUpIn 450ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 220ms) both !important;
+}
+body.is-entering [data-entrance="footer"] {
+  animation: sleekFooterFadeIn 400ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both !important;
+}
+
+/* Scan Mode 420ms Card Expansion & 220ms Out / 140ms-Delay In Surrounding Choreography */
+.card-stage {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+body.scan-bg .card-stage {
+  box-shadow: 0 24px 60px -12px rgba(2, 6, 23, 0.75), 0 0 40px rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-scan-surrounding="true"] {
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) 140ms,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 140ms !important;
+}
+body.scan-bg [data-scan-surrounding="true"] {
+  opacity: 0 !important;
+  transform: translateY(6px) !important;
+  pointer-events: none !important;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms !important;
+}
