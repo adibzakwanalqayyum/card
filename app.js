@@ -4643,6 +4643,7 @@ function startLiveMytSchedule(variableHolidaysList) {
       el.classList.toggle('is-public-holiday', isPublicHoliday);
       el.classList.toggle('is-weekend', isWeekend);
     });
+  }
 
   let clockRafId = null;
   function tickSmoothClock() {
