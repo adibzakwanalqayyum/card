@@ -4422,30 +4422,33 @@ function startLiveMytSchedule(variableHolidaysList) {
             : (isEnglish ? 'After Hours' : 'Luar Waktu Pejabat');
 
     const textTargets = pill.querySelectorAll('.btn-layer:not(.is-ghost), #availabilityText');
+    const [h1, h2] = map.hour.split('');
+    const [m1, m2] = map.minute.split('');
+    const [s1, s2] = map.second.split('');
+
+    function updateDigit(el, nextChar) {
+      if (!el || el.textContent === nextChar) return;
+      el.textContent = nextChar;
+      el.classList.remove('clock-digit-roll');
+      void el.offsetWidth;
+      el.classList.add('clock-digit-roll');
+    }
+
     textTargets.forEach((layer) => {
-      if (!layer.querySelector('.clk-s')) {
-        layer.innerHTML = `<span class="clk-p"></span> · <span class="clk-h"></span>:<span class="clk-m"></span>:<span class="clk-s"></span>.<span class="clk-ms"></span> MY GMT+8`;
+      if (!layer.querySelector('.clk-s2')) {
+        layer.innerHTML = `<span class="clk-p"></span> · <span class="clk-h1"></span><span class="clk-h2"></span>:<span class="clk-m1"></span><span class="clk-m2"></span>:<span class="clk-s1"></span><span class="clk-s2"></span>.<span class="clk-ms"></span> MY GMT+8`;
       }
       const pEl = layer.querySelector('.clk-p');
-      const hEl = layer.querySelector('.clk-h');
-      const mEl = layer.querySelector('.clk-m');
-      const sEl = layer.querySelector('.clk-s');
-      const msEl = layer.querySelector('.clk-ms');
-
       if (pEl.textContent !== prefix) pEl.textContent = prefix;
-      if (hEl.textContent !== map.hour) {
-        hEl.textContent = map.hour;
-        hEl.classList.remove('clock-digit-roll'); void hEl.offsetWidth; hEl.classList.add('clock-digit-roll');
-      }
-      if (mEl.textContent !== map.minute) {
-        mEl.textContent = map.minute;
-        mEl.classList.remove('clock-digit-roll'); void mEl.offsetWidth; mEl.classList.add('clock-digit-roll');
-      }
-      if (sEl.textContent !== map.second) {
-        sEl.textContent = map.second;
-        sEl.classList.remove('clock-digit-roll'); void sEl.offsetWidth; sEl.classList.add('clock-digit-roll');
-      }
-      msEl.textContent = msTwoDigits;
+
+      updateDigit(layer.querySelector('.clk-h1'), h1);
+      updateDigit(layer.querySelector('.clk-h2'), h2);
+      updateDigit(layer.querySelector('.clk-m1'), m1);
+      updateDigit(layer.querySelector('.clk-m2'), m2);
+      updateDigit(layer.querySelector('.clk-s1'), s1);
+      updateDigit(layer.querySelector('.clk-s2'), s2);
+
+      layer.querySelector('.clk-ms').textContent = msTwoDigits;
     });
 
 
