@@ -4714,7 +4714,7 @@ document.addEventListener('click', async (e) => {
   }
 }, true);
 
-/* === REMEMBER LAST LANGUAGE (BM / EN — INCLUDING GAMBAR/PHOTO) + DUAL-AXIS RELOAD FLIP === */
+/* === REMEMBER LAST LANGUAGE (BM / EN) + DIRECTIONAL 4-WAY WELCOME FLIP === */
 (function initViewMemoryAndWelcomeFlip() {
   const STORAGE_KEY = 'uitm_card_last_lang';
   const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
@@ -4725,15 +4725,13 @@ document.addEventListener('click', async (e) => {
   let isAutoFlipping = false;
   let cancelled = false;
 
-  // Helper: Detects whether the card UI is currently in English ('en') or Bahasa Melayu ('bm')
   function detectCurrentLang() {
     if (btnEN && btnEN.getAttribute('aria-pressed') === 'true') return 'en';
     if (btnBM && btnBM.getAttribute('aria-pressed') === 'true') return 'bm';
     if (btnPhoto) {
-      const label = (btnPhoto.textContent || '').trim().toLowerCase();
-      if (label.includes('photo') && !label.includes('gambar')) return 'en';
       const activeLayer = btnPhoto.querySelector('.btn-layer:not(.is-ghost)');
-      if (activeLayer && /photo/i.test(activeLayer.textContent)) return 'en';
+      const label = (activeLayer ? activeLayer.textContent : btnPhoto.textContent || '').trim().toLowerCase();
+      if (label.includes('photo') && !label.includes('gambar')) return 'en';
     }
     return 'bm';
   }
@@ -4742,7 +4740,6 @@ document.addEventListener('click', async (e) => {
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
   }
 
-  // Save 'bm' on BM click, 'en' on EN click, and keep current language on Gambar/Photo click
   if (btnBM) {
     btnBM.addEventListener('click', () => {
       if (isAutoFlipping) return;
@@ -4765,7 +4762,6 @@ document.addEventListener('click', async (e) => {
     });
   }
 
-  // Cancel demo & save language on real user swipe/tap on the card stage
   if (cardStage) {
     cardStage.addEventListener('pointerdown', (e) => {
       if (e.isTrusted && !isAutoFlipping) cancelled = true;
@@ -4780,8 +4776,8 @@ document.addEventListener('click', async (e) => {
 
   window.addEventListener('keydown', () => { cancelled = true; }, { once: true, passive: true });
 
-  // Helper: Simulates a smooth vertical pointer swipe (downward or upward) on cardStage
-  function triggerVerticalSwipe(directionDown, fallbackBtn) {
+  // Simulates a directional 3D swipe ('right', 'left', 'down', or 'up') on cardStage
+  function triggerDirectionalSwipe(direction, fallbackBtn) {
     if (!cardStage || typeof PointerEvent === 'undefined') {
       if (fallbackBtn) {
         isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
@@ -4792,7 +4788,10 @@ document.addEventListener('click', async (e) => {
     const rect = cardStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dy = directionDown ? 115 : -115;
+    const dist = 120;
+
+    const dx = direction === 'right' ? dist : direction === 'left' ? -dist : 0;
+    const dy = direction === 'down' ? dist : direction === 'up' ? -dist : 0;
 
     isAutoFlipping = true;
     cardStage.dispatchEvent(new PointerEvent('pointerdown', {
@@ -4801,68 +4800,80 @@ document.addEventListener('click', async (e) => {
 
     setTimeout(() => {
       cardStage.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, clientX: cx, clientY: cy + dy * 0.5, pointerId: 99, pointerType: 'touch', isPrimary: true
+        bubbles: true, clientX: cx + dx * 0.5, clientY: cy + dy * 0.5, pointerId: 99, pointerType: 'touch', isPrimary: true
       }));
     }, 35);
 
     setTimeout(() => {
       cardStage.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, clientX: cx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
+        bubbles: true, clientX: cx + dx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
       }));
       cardStage.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true, clientX: cx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
+        bubbles: true, clientX: cx + dx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
       }));
       isAutoFlipping = false;
 
+      // Safety fallback if card didn't reach the target side
       setTimeout(() => {
         if (!cancelled && fallbackBtn && fallbackBtn.getAttribute('aria-pressed') !== 'true') {
           isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
         }
-      }, 180);
+      }, 200);
     }, 75);
   }
 
-  window.addEventListener('load', () => {
+   window.addEventListener('load', () => {
+    const DAILY_FLIP_KEY = 'uitm_card_last_flip_date';
+    const todayMyt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
+
     let savedLang = 'bm';
-    try { savedLang = localStorage.getItem(STORAGE_KEY) || 'bm'; } catch (_) {}
+    let lastFlipDate = '';
+    try {
+      savedLang = localStorage.getItem(STORAGE_KEY) || 'bm';
+      lastFlipDate = localStorage.getItem(DAILY_FLIP_KEY) || '';
+    } catch (_) {}
 
     const startOnEN = savedLang === 'en';
     const homeBtn = startOnEN ? btnEN : btnBM;
     const otherBtn = startOnEN ? btnBM : btnEN;
 
-    // Immediately set starting face to the saved language card (EN if English/Photo, BM if Malay/Gambar)
+    // Always restore the user's saved language (BM or EN) on every reload
     if (startOnEN && btnEN) {
       isAutoFlipping = true; btnEN.click(); isAutoFlipping = false;
     }
 
+    // Only run the 4-way welcome flip once per calendar day (MYT)
+    if (lastFlipDate === todayMyt) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!homeBtn || !otherBtn) return;
 
-    // Step 1: Horizontal flip (BM->EN or EN->BM)
+    const sequence = startOnEN
+      ? ['left', 'right', 'up', 'down']
+      : ['right', 'left', 'down', 'up'];
+
     setTimeout(() => {
       if (cancelled || document.body.classList.contains('scan-bg')) return;
-      isAutoFlipping = true; otherBtn.click(); isAutoFlipping = false;
+      try { localStorage.setItem(DAILY_FLIP_KEY, todayMyt); } catch (_) {}
+      triggerDirectionalSwipe(sequence[0], otherBtn);
 
-      // Step 2: Horizontal flip back to saved language
       setTimeout(() => {
         if (cancelled || document.body.classList.contains('scan-bg')) return;
-        isAutoFlipping = true; homeBtn.click(); isAutoFlipping = false;
+        triggerDirectionalSwipe(sequence[1], homeBtn);
 
-        // Step 3: Vertical flip downward to opposite language
         setTimeout(() => {
           if (cancelled || document.body.classList.contains('scan-bg')) return;
-          triggerVerticalSwipe(true, otherBtn);
+          triggerDirectionalSwipe(sequence[2], otherBtn);
 
-          // Step 4: Vertical flip upward back to saved language
           setTimeout(() => {
             if (cancelled || document.body.classList.contains('scan-bg')) return;
-            triggerVerticalSwipe(false, homeBtn);
+            triggerDirectionalSwipe(sequence[3], homeBtn);
           }, 1150);
-        }, 1050);
+        }, 1100);
       }, 1100);
     }, 850);
   }, { once: true });
 })();
+
 
 
 
