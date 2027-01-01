@@ -4714,17 +4714,13 @@ document.addEventListener('click', async (e) => {
   }
 }, true);
 
-/* === REMEMBER LAST LANGUAGE (BM / EN) + SMOOTH ONCE-PER-DAY 4-WAY WELCOME FLIP === */
-(function initViewMemoryAndWelcomeFlip() {
+/* === REMEMBER LAST LANGUAGE (BM / EN) ON RELOAD (NO AUTO-FLIP) === */
+(function initLanguageMemory() {
   const STORAGE_KEY = 'uitm_card_last_lang';
-  const DAILY_FLIP_KEY = 'uitm_card_last_flip_date';
   const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
   const btnPhoto = document.getElementById('btnPhoto') || document.querySelector('[data-view="photo"]');
   const btnEN = document.getElementById('btnEN') || document.querySelector('[data-view="en"], [data-lang="en"]');
   const cardStage = document.getElementById('cardStage') || document.querySelector('.card-stage');
-
-  let isAutoFlipping = false;
-  let cancelled = false;
 
   function detectCurrentLang() {
     if (btnEN && btnEN.getAttribute('aria-pressed') === 'true') return 'en';
@@ -4741,150 +4737,24 @@ document.addEventListener('click', async (e) => {
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
   }
 
-  if (btnBM) {
-    btnBM.addEventListener('click', () => {
-      if (isAutoFlipping) return;
-      cancelled = true;
-      saveLang('bm');
-    });
-  }
-  if (btnEN) {
-    btnEN.addEventListener('click', () => {
-      if (isAutoFlipping) return;
-      cancelled = true;
-      saveLang('en');
-    });
-  }
-  if (btnPhoto) {
-    btnPhoto.addEventListener('click', () => {
-      if (isAutoFlipping) return;
-      cancelled = true;
-      saveLang(detectCurrentLang());
-    });
-  }
+  if (btnBM) btnBM.addEventListener('click', () => saveLang('bm'));
+  if (btnEN) btnEN.addEventListener('click', () => saveLang('en'));
+  if (btnPhoto) btnPhoto.addEventListener('click', () => saveLang(detectCurrentLang()));
 
   if (cardStage) {
-    cardStage.addEventListener('pointerdown', (e) => {
-      if (e.isTrusted && !isAutoFlipping) cancelled = true;
-    }, { passive: true });
-
     cardStage.addEventListener('pointerup', (e) => {
-      if (!e.isTrusted || isAutoFlipping) return;
-      cancelled = true;
-      setTimeout(() => { saveLang(detectCurrentLang()); }, 150);
+      if (!e.isTrusted) return;
+      setTimeout(() => saveLang(detectCurrentLang()), 150);
     }, { passive: true });
-  }
-
-  window.addEventListener('keydown', () => { cancelled = true; }, { once: true, passive: true });
-
-  // Smooth 240ms human finger-glide simulation at 120 fps
-  function triggerDirectionalSwipe(direction, fallbackBtn) {
-    if (!cardStage || typeof PointerEvent === 'undefined') {
-      if (fallbackBtn) {
-        isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
-      }
-      return;
-    }
-
-    const rect = cardStage.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const dist = 135;
-
-    const totalDx = direction === 'right' ? dist : direction === 'left' ? -dist : 0;
-    const totalDy = direction === 'down' ? dist : direction === 'up' ? -dist : 0;
-    const duration = 240;
-    const startTime = performance.now();
-
-    isAutoFlipping = true;
-    cardStage.dispatchEvent(new PointerEvent('pointerdown', {
-      bubbles: true, clientX: cx, clientY: cy, pointerId: 99, pointerType: 'touch', isPrimary: true
-    }));
-
-    function stepSwipe(now) {
-      if (cancelled) {
-        isAutoFlipping = false;
-        return;
-      }
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / duration);
-      const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
-      const curX = cx + totalDx * ease;
-      const curY = cy + totalDy * ease;
-
-      cardStage.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, clientX: curX, clientY: curY, pointerId: 99, pointerType: 'touch', isPrimary: true
-      }));
-
-      if (t < 1) {
-        requestAnimationFrame(stepSwipe);
-      } else {
-        cardStage.dispatchEvent(new PointerEvent('pointerup', {
-          bubbles: true, clientX: curX, clientY: curY, pointerId: 99, pointerType: 'touch', isPrimary: true
-        }));
-        isAutoFlipping = false;
-
-        setTimeout(() => {
-          if (!cancelled && fallbackBtn && fallbackBtn.getAttribute('aria-pressed') !== 'true') {
-            isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
-          }
-        }, 250);
-      }
-    }
-
-    requestAnimationFrame(stepSwipe);
   }
 
   window.addEventListener('load', () => {
-    const todayMyt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
-
     let savedLang = 'bm';
-    let lastFlipDate = '';
-    try {
-      savedLang = localStorage.getItem(STORAGE_KEY) || 'bm';
-      lastFlipDate = localStorage.getItem(DAILY_FLIP_KEY) || '';
-    } catch (_) {}
-
-    const startOnEN = savedLang === 'en';
-    const homeBtn = startOnEN ? btnEN : btnBM;
-    const otherBtn = startOnEN ? btnBM : btnEN;
-
-    // Always restore saved language (BM or EN) on every reload
-    if (startOnEN && btnEN) {
-      isAutoFlipping = true; btnEN.click(); isAutoFlipping = false;
-    }
-
-    // Run the 4-way directional welcome flip once per calendar day (MYT)
-    if (lastFlipDate === todayMyt) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!homeBtn || !otherBtn) return;
-
-    const sequence = startOnEN
-      ? ['left', 'right', 'up', 'down']
-      : ['right', 'left', 'down', 'up'];
-
-    setTimeout(() => {
-      if (cancelled || document.body.classList.contains('scan-bg')) return;
-      try { localStorage.setItem(DAILY_FLIP_KEY, todayMyt); } catch (_) {}
-      triggerDirectionalSwipe(sequence[0], otherBtn);
-
-      setTimeout(() => {
-        if (cancelled || document.body.classList.contains('scan-bg')) return;
-        triggerDirectionalSwipe(sequence[1], homeBtn);
-
-        setTimeout(() => {
-          if (cancelled || document.body.classList.contains('scan-bg')) return;
-          triggerDirectionalSwipe(sequence[2], otherBtn);
-
-          setTimeout(() => {
-            if (cancelled || document.body.classList.contains('scan-bg')) return;
-            triggerDirectionalSwipe(sequence[3], homeBtn);
-          }, 1500);
-        }, 1450);
-      }, 1450);
-    }, 950);
+    try { savedLang = localStorage.getItem(STORAGE_KEY) || 'bm'; } catch (_) {}
+    if (savedLang === 'en' && btnEN) btnEN.click();
   }, { once: true });
 })();
+
 
 
 
