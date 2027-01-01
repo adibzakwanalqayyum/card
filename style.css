@@ -2104,6 +2104,8 @@ body.scan-bg #controlsBar > button:last-of-type {
 #messageModal a,
 #emailModal button,
 #emailModal a,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn-long {
   justify-content: center !important;
   padding-right: 1.15rem !important; /* Shifts icon + text slightly left for true optical centering */
 }
@@ -2177,6 +2179,8 @@ body.scan-bg [data-scan-surrounding="true"] {
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1) 0ms !important;
 }
 /* === OPTICALLY CENTER ICON + TEXT GROUP INSIDE PHONE, MESSAGE & EMAIL MODALS === */
+[id*="Modal"]:not(#copyrightModal) .tactile-btn,
+[id*="Modal"]:not(#copyrightModal) .tactile-btn-long,
 #callModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
 #callModal a,
 #messageModal button:not([aria-label*="Tutup"]):not([aria-label*="Close"]),
@@ -2185,9 +2189,13 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
+  padding-left: 2.25rem !important; /* Shifts icon + text group right so the combined unit sits dead-center */
 }
 
 /* Keep the top-right 'Tutup / Close' button evenly padded */
+[id*="Modal"] header button,
+[id*="Modal"] .close-btn,
+[id*="Modal"] button:first-of-type {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
 }
@@ -2247,6 +2255,7 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
+  padding-left: 2.25rem !important;
 }
 
 /* Keep Profil Rasmi (Salin Afiliasi, Salin Biodata, Salin Kedua-duanya) & Tutup evenly centered */
@@ -2258,387 +2267,4 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal header button {
   padding-left: 0.75rem !important;
   padding-right: 0.75rem !important;
-}
-/* === SHIFT ICON + TEXT RIGHT ONLY FOR CALL, MESSAGE & EMAIL ACTION ITEMS === */
-/* === 1. FIX MAIN CARD E-MEL ICON CENTERING (ONLY SHIFT INSIDE MODALS) === */
-a[href^="mailto:"] {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-#emailModal a[href^="mailto:"],
-#emailModal a[href*="google.com"],
-#emailModal a[href*="live.com"],
-#emailModal a[href*="office.com"],
-#emailModal button[onclick*="mailto:"],
-#emailModal button[onclick*="gmail"],
-#emailModal button[onclick*="outlook"],
-#callModal a[href^="tel:"],
-#callModal a[href*="wa.me"],
-#callModal a[href*="whatsapp.com"],
-#callModal a[href*="t.me"],
-#callModal a[href*="telegram.me"],
-#callModal button[onclick*="tel:"],
-#callModal button[onclick*="wa.me"],
-#callModal button[onclick*="t.me"],
-#messageModal a[href^="sms:"],
-#messageModal a[href*="wa.me"],
-#messageModal a[href*="whatsapp.com"],
-#messageModal a[href*="t.me"],
-#messageModal a[href*="telegram.me"],
-#messageModal button[onclick*="sms:"],
-#messageModal button[onclick*="wa.me"],
-#messageModal button[onclick*="t.me"] {
-  justify-content: center !important;
-  padding-right: 0 !important;
-  padding-left: 2.25rem !important;
-}
-
-/* === 2. CENTER '📍 PETALING' GPS PILL EVENLY === */
-#refreshGpsBtn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.28rem !important;
-  padding: 0.14rem 0.5rem !important;
-  margin: 0 auto !important;
-}
-
-/* === 3. LOCK PILL WIDTH & BULLET POSITION ACROSS ALL 5 STATES (BM <-> EN) === */
-#availabilityPill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  letter-spacing: 0 !important;
-}
-
-#availabilityDot {
-  flex-shrink: 0 !important;
-}
-
-#availabilityPill .btn-stack {
-  display: inline-grid !important;
-  align-items: center !important;
-  justify-items: center !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer {
-  grid-area: 1 / 1 !important;
-  justify-self: center !important;
-  text-align: center !important;
-  letter-spacing: 0 !important;
-  white-space: nowrap !important;
-}
-
-/* === DEAD-CENTER 'TUTUP / CLOSE' BUTTONS ACROSS ALL MODALS === */
-button[id*="close"],
-button[id*="Close"],
-button[aria-label*="Tutup"],
-button[aria-label*="Close"],
-.modal-close,
-.close-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
-  text-align: center !important;
-}
-
-button[id*="close"] .btn-stack,
-button[id*="close"] .btn-stack > .btn-layer,
-button[id*="Close"] .btn-stack,
-button[id*="Close"] .btn-stack > .btn-layer,
-button[aria-label*="Tutup"] .btn-stack,
-button[aria-label*="Tutup"] .btn-stack > .btn-layer,
-button[aria-label*="Close"] .btn-stack,
-button[aria-label*="Close"] .btn-stack > .btn-layer {
-  justify-items: center !important;
-  justify-self: center !important;
-  text-align: center !important;
-}
-/* === CENTER 'KONGSI MELALUI APLIKASI / SHARE VIA APP' & 'SALIN PAUTAN / COPY LINK' === */
-#shareModal button:not([id*="close"]):not([id*="Close"]),
-#shareModal .btn-stack,
-#shareModal .btn-stack > .btn-layer,
-#nativeShareBtn,
-#nativeShareBtn .btn-stack,
-#nativeShareBtn .btn-stack > .btn-layer,
-#copyLinkBtn,
-#copyLinkBtn .btn-stack,
-#copyLinkBtn .btn-stack > .btn-layer {
-  justify-content: center !important;
-  justify-items: center !important;
-  justify-self: center !important;
-  text-align: center !important;
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
-}
-/* === MAKE KONGSI KAD CLEAN: ONLY COPY LINK & SHARE VIA APP === */
-#shareModal canvas,
-#shareModal img,
-#shareModal [id*="qr"],
-#shareModal [id*="Qr"],
-#shareModal .qr-wrapper,
-#shareModal input,
-#shareModal code,
-#shareModal p {
-  display: none !important;
-}
-/* === LOCK PILL WIDTH, BULLET POSITION & BALANCED CLOCK SPACING (BM <-> EN) === */
-#availabilityPill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  letter-spacing: 0 !important;
-}
-
-#availabilityDot {
-  flex-shrink: 0 !important;
-}
-
-#availabilityPill .btn-stack {
-  display: inline-grid !important;
-  align-items: center !important;
-  justify-items: start !important;
-}
-
-/* Force .is-ghost to stay in layout flow (invisible) so the pill always holds the longest BM width */
-#availabilityPill .btn-stack > .btn-layer.is-ghost {
-  display: inline-block !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  white-space: nowrap !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  text-align: left !important;
-  white-space: nowrap !important;
-  word-spacing: 0 !important;
-  letter-spacing: 0 !important;
-}
-
-/* Remove extra spacing between individual rolling digits and balance both middle dots */
-#availabilityPill .clk-h1,
-#availabilityPill .clk-h2,
-#availabilityPill .clk-m1,
-#availabilityPill .clk-m2,
-#availabilityPill .clk-s1,
-#availabilityPill .clk-s2,
-#availabilityPill .clk-ms {
-  display: inline-block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  letter-spacing: 0 !important;
-}
-/* === SELARASKAN PARAS MENEGAK IKON GPS & TEKS 'PETALING' (DESKTOP & MOBILE) === */
-#refreshGpsBtn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 0.3rem !important;
-  padding: 0.2rem 0.55rem !important;
-  line-height: 1 !important;
-}
-
-#refreshGpsBtn svg {
-  display: block !important;
-  width: 11px !important;
-  height: 11px !important;
-  margin: 0 !important;
-  transform: translateY(-0.5px) !important;
-  flex-shrink: 0 !important;
-}
-
-#detectedLocationText {
-  display: inline-flex !important;
-  align-items: center !important;
-  line-height: 1 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: translateY(0.5px) !important;
-}
-/* === FORCE .is-ghost INTO GRID FLOW (LOCK PILL WIDTH) & BALANCE '· MY GMT+8' === */
-#availabilityPill .btn-stack > .btn-layer.is-ghost {
-  position: static !important;
-  display: inline-block !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  white-space: nowrap !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
-  position: static !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  white-space: nowrap !important;
-}
-
-/* Balance spacing before '· MY GMT+8' to match 'After Hours ·' */
-#availabilityPill .clk-ms {
-  margin-right: 0.22em !important;
-}
-/* === LOCK PILL WIDTH, FREEZE BULLET COORDINATE & BALANCE DOT SPACING === */
-#availabilityPill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  width: min(92vw, 340px) !important; /* Locks exact same box width across all 5 BM/EN states */
-  min-width: min(92vw, 340px) !important;
-  max-width: min(92vw, 340px) !important;
-  padding-left: 0.75rem !important;
-  padding-right: 0.75rem !important;
-  box-sizing: border-box !important;
-  letter-spacing: 0 !important;
-}
-
-#availabilityDot {
-  flex-shrink: 0 !important;
-  margin-right: 0.5rem !important;
-}
-
-#availabilityPill .btn-stack {
-  display: inline-grid !important;
-  align-items: center !important;
-  justify-items: start !important;
-}
-
-/* Hide .is-ghost completely so only the fixed 340px pill width controls sizing */
-#availabilityPill .btn-stack > .btn-layer.is-ghost {
-  display: none !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
-  position: static !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  text-align: left !important;
-  white-space: nowrap !important;
-  letter-spacing: 0 !important;
-  word-spacing: 0 !important;
-}
-
-/* Remove extra gaps inside 20:35:14:38 and make both '·' dots 100% symmetrical */
-#availabilityPill .clk-h1,
-#availabilityPill .clk-h2,
-#availabilityPill .clk-m1,
-#availabilityPill .clk-m2,
-#availabilityPill .clk-s1,
-#availabilityPill .clk-s2,
-#availabilityPill .clk-ms {
-  display: inline-block !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  letter-spacing: 0 !important;
-}
-
-#availabilityPill .clk-sep {
-  display: inline-block !important;
-  margin-left: 0.42em !important;
-  margin-right: 0.42em !important;
-}
-/* === DYNAMIC PILL: HUGS CONTENT & LOCKS TO LONGER BM/EN TEXT PER STATE === */
-#availabilityPill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: fit-content !important;
-  min-width: 0 !important;
-  max-width: 96vw !important;
-  padding: 0.35rem 0.85rem !important;
-  font-size: clamp(9.5px, 2.6vw, 11.5px) !important;
-  box-sizing: border-box !important;
-  font-variant-numeric: tabular-nums !important;
-  font-feature-settings: "tnum" 1 !important;
-  letter-spacing: 0 !important;
-  transition:
-    box-shadow 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 650ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-#availabilityDot {
-  flex-shrink: 0 !important;
-  margin-right: 0.5rem !important;
-}
-
-#availabilityPill .btn-stack {
-  display: inline-grid !important;
-  align-items: center !important;
-  justify-items: start !important;
-}
-
-/* Both BM & EN layers occupy cell 1/1; the taller/wider one sets the exact pill width */
-#availabilityPill .btn-stack > .btn-layer {
-  position: static !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  text-align: left !important;
-  white-space: nowrap !important;
-  letter-spacing: 0 !important;
-  word-spacing: 0 !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer.is-ghost {
-  display: inline-block !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* Tight digits (20:45:00:00) + symmetrical '·' dividers */
-#availabilityPill .clk-h1,
-#availabilityPill .clk-h2,
-#availabilityPill .clk-m1,
-#availabilityPill .clk-m2,
-#availabilityPill .clk-s1,
-#availabilityPill .clk-s2,
-#availabilityPill .clk-ms {
-  display: inline !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  letter-spacing: -0.02em !important;
-}
-
-#availabilityPill .clk-sep {
-  display: inline-block !important;
-  margin-left: 0.38em !important;
-  margin-right: 0.38em !important;
-}
-/* === LOCK PILL WIDTH, FREEZE BULLET & PIN FIRST LETTER START (BM <-> EN) === */
-#availabilityPill {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  width: fit-content !important;
-  min-width: 0 !important;
-  max-width: 96vw !important;
-  padding: 0.35rem 0.85rem !important;
-}
-
-#availabilityDot {
-  flex-shrink: 0 !important;
-  margin-right: 0.5rem !important;
-}
-
-#availabilityPill .btn-stack {
-  display: inline-grid !important;
-  align-items: center !important;
-  justify-items: start !important;
-}
-
-#availabilityPill .btn-stack > .btn-layer,
-#availabilityPill .btn-stack > .btn-layer.is-ghost,
-#availabilityPill .btn-stack > .btn-layer:not(.is-ghost) {
-  position: static !important;
-  grid-area: 1 / 1 !important;
-  justify-self: start !important;
-  text-align: left !important;
-  white-space: nowrap !important;
 }
