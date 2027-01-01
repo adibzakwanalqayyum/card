@@ -2367,3 +2367,160 @@ body #availabilityDot.is-public-holiday {
     3px 2px 8px rgba(56, 189, 248, 0.70),
     0 0 12px rgba(192, 132, 252, 0.60) !important;
 }
+/* ============================================================================
+   CLEAN, BUG-FREE 5-STATE CRYSTAL BULLETS, SOFT BAR GLOWS & DISCLAIMER SYNC
+   ============================================================================ */
+
+/* 1. Smooth 2.8s Breathing Bullet Pulse (30 mins before work change / 1 hr before midnight) */
+@keyframes smoothExecutivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.92); }
+}
+
+body #availabilityDot.is-blinking {
+  animation: smoothExecutivePulse 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+}
+
+/* 2. Waktu Pejabat / Office Hours (Emerald Bullet + Soft Emerald Bar Mist) */
+body #availabilityPill.is-office-hours:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(16, 185, 129, 0.16),
+    6px 0 16px -4px rgba(45, 212, 191, 0.14),
+    0 3px 16px -2px rgba(16, 185, 129, 0.14),
+    inset 0 0 8px rgba(167, 243, 208, 0.08) !important;
+}
+body #availabilityDot.is-office-hours:not(.is-public-holiday):not(.is-weekend) {
+  background: linear-gradient(135deg, #34D399 0%, #10B981 55%, #2DD4BF 100%) !important;
+  box-shadow: 0 0 10px 2px rgba(16, 185, 129, 0.75) !important;
+}
+
+/* 3. Waktu Rehat / Lunch Break (Warm Amber Bullet + Soft Champagne Bar Mist) */
+body #availabilityPill.is-lunch-break:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(251, 191, 36, 0.48) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(245, 158, 11, 0.16),
+    6px 0 16px -4px rgba(251, 191, 36, 0.14),
+    0 3px 16px -2px rgba(245, 158, 11, 0.14),
+    inset 0 0 8px rgba(253, 230, 138, 0.08) !important;
+}
+body #availabilityDot.is-lunch-break:not(.is-public-holiday):not(.is-weekend) {
+  background: linear-gradient(135deg, #FDE047 0%, #F59E0B 55%, #EA580C 100%) !important;
+  box-shadow: 0 0 10px 2px rgba(245, 158, 11, 0.75) !important;
+}
+
+/* 4. Luar Waktu Pejabat / After Hours (Ruby Bullet; Soft Ruby Mist 2 hrs before/after work, calm at night) */
+body #availabilityPill.is-after-hours.has-red-glow:not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(248, 113, 113, 0.46) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(239, 68, 68, 0.16),
+    6px 0 16px -4px rgba(251, 113, 133, 0.14),
+    0 3px 16px -2px rgba(239, 68, 68, 0.14),
+    inset 0 0 8px rgba(254, 202, 202, 0.08) !important;
+}
+body #availabilityPill.is-after-hours:not(.has-red-glow):not(.is-public-holiday):not(.is-weekend) {
+  border-color: rgba(148, 163, 184, 0.36) !important;
+  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.20) !important;
+}
+body #availabilityDot.is-after-hours:not(.is-public-holiday):not(.is-weekend) {
+  background: linear-gradient(135deg, #FB7185 0%, #EF4444 55%, #DC2626 100%) !important;
+  box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.72) !important;
+}
+
+/* 5. Hujung Minggu / Weekend (Platinum Silver Bullet + Soft Ice-Silver Bar Mist) */
+body #availabilityPill.is-weekend:not(.is-public-holiday) {
+  border-color: rgba(203, 213, 225, 0.46) !important;
+  box-shadow:
+    -6px 0 16px -4px rgba(148, 163, 184, 0.16),
+    6px 0 16px -4px rgba(186, 230, 253, 0.14),
+    0 3px 16px -2px rgba(148, 163, 184, 0.14),
+    inset 0 0 8px rgba(255, 255, 255, 0.08) !important;
+}
+body #availabilityDot.is-weekend:not(.is-public-holiday) {
+  background: linear-gradient(135deg, #F8FAFC 0%, #94A3B8 55%, #BAE6FD 100%) !important;
+  box-shadow: 0 0 10px 2px rgba(148, 163, 184, 0.75) !important;
+}
+
+/* 6. Cuti Umum / Public Holiday (Full-Spectrum Crystal Prism Bullet + Gentle Multi-Colour Refraction) */
+@keyframes prismAuraDrift {
+  0%, 100% {
+    border-color: rgba(56, 189, 248, 0.50);
+    box-shadow:
+      -8px 0 18px -4px rgba(251, 113, 133, 0.20),
+      -3px -4px 16px -4px rgba(251, 191, 36, 0.18),
+      0 4px 18px -4px rgba(52, 211, 153, 0.18),
+      6px -3px 18px -4px rgba(56, 189, 248, 0.20),
+      8px 2px 18px -4px rgba(192, 132, 252, 0.20),
+      inset 0 0 8px rgba(255, 255, 255, 0.08);
+  }
+  50% {
+    border-color: rgba(192, 132, 252, 0.52);
+    box-shadow:
+      -8px 2px 18px -4px rgba(56, 189, 248, 0.20),
+      -3px 4px 16px -4px rgba(192, 132, 252, 0.20),
+      0 -4px 18px -4px rgba(251, 113, 133, 0.18),
+      6px 3px 18px -4px rgba(251, 191, 36, 0.20),
+      8px -2px 18px -4px rgba(52, 211, 153, 0.18),
+      inset 0 0 10px rgba(255, 255, 255, 0.10);
+  }
+}
+
+@keyframes prismDotShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body #availabilityPill.is-public-holiday {
+  background: rgba(15, 23, 42, 0.88) !important;
+  border: 1.25px solid rgba(56, 189, 248, 0.50) !important;
+  animation: prismAuraDrift 7s ease-in-out infinite !important;
+}
+
+@media (prefers-color-scheme: light) {
+  body:not(.dark) #availabilityPill.is-public-holiday {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
+}
+
+body #availabilityDot.is-public-holiday {
+  display: inline-block !important;
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #FB7185 0%, #FBBF24 25%, #34D399 50%, #38BDF8 75%, #C084FC 100%) !important;
+  background-size: 200% 200% !important;
+  animation: prismDotShimmer 5s ease-in-out infinite !important;
+  box-shadow:
+    -3px -2px 8px rgba(251, 113, 133, 0.65),
+    0 -3px 8px rgba(251, 191, 36, 0.65),
+    0 3px 8px rgba(52, 211, 153, 0.65),
+    3px 2px 8px rgba(56, 189, 248, 0.70),
+    0 0 12px rgba(192, 132, 252, 0.60) !important;
+}
+
+/* 7. Sync 'Penafian Rasmi:' Label Color Across All 5 States */
+#officeHoursDisclaimer.is-office-hours .disclaimer-label { color: #059669 !important; }
+.dark #officeHoursDisclaimer.is-office-hours .disclaimer-label { color: #34D399 !important; }
+
+#officeHoursDisclaimer.is-lunch-break .disclaimer-label { color: #D97706 !important; }
+.dark #officeHoursDisclaimer.is-lunch-break .disclaimer-label { color: #FBBF24 !important; }
+
+#officeHoursDisclaimer.is-after-hours .disclaimer-label { color: #DC2626 !important; }
+.dark #officeHoursDisclaimer.is-after-hours .disclaimer-label { color: #F87171 !important; }
+
+#officeHoursDisclaimer.is-weekend .disclaimer-label { color: #475569 !important; }
+.dark #officeHoursDisclaimer.is-weekend .disclaimer-label { color: #CBD5E1 !important; }
+
+#officeHoursDisclaimer.is-public-holiday .disclaimer-label {
+  background: linear-gradient(90deg, #FB7185, #FBBF24, #34D399, #38BDF8, #C084FC) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #availabilityDot.is-blinking,
+  body #availabilityPill.is-public-holiday,
+  body #availabilityDot.is-public-holiday {
+    animation: none !important;
+  }
+}
