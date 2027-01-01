@@ -2189,7 +2189,6 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
-  padding-left: 2.25rem !important; /* Shifts icon + text group right so the combined unit sits dead-center */
 }
 
 /* Keep the top-right 'Tutup / Close' button evenly padded */
@@ -2255,7 +2254,6 @@ body.scan-bg [data-scan-surrounding="true"] {
 #emailModal a {
   justify-content: center !important;
   padding-right: 0 !important;
-  padding-left: 2.25rem !important;
 }
 
 /* Keep Profil Rasmi (Salin Afiliasi, Salin Biodata, Salin Kedua-duanya) & Tutup evenly centered */
@@ -2598,19 +2596,50 @@ html body [id*="Modal"] a[href*="live.com"],
 html body [id*="Modal"] a[href*="office.com"] {
   justify-content: center !important;
   padding-right: 0 !important;
-  padding-left: 2.25rem !important;
 }
-/* === HANGING INDENT: ALIGN ALL BODY LINES UNDER 'P' (PETUNJUK) & 'I' (INDICATORS) === */
-html body #officeHoursDisclaimer .disclaimer-layer {
-  display: grid !important;
-  grid-template-columns: max-content 1fr !important;
-  column-gap: 0.35rem !important;
-  align-items: start !important;
-  justify-items: start !important;
-  text-align: left !important;
+/* === DEAD-CENTER ALL MODAL BUTTONS (INCLUDING TUTUP & PROFIL RASMI) === */
+dialog button,
+.modal button,
+[role="dialog"] button,
+[id*="Modal"] button,
+[id*="modal"] button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  text-align: center !important;
 }
 
-html body #officeHoursDisclaimer .disclaimer-label {
-  grid-column: 1 !important;
-  white-space: nowrap !important;
+dialog button .btn-stack,
+dialog button .btn-stack > .btn-layer,
+.modal button .btn-stack,
+.modal button .btn-stack > .btn-layer,
+[role="dialog"] button .btn-stack,
+[role="dialog"] button .btn-stack > .btn-layer {
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+}
+
+/* Shift ONLY the contact links inside Panggilan, Mesej & E-mel modals */
+dialog a[href^="tel:"],
+dialog a[href^="sms:"],
+dialog a[href^="mailto:"],
+dialog a[href*="wa.me"],
+dialog a[href*="t.me"],
+dialog a[href*="google.com"],
+dialog a[href*="live.com"],
+dialog a[href*="office.com"],
+[role="dialog"] a[href^="tel:"],
+[role="dialog"] a[href^="sms:"],
+[role="dialog"] a[href^="mailto:"],
+[role="dialog"] a[href*="wa.me"],
+[role="dialog"] a[href*="t.me"],
+[role="dialog"] a[href*="google.com"],
+[role="dialog"] a[href*="live.com"],
+[role="dialog"] a[href*="office.com"] {
+  justify-content: center !important;
+  padding-right: 0 !important;
+  padding-left: 2.25rem !important;
 }
