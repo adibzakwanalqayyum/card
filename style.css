@@ -2600,3 +2600,17 @@ html body [id*="Modal"] a[href*="office.com"] {
   padding-right: 0 !important;
   padding-left: 2.25rem !important;
 }
+/* === HANGING INDENT: ALIGN ALL BODY LINES UNDER 'P' (PETUNJUK) & 'I' (INDICATORS) === */
+html body #officeHoursDisclaimer .disclaimer-layer {
+  display: grid !important;
+  grid-template-columns: max-content 1fr !important;
+  column-gap: 0.35rem !important;
+  align-items: start !important;
+  justify-items: start !important;
+  text-align: left !important;
+}
+
+html body #officeHoursDisclaimer .disclaimer-label {
+  grid-column: 1 !important;
+  white-space: nowrap !important;
+}
