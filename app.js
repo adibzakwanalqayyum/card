@@ -4714,37 +4714,144 @@ document.addEventListener('click', async (e) => {
   }
 }, true);
 
-/* === SUBTLE WELCOME AUTO-FLIP PREVIEW (BM -> EN -> BM) ON FIRST LOAD === */
-(function initWelcomeAutoFlip() {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+/* === VIEW MEMORY ON RELOAD + DUAL-AXIS WELCOME FLIP (HORIZONTAL & VERTICAL BM-EN-BM) === */
+(function initViewMemoryAndWelcomeFlip() {
+  const STORAGE_KEY = 'uitm_card_last_view';
+  const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
+  const btnPhoto = document.getElementById('btnPhoto') || document.querySelector('[data-view="photo"]');
+  const btnEN = document.getElementById('btnEN') || document.querySelector('[data-view="en"], [data-lang="en"]');
+  const cardStage = document.getElementById('cardStage') || document.querySelector('.card-stage');
 
+  let isAutoFlipping = false;
   let cancelled = false;
-  const cancelAutoFlip = () => { cancelled = true; };
 
-  // Cancel immediately if the user touches, clicks, or interacts with the card/controls
-  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
-    window.addEventListener(evt, cancelAutoFlip, { once: true, passive: true });
+  // Save manual user choice whenever they click BM, Photo, or EN
+  [
+    { el: btnBM, view: 'bm' },
+    { el: btnPhoto, view: 'photo' },
+    { el: btnEN, view: 'en' }
+  ].forEach(({ el, view }) => {
+    if (!el) return;
+    el.addEventListener('click', () => {
+      if (isAutoFlipping) return;
+      cancelled = true;
+      try { localStorage.setItem(STORAGE_KEY, view); } catch (_) {}
+    });
   });
 
+  // Cancel demo & save state on real user interaction (isTrusted === true ignores simulated swipes)
+  if (cardStage) {
+    cardStage.addEventListener('pointerdown', (e) => {
+      if (e.isTrusted && !isAutoFlipping) cancelled = true;
+    }, { passive: true });
+
+    cardStage.addEventListener('pointerup', (e) => {
+      if (!e.isTrusted || isAutoFlipping) return;
+      cancelled = true;
+      setTimeout(() => {
+        try {
+          if (btnEN && btnEN.getAttribute('aria-pressed') === 'true') localStorage.setItem(STORAGE_KEY, 'en');
+          else if (btnPhoto && btnPhoto.getAttribute('aria-pressed') === 'true') localStorage.setItem(STORAGE_KEY, 'photo');
+          else if (btnBM && btnBM.getAttribute('aria-pressed') === 'true') localStorage.setItem(STORAGE_KEY, 'bm');
+        } catch (_) {}
+      }, 150);
+    }, { passive: true });
+  }
+
+  window.addEventListener('keydown', () => { cancelled = true; }, { once: true, passive: true });
+
+  // Helper: Simulates a smooth vertical pointer swipe (downward or upward) on cardStage
+  function triggerVerticalSwipe(directionDown, fallbackBtn) {
+    if (!cardStage || typeof PointerEvent === 'undefined') {
+      if (fallbackBtn) {
+        isAutoFlipping = true;
+        fallbackBtn.click();
+        isAutoFlipping = false;
+      }
+      return;
+    }
+
+    const rect = cardStage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dy = directionDown ? 115 : -115;
+
+    isAutoFlipping = true;
+    cardStage.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, clientX: cx, clientY: cy, pointerId: 99, pointerType: 'touch', isPrimary: true
+    }));
+
+    setTimeout(() => {
+      cardStage.dispatchEvent(new PointerEvent('pointermove', {
+        bubbles: true, clientX: cx, clientY: cy + dy * 0.5, pointerId: 99, pointerType: 'touch', isPrimary: true
+      }));
+    }, 35);
+
+    setTimeout(() => {
+      cardStage.dispatchEvent(new PointerEvent('pointermove', {
+        bubbles: true, clientX: cx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
+      }));
+      cardStage.dispatchEvent(new PointerEvent('pointerup', {
+        bubbles: true, clientX: cx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
+      }));
+      isAutoFlipping = false;
+
+      // Fallback if card didn't flip vertically
+      setTimeout(() => {
+        if (!cancelled && fallbackBtn && fallbackBtn.getAttribute('aria-pressed') !== 'true') {
+          isAutoFlipping = true;
+          fallbackBtn.click();
+          isAutoFlipping = false;
+        }
+      }, 180);
+    }, 75);
+  }
+
   window.addEventListener('load', () => {
+    let savedView = null;
+    try { savedView = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+
+    // 1. Returning visitor / reload: restore their last chosen view immediately
+    if (savedView === 'en' && btnEN) {
+      isAutoFlipping = true; btnEN.click(); isAutoFlipping = false;
+      return;
+    }
+    if (savedView === 'photo' && btnPhoto) {
+      isAutoFlipping = true; btnPhoto.click(); isAutoFlipping = false;
+      return;
+    }
+    if (savedView === 'bm') return;
+
+    // 2. First-time visitor: Horizontal (BM -> EN -> BM) then Vertical (BM -> EN -> BM)
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!btnEN || !btnBM) return;
+
+    // Step A: Horizontal flip to EN (Left/Right)
     setTimeout(() => {
       if (cancelled || document.body.classList.contains('scan-bg')) return;
-      const btnEN = document.getElementById('btnEN') || document.querySelector('[data-view="en"], [data-lang="en"]');
-      const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
-      if (!btnEN || !btnBM) return;
+      isAutoFlipping = true; btnEN.click(); isAutoFlipping = false;
 
-      // Flip smoothly to English (EN)
-      btnEN.click();
-
-      // Pause briefly on English face, then glide back to Bahasa Melayu (BM)
+      // Step B: Horizontal flip back to BM
       setTimeout(() => {
-        if (!cancelled && !document.body.classList.contains('scan-bg')) {
-          btnBM.click();
-        }
-      }, 1150);
-    }, 900);
+        if (cancelled || document.body.classList.contains('scan-bg')) return;
+        isAutoFlipping = true; btnBM.click(); isAutoFlipping = false;
+
+        // Step C: Vertical flip downward to EN
+        setTimeout(() => {
+          if (cancelled || document.body.classList.contains('scan-bg')) return;
+          triggerVerticalSwipe(true, btnEN);
+
+          // Step D: Vertical flip upward back to BM
+          setTimeout(() => {
+            if (cancelled || document.body.classList.contains('scan-bg')) return;
+            triggerVerticalSwipe(false, btnBM);
+          }, 1150);
+        }, 1050);
+      }, 1100);
+    }, 850);
   }, { once: true });
 })();
+
 
 /* ============================================================================
    EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
