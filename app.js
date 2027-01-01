@@ -4635,12 +4635,18 @@ function startLiveMytSchedule(variableHolidaysList) {
       animateTimeChange(dualDateEl, `${gregorianStr} · ${hijriStr}`);
     }
 
-         const disclaimerEl = document.getElementById('officeHoursDisclaimer');
+            const disclaimerEl = document.getElementById('officeHoursDisclaimer');
     if (disclaimerEl) {
-      const nextDisclaimer = isEnglish
-        ? '<span class="disclaimer-label">Official Disclaimer:</span> Indicators for office hours, recess, and after-hours are provided solely for general reference and remain subject to flexible academic working schedules, excluding annual leave, medical leave, or officially declared ad-hoc public holidays.'
-        : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat adalah untuk rujukan umum semata-mata serta tertakluk kepada jadual waktu kerja anjal akademik, dan tidak merangkumi cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan secara rasmi.';
-      if (disclaimerEl.innerHTML !== nextDisclaimer) disclaimerEl.innerHTML = nextDisclaimer;
+      if (!disclaimerEl.querySelector('.disclaimer-layer-en')) {
+        disclaimerEl.innerHTML = [
+          '<span class="disclaimer-layer disclaimer-layer-bm"><span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat adalah untuk rujukan umum semata-mata serta tertakluk kepada jadual waktu kerja anjal akademik, dan tidak merangkumi cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan secara rasmi.</span>',
+          '<span class="disclaimer-layer disclaimer-layer-en"><span class="disclaimer-label">Official Disclaimer:</span> Indicators for office hours, recess, and after-hours are provided solely for general reference and remain subject to flexible academic working schedules, excluding annual leave, medical leave, or officially declared ad-hoc public holidays.</span>'
+        ].join('');
+      }
+      const bmLayer = disclaimerEl.querySelector('.disclaimer-layer-bm');
+      const enLayer = disclaimerEl.querySelector('.disclaimer-layer-en');
+      if (bmLayer) bmLayer.classList.toggle('is-lang-hidden', isEnglish);
+      if (enLayer) enLayer.classList.toggle('is-lang-hidden', !isEnglish);
     }
 
     const pillEl = document.getElementById('availabilityPill');
