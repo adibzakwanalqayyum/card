@@ -4635,18 +4635,26 @@ function startLiveMytSchedule(variableHolidaysList) {
       animateTimeChange(dualDateEl, `${gregorianStr} · ${hijriStr}`);
     }
 
-        const disclaimerEl = document.getElementById('officeHoursDisclaimer');
+         const disclaimerEl = document.getElementById('officeHoursDisclaimer');
     if (disclaimerEl) {
-      disclaimerEl.innerHTML = isEnglish
+      const nextDisclaimer = isEnglish
         ? '<span class="disclaimer-label">Official Disclaimer:</span> Indicators for office hours, recess, and after-hours are provided solely for general reference and remain subject to flexible academic working schedules, excluding annual leave, medical leave, or officially declared ad-hoc public holidays.'
         : '<span class="disclaimer-label">Penafian Rasmi:</span> Petunjuk waktu pejabat, waktu rehat, dan luar waktu pejabat adalah untuk rujukan umum semata-mata serta tertakluk kepada jadual waktu kerja anjal akademik, dan tidak merangkumi cuti rehat, cuti sakit, atau cuti peristiwa yang diisytiharkan secara rasmi.';
-
-      disclaimerEl.classList.toggle('is-office-hours', !isWeekend && !isPublicHoliday && state === 'office');
-      disclaimerEl.classList.toggle('is-lunch-break', !isWeekend && !isPublicHoliday && state === 'lunch');
-      disclaimerEl.classList.toggle('is-after-hours', !isWeekend && !isPublicHoliday && state === 'after');
-      disclaimerEl.classList.toggle('is-weekend', isWeekend);
-      disclaimerEl.classList.toggle('is-public-holiday', isPublicHoliday);
+      if (disclaimerEl.innerHTML !== nextDisclaimer) disclaimerEl.innerHTML = nextDisclaimer;
     }
+
+    const pillEl = document.getElementById('availabilityPill');
+    const dotEl = document.getElementById('availabilityDot');
+
+    [pillEl, dotEl, disclaimerEl].filter(Boolean).forEach((el) => {
+      el.classList.toggle('is-office-hours', !isWeekend && !isPublicHoliday && state === 'office');
+      el.classList.toggle('is-lunch-break', !isWeekend && !isPublicHoliday && state === 'lunch');
+      el.classList.toggle('is-after-hours', !isWeekend && !isPublicHoliday && state === 'after');
+      el.classList.toggle('is-blinking', isBlinking);
+      el.classList.toggle('has-red-glow', hasRedGlow);
+      el.classList.toggle('is-weekend', isWeekend);
+      el.classList.toggle('is-public-holiday', isPublicHoliday);
+    });
 
   }
 
