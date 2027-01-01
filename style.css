@@ -2679,3 +2679,24 @@ html body [role="dialog"] button .btn-stack > .btn-layer {
   justify-self: center !important;
   text-align: center !important;
 }
+/* === FORCE DEAD-CENTER ON EVERY MODAL 'TUTUP / CLOSE' & COPY BUTTON === */
+html body div button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  text-align: center !important;
+}
+
+html body div button .btn-stack,
+html body div button .btn-stack > .btn-layer,
+html body div button span {
+  justify-self: center !important;
+  justify-items: center !important;
+  text-align: center !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
