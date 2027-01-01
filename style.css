@@ -2361,3 +2361,9 @@ body.scan-bg #copyrightNotice {
     opacity: 1 !important;
   }
 }
+/* === GABUNG ANIMASI SHIMMER + KELIPAN NAFAS LEMBUT PADA BULLET PRISMA KRISTAL === */
+#availabilityDot.is-public-holiday.is-blinking {
+  animation:
+    prismDotShimmer 5s ease-in-out infinite,
+    smoothExecutivePulse 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+}
