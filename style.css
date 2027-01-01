@@ -2524,3 +2524,13 @@ body #availabilityDot.is-public-holiday {
     animation: none !important;
   }
 }
+/* === REMOVE OUTER GLOW HALO FROM BULLET ONLY (KEEP CRISP BULLET FILL & PRISM SHIMMER) === */
+html body #availabilityDot,
+html body #availabilityDot.is-office-hours,
+html body #availabilityDot.is-lunch-break,
+html body #availabilityDot.is-after-hours,
+html body #availabilityDot.is-weekend,
+html body #availabilityDot.is-public-holiday {
+  box-shadow: none !important;
+  filter: none !important;
+}
