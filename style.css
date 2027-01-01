@@ -2643,3 +2643,39 @@ dialog a[href*="office.com"],
   padding-right: 0 !important;
   padding-left: 2.25rem !important;
 }
+/* === DEAD-CENTER ALL 'TUTUP / CLOSE' BUTTONS ACROSS EVERY MODAL (BM & EN) === */
+html body button {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Override any leftover 2.25rem left padding on every modal/sheet button */
+html body [id*="Modal"] button,
+html body [id*="modal"] button,
+html body [class*="modal"] button,
+html body [class*="sheet"] button,
+html body dialog button,
+html body [role="dialog"] button {
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Center the BM/EN text stack inside every modal/sheet button */
+html body [id*="Modal"] button .btn-stack,
+html body [id*="Modal"] button .btn-stack > .btn-layer,
+html body [id*="modal"] button .btn-stack,
+html body [id*="modal"] button .btn-stack > .btn-layer,
+html body [class*="modal"] button .btn-stack,
+html body [class*="modal"] button .btn-stack > .btn-layer,
+html body [class*="sheet"] button .btn-stack,
+html body [class*="sheet"] button .btn-stack > .btn-layer,
+html body dialog button .btn-stack,
+html body dialog button .btn-stack > .btn-layer,
+html body [role="dialog"] button .btn-stack,
+html body [role="dialog"] button .btn-stack > .btn-layer {
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+}
