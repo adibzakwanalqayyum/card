@@ -4765,12 +4765,12 @@ document.addEventListener('click', async (e) => {
 startLiveMytSchedule([
   // 2027
   '2027-01-21',                           // Thaipusam
-  '2027-02-06', '2027-02-07', '2027-02-08', // Tahun Baru Cina & Cuti Ganti
+  '2027-02-06', '2027-02-07', '2027-02-08', // Tahun Baharu Cina & Cuti Ganti
   '2027-02-24',                           // Nuzul Al-Quran
   '2027-03-10', '2027-03-11',             // Hari Raya Aidilfitri
   '2027-05-17',                           // Hari Raya Aidiladha
   '2027-05-20',                           // Hari Wesak
-  '2027-06-06', '2027-06-07',             // Awal Muharram & Hari Keputeraan YDP Agong
+  '2027-06-06', '2027-06-07',             // Awal Muharam & Hari Keputeraan YDP Agong
   '2027-08-15',                           // Maulidur Rasul
   '2027-10-28'                            // Deepavali
 ]);
