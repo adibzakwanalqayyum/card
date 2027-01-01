@@ -2557,3 +2557,46 @@ html body #availabilityDot.is-public-holiday {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+/* === RESTORE TRUE CENTERING FOR TUTUP/CLOSE & PROFIL RASMI BUTTONS === */
+html body [id*="Modal"] button,
+html body [id*="Modal"] a,
+html body [id*="modal"] button,
+html body [id*="modal"] a,
+html body button[id*="close"],
+html body button[id*="Close"],
+html body button[aria-label*="Tutup"],
+html body button[aria-label*="Close"] {
+  justify-content: center !important;
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+  text-align: center !important;
+}
+
+html body [id*="Modal"] .btn-stack,
+html body [id*="Modal"] .btn-stack > .btn-layer,
+html body [id*="modal"] .btn-stack,
+html body [id*="modal"] .btn-stack > .btn-layer,
+html body button[id*="close"] .btn-stack,
+html body button[id*="close"] .btn-stack > .btn-layer,
+html body button[id*="Close"] .btn-stack,
+html body button[id*="Close"] .btn-stack > .btn-layer {
+  justify-items: center !important;
+  justify-self: center !important;
+  text-align: center !important;
+}
+
+/* Keep right-shift ONLY for Panggilan, Mesej & E-mel action links inside modals */
+html body [id*="Modal"] a[href^="tel:"],
+html body [id*="Modal"] a[href^="sms:"],
+html body [id*="Modal"] a[href^="mailto:"],
+html body [id*="Modal"] a[href*="wa.me"],
+html body [id*="Modal"] a[href*="whatsapp.com"],
+html body [id*="Modal"] a[href*="t.me"],
+html body [id*="Modal"] a[href*="telegram.me"],
+html body [id*="Modal"] a[href*="google.com"],
+html body [id*="Modal"] a[href*="live.com"],
+html body [id*="Modal"] a[href*="office.com"] {
+  justify-content: center !important;
+  padding-right: 0 !important;
+  padding-left: 2.25rem !important;
+}
