@@ -1914,10 +1914,10 @@ body.scan-bg #controlsBar > button:last-of-type {
 
 /* Staggered Reload Entrance (<800ms) & 420ms Scan Mode Transition */
 @keyframes sleekHeroIn {
-  0%   { opacity: 0; transform: perspective(1220px) translateY(22px) rotateY(-16deg) rotateX(6deg) scale(0.93); }
-  55%  { opacity: 1; transform: perspective(1220px) translateY(-2px) rotateY(4deg) rotateX(-1.5deg) scale(1.005); }
-  100% { opacity: 1; transform: perspective(1220px) translateY(0) rotateY(0deg) rotateX(0deg) scale(1); }
+  0%   { opacity: 0; transform: translateY(14px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+
 
 @keyframes sleekTopDownIn {
   0%   { opacity: 0; transform: translateY(-8px); }
@@ -1932,7 +1932,7 @@ body.scan-bg #controlsBar > button:last-of-type {
   100% { opacity: 1; transform: translateY(0); }
 }
 
-body.is-entering [data-entrance="hero"] { animation: sleekHeroIn 1150ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both !important; }
+body.is-entering [data-entrance="hero"] { animation: sleekHeroIn 550ms cubic-bezier(0.16, 1, 0.3, 1) 0ms both !important; }
 body.is-entering [data-entrance="top"] { animation: sleekTopDownIn 400ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both !important; }
 body.is-entering [data-entrance="row"] { animation: sleekRowUpIn 450ms cubic-bezier(0.16, 1, 0.3, 1) var(--stagger-delay, 220ms) both !important; }
 body.is-entering [data-entrance="footer"] { animation: sleekFooterFadeIn 400ms cubic-bezier(0.16, 1, 0.3, 1) 380ms both !important; }
@@ -2284,15 +2284,16 @@ div:has(> #availabilityPill) {
 
 #officeHoursDisclaimer .disclaimer-layer {
   grid-area: 1 / 1 !important;
-  display: grid !important;
-  grid-template-columns: max-content 1fr !important;
-  column-gap: 0.35rem !important;
-  align-items: start !important;
-  justify-items: start !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 0.15rem !important;
   width: 100% !important;
   text-align: left !important;
   transition: opacity 190ms ease-out, filter 190ms ease-out !important;
 }
+
 
 #officeHoursDisclaimer .disclaimer-layer.is-lang-hidden {
   visibility: hidden !important;
@@ -2301,7 +2302,6 @@ div:has(> #availabilityPill) {
 }
 
 #officeHoursDisclaimer .disclaimer-label {
-  grid-column: 1 !important;
   font-weight: 700;
   white-space: nowrap !important;
   transition: color 200ms ease;
