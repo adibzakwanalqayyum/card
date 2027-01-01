@@ -4384,7 +4384,7 @@ function startLiveMytSchedule(variableHolidaysList) {
     const isPublicHoliday = !isWeekend && (FIXED_MM_DD.has(mmDd) || VARIABLE_YYYY_MM_DD.has(yyyyMmDd));
     const isWorkingDay = !isWeekend && !isPublicHoliday;
 
-        let state = 'after';
+    let state = 'after';
     let isBlinking = false;
     let hasRedGlow = false;
 
@@ -4394,7 +4394,14 @@ function startLiveMytSchedule(variableHolidaysList) {
     const tmrMmDd = tmrYyyyMmDd.slice(5);
     const isTomorrowWeekend = tmrWeekday === 'Sat' || tmrWeekday === 'Sun';
     const isTomorrowHoliday = !isTomorrowWeekend && (FIXED_MM_DD.has(tmrMmDd) || VARIABLE_YYYY_MM_DD.has(tmrYyyyMmDd));
-    const isPreMidnightSpecial = isWorkingDay && totalMins >= 23 * 60 && (isTomorrowWeekend || isTomorrowHoliday);
+    const isTomorrowWorkingDay = !isTomorrowWeekend && !isTomorrowHoliday;
+
+    // Pulse gently 1 hour before midnight (23:00–00:00) whenever tomorrow switches to a different day type
+    const isDayTypeChangingTomorrow =
+      (isWorkingDay && !isTomorrowWorkingDay) ||
+      (isWeekend && !isTomorrowWeekend) ||
+      (isPublicHoliday && !isTomorrowHoliday);
+    const isPreMidnightPulse = totalMins >= 23 * 60 && isDayTypeChangingTomorrow;
 
     if (isWorkingDay) {
       if (totalMins >= 8 * 60 && totalMins < 13 * 60) {
@@ -4408,9 +4415,13 @@ function startLiveMytSchedule(variableHolidaysList) {
         isBlinking = totalMins >= 16 * 60 + 30;
       } else {
         state = 'after';
-        isBlinking = (totalMins >= 7 * 60 + 30 && totalMins < 8 * 60) || isPreMidnightSpecial;
-        hasRedGlow = (totalMins >= 6 * 60 && totalMins < 8 * 60) || (totalMins >= 17 * 60 && totalMins < 19 * 60) || isPreMidnightSpecial;
+        isBlinking = (totalMins >= 7 * 60 + 30 && totalMins < 8 * 60) || isPreMidnightPulse;
+        hasRedGlow = (totalMins >= 6 * 60 && totalMins < 8 * 60) || (totalMins >= 17 * 60 && totalMins < 19 * 60) || isPreMidnightPulse;
       }
+    } else {
+      // Weekend or Public Holiday: keeps its own Silver or Crystal Prism color & glow, pulsing gently 23:00–00:00
+      isBlinking = isPreMidnightPulse;
+    }
     }
 
 
