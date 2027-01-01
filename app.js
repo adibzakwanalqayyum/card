@@ -4714,9 +4714,10 @@ document.addEventListener('click', async (e) => {
   }
 }, true);
 
-/* === REMEMBER LAST LANGUAGE (BM / EN) + DIRECTIONAL 4-WAY WELCOME FLIP === */
+/* === REMEMBER LAST LANGUAGE (BM / EN) + SMOOTH ONCE-PER-DAY 4-WAY WELCOME FLIP === */
 (function initViewMemoryAndWelcomeFlip() {
   const STORAGE_KEY = 'uitm_card_last_lang';
+  const DAILY_FLIP_KEY = 'uitm_card_last_flip_date';
   const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
   const btnPhoto = document.getElementById('btnPhoto') || document.querySelector('[data-view="photo"]');
   const btnEN = document.getElementById('btnEN') || document.querySelector('[data-view="en"], [data-lang="en"]');
@@ -4776,7 +4777,7 @@ document.addEventListener('click', async (e) => {
 
   window.addEventListener('keydown', () => { cancelled = true; }, { once: true, passive: true });
 
-  // Simulates a directional 3D swipe ('right', 'left', 'down', or 'up') on cardStage
+  // Smooth 240ms human finger-glide simulation at 120 fps
   function triggerDirectionalSwipe(direction, fallbackBtn) {
     if (!cardStage || typeof PointerEvent === 'undefined') {
       if (fallbackBtn) {
@@ -4788,42 +4789,53 @@ document.addEventListener('click', async (e) => {
     const rect = cardStage.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const dist = 120;
+    const dist = 135;
 
-    const dx = direction === 'right' ? dist : direction === 'left' ? -dist : 0;
-    const dy = direction === 'down' ? dist : direction === 'up' ? -dist : 0;
+    const totalDx = direction === 'right' ? dist : direction === 'left' ? -dist : 0;
+    const totalDy = direction === 'down' ? dist : direction === 'up' ? -dist : 0;
+    const duration = 240;
+    const startTime = performance.now();
 
     isAutoFlipping = true;
     cardStage.dispatchEvent(new PointerEvent('pointerdown', {
       bubbles: true, clientX: cx, clientY: cy, pointerId: 99, pointerType: 'touch', isPrimary: true
     }));
 
-    setTimeout(() => {
-      cardStage.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, clientX: cx + dx * 0.5, clientY: cy + dy * 0.5, pointerId: 99, pointerType: 'touch', isPrimary: true
-      }));
-    }, 35);
+    function stepSwipe(now) {
+      if (cancelled) {
+        isAutoFlipping = false;
+        return;
+      }
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const ease = 0.5 - 0.5 * Math.cos(Math.PI * t);
+      const curX = cx + totalDx * ease;
+      const curY = cy + totalDy * ease;
 
-    setTimeout(() => {
       cardStage.dispatchEvent(new PointerEvent('pointermove', {
-        bubbles: true, clientX: cx + dx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
+        bubbles: true, clientX: curX, clientY: curY, pointerId: 99, pointerType: 'touch', isPrimary: true
       }));
-      cardStage.dispatchEvent(new PointerEvent('pointerup', {
-        bubbles: true, clientX: cx + dx, clientY: cy + dy, pointerId: 99, pointerType: 'touch', isPrimary: true
-      }));
-      isAutoFlipping = false;
 
-      // Safety fallback if card didn't reach the target side
-      setTimeout(() => {
-        if (!cancelled && fallbackBtn && fallbackBtn.getAttribute('aria-pressed') !== 'true') {
-          isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
-        }
-      }, 200);
-    }, 75);
+      if (t < 1) {
+        requestAnimationFrame(stepSwipe);
+      } else {
+        cardStage.dispatchEvent(new PointerEvent('pointerup', {
+          bubbles: true, clientX: curX, clientY: curY, pointerId: 99, pointerType: 'touch', isPrimary: true
+        }));
+        isAutoFlipping = false;
+
+        setTimeout(() => {
+          if (!cancelled && fallbackBtn && fallbackBtn.getAttribute('aria-pressed') !== 'true') {
+            isAutoFlipping = true; fallbackBtn.click(); isAutoFlipping = false;
+          }
+        }, 250);
+      }
+    }
+
+    requestAnimationFrame(stepSwipe);
   }
 
-   window.addEventListener('load', () => {
-    const DAILY_FLIP_KEY = 'uitm_card_last_flip_date';
+  window.addEventListener('load', () => {
     const todayMyt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
 
     let savedLang = 'bm';
@@ -4837,12 +4849,12 @@ document.addEventListener('click', async (e) => {
     const homeBtn = startOnEN ? btnEN : btnBM;
     const otherBtn = startOnEN ? btnBM : btnEN;
 
-    // Always restore the user's saved language (BM or EN) on every reload
+    // Always restore saved language (BM or EN) on every reload
     if (startOnEN && btnEN) {
       isAutoFlipping = true; btnEN.click(); isAutoFlipping = false;
     }
 
-    // Only run the 4-way welcome flip once per calendar day (MYT)
+    // Run the 4-way directional welcome flip once per calendar day (MYT)
     if (lastFlipDate === todayMyt) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!homeBtn || !otherBtn) return;
@@ -4867,10 +4879,10 @@ document.addEventListener('click', async (e) => {
           setTimeout(() => {
             if (cancelled || document.body.classList.contains('scan-bg')) return;
             triggerDirectionalSwipe(sequence[3], homeBtn);
-          }, 1150);
-        }, 1100);
-      }, 1100);
-    }, 850);
+          }, 1500);
+        }, 1450);
+      }, 1450);
+    }, 950);
   }, { once: true });
 })();
 
