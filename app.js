@@ -4714,6 +4714,38 @@ document.addEventListener('click', async (e) => {
   }
 }, true);
 
+/* === SUBTLE WELCOME AUTO-FLIP PREVIEW (BM -> EN -> BM) ON FIRST LOAD === */
+(function initWelcomeAutoFlip() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let cancelled = false;
+  const cancelAutoFlip = () => { cancelled = true; };
+
+  // Cancel immediately if the user touches, clicks, or interacts with the card/controls
+  ['pointerdown', 'touchstart', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, cancelAutoFlip, { once: true, passive: true });
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      if (cancelled || document.body.classList.contains('scan-bg')) return;
+      const btnEN = document.getElementById('btnEN') || document.querySelector('[data-view="en"], [data-lang="en"]');
+      const btnBM = document.getElementById('btnBM') || document.querySelector('[data-view="bm"], [data-lang="bm"]');
+      if (!btnEN || !btnBM) return;
+
+      // Flip smoothly to English (EN)
+      btnEN.click();
+
+      // Pause briefly on English face, then glide back to Bahasa Melayu (BM)
+      setTimeout(() => {
+        if (!cancelled && !document.body.classList.contains('scan-bg')) {
+          btnBM.click();
+        }
+      }, 1150);
+    }, 900);
+  }, { once: true });
+})();
+
 /* ============================================================================
    EDIT CUTI UMUM (PERSEKUTUAN & SELANGOR) DI SINI SETIAP TAHUN ('YYYY-MM-DD')
    ============================================================================ */
