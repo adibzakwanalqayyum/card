@@ -2054,12 +2054,19 @@ div:has(> #availabilityPill) {
 
 /* 5. Smooth 2.8s Breathing Bullet Pulse (30 mins before shift / 1 hr before midnight) */
 @keyframes smoothExecutivePulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.22; transform: scale(0.84); }
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.08;
+    transform: scale(0.82);
+  }
 }
 
 #availabilityDot.is-blinking {
-  animation: smoothExecutivePulse 2.1s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+  will-change: opacity, transform;
+  animation: smoothExecutivePulse 1.9s ease-in-out infinite !important;
 }
 
 
@@ -2364,8 +2371,8 @@ body.scan-bg #copyrightNotice {
 }
 /* === GABUNG ANIMASI SHIMMER + KELIPAN NAFAS LEMBUT PADA BULLET PRISMA KRISTAL === */
 #availabilityDot.is-public-holiday.is-blinking {
+  will-change: opacity, transform;
   animation:
     prismDotShimmer 5s ease-in-out infinite,
-    smoothExecutivePulse 2.1s cubic-bezier(0.4, 0, 0.6, 1) infinite !important;
+    smoothExecutivePulse 1.9s ease-in-out infinite !important;
 }
-
