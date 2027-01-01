@@ -4422,7 +4422,6 @@ function startLiveMytSchedule(variableHolidaysList) {
       // Weekend or Public Holiday: keeps its own Silver or Crystal Prism color & glow, pulsing gently 23:00–00:00
       isBlinking = isPreMidnightPulse;
     }
-    }
 
 
     const isEnglish =
