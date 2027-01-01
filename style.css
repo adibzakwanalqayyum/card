@@ -2534,3 +2534,26 @@ html body #availabilityDot.is-public-holiday {
   box-shadow: none !important;
   filter: none !important;
 }
+/* === LOCK DISCLAIMER HEIGHT ACROSS 3-LINE / 4-LINE MOBILE WRAP (ZERO LAYOUT SHIFT) === */
+#officeHoursDisclaimer {
+  display: grid !important;
+  place-items: start center !important;
+  width: 100% !important;
+  max-width: var(--actions-max-width) !important;
+  margin: 0.25rem auto 0.35rem !important;
+  padding: 0 0.5rem !important;
+  text-align: center !important;
+}
+
+#officeHoursDisclaimer .disclaimer-layer {
+  grid-area: 1 / 1 !important;
+  width: 100% !important;
+  text-align: center !important;
+  transition: opacity 190ms ease-out, filter 190ms ease-out !important;
+}
+
+#officeHoursDisclaimer .disclaimer-layer.is-lang-hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
